@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { AREAS_OF_SUPPORT } from '../../consts';
+
+export function getStaticPaths() {
+  return AREAS_OF_SUPPORT.map((area) => ({ params: { slug: area.slug }, props: { area } }));
+}
+
+const { area } = Astro.props;
+---
+
+<Base title={area.title}>
+  <h1>{area.title}</h1>
+  {/* Content lands with issue #14. */}
+  <p>Coming soon.</p>
+</Base>

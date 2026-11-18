@@ -1,0 +1,74 @@
+---
+// Shared page shell. The header, nav and footer here are placeholders: the
+// real header lands with #5, the footer with #10 and design tokens with #4.
+import '../styles/global.css';
+import logo from '../assets/logo.svg';
+import { SITE, NAV, LEGAL_LINKS } from '../consts';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title === SITE.shortName ? title : `${title} | ${SITE.shortName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="logo" href="/">
+        <img src={logo.src} width="96" height="96" alt={`${SITE.shortName} home`} />
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          {
+            NAV.map((item) => (
+              <li>
+                {'href' in item ? (
+                  <a href={item.href}>{item.label}</a>
+                ) : (
+                  <span>{item.label}</span>
+                )}
+                {'children' in item && (
+                  <ul>
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href}>{child.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>&copy; {new Date().getFullYear()} {SITE.name}</p>
+      <ul>
+        {
+          LEGAL_LINKS.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </footer>
+  </body>
+</html>
