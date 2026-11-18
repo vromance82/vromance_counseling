@@ -326,9 +326,18 @@ blockquote {
 
 /* Cards and images */
 
+/* Cards have a light background, so they reset the text colors to the
+   defaults. Otherwise a card inside a sage section would inherit cream
+   text on a near-cream card. */
 .card {
+  --text: var(--color-brown);
+  --text-muted: var(--color-muted);
+  --link: var(--color-terracotta-strong);
+  --link-hover: var(--color-brown);
+  --focus: var(--color-brown);
   padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
   background: var(--color-surface);
+  color: var(--text);
   border: 1px solid rgb(66 49 29 / 0.08);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-soft);
@@ -336,6 +345,11 @@ blockquote {
 
 .card > :last-child {
   margin-bottom: 0;
+}
+
+/* Beats ".section--sage .eyebrow" by coming later with equal specificity */
+.card .eyebrow {
+  color: var(--color-sage-strong);
 }
 
 .rounded {
