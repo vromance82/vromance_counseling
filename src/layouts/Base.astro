@@ -2,6 +2,7 @@
 // Shared page shell. The header, nav and footer here are placeholders: the
 // real header lands with #5, the footer with #10 and design tokens with #4.
 import '../styles/global.css';
+import { Picture } from 'astro:assets';
 import logo from '../assets/logo.svg';
 import { SITE, NAV, LEGAL_LINKS } from '../consts';
 
@@ -28,7 +29,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="logo" href="/">
-        <img src={logo.src} width="96" height="96" alt={`${SITE.shortName} home`} />
+        {/* The SVG embeds two PNGs (~90 KB gzipped), so serve small raster
+            copies made at build time instead: ~5 KB at 2x. */}
+        <Picture
+          src={logo}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          height={96}
+          densities={[1, 2]}
+          quality={80}
+          loading="eager"
+          alt={`${SITE.shortName} home`}
+        />
       </a>
       <nav aria-label="Main">
         <ul>

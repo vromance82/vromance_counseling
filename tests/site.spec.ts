@@ -47,6 +47,45 @@ test('the logo image loads', async ({ page }) => {
   expect(loaded).toBe(true);
 });
 
+// Speed budget: what a visitor downloads before any video starts. Measured
+// uncompressed (the preview server doesn't gzip), so it is stricter than
+// production. Video is left out; it has its own budget in the hero ticket.
+const PAGE_BUDGET_BYTES = 300 * 1024;
+
+test.describe('speed budget', () => {
+  for (const path of pages) {
+    test(`${path} loads under ${PAGE_BUDGET_BYTES / 1024} KB before video`, async ({ page }) => {
+      const sizes: { url: string; bytes: number }[] = [];
+      page.on('response', async (response) => {
+        if (response.request().resourceType() === 'media') return;
+        const body = await response.body().catch(() => null);
+        if (body) sizes.push({ url: response.url(), bytes: body.length });
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+
+      const total = sizes.reduce((sum, s) => sum + s.bytes, 0);
+      const heaviest = [...sizes].sort((a, b) => b.bytes - a.bytes).slice(0, 3);
+      expect(total, `heaviest: ${JSON.stringify(heaviest)}`).toBeLessThan(PAGE_BUDGET_BYTES);
+    });
+  }
+
+  test('the header logo is a small raster copy, not the 150 KB SVG', async ({ page }) => {
+    const logoRequests: { url: string; bytes: number }[] = [];
+    page.on('response', async (response) => {
+      if (!/\/logo\./.test(response.url())) return;
+      const body = await response.body().catch(() => null);
+      logoRequests.push({ url: response.url(), bytes: body?.length ?? 0 });
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    expect(logoRequests.length).toBeGreaterThan(0);
+    for (const req of logoRequests) {
+      expect(req.url).not.toMatch(/\.svg$/);
+      expect(req.bytes).toBeLessThan(10 * 1024);
+    }
+  });
+});
+
 test('unknown pages return the 404 page', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
