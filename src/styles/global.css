@@ -387,9 +387,8 @@ blockquote {
   color: var(--color-cream);
 }
 
-/* Placeholder header and footer until #5 and #10 */
+/* Placeholder footer until #10 */
 
-.site-header,
 .site-footer {
   padding: var(--space-s) var(--gutter);
 }

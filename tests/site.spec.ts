@@ -1,11 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { NAV, LEGAL_LINKS, AREAS_OF_SUPPORT } from '../src/consts';
+import { AREAS_OF_SUPPORT, PAGE_PATHS } from '../src/consts';
 
 // Every page the site promises: menu links, dropdown children and footer links.
-const navHrefs = NAV.flatMap((item) =>
-  'href' in item ? [item.href] : 'children' in item ? item.children.map((c) => c.href) : [],
-);
-const pages = [...new Set([...navHrefs, ...LEGAL_LINKS.map((l) => l.href)])];
+const pages = PAGE_PATHS;
 
 test.describe('page map', () => {
   test('covers every Areas of Support page', () => {
@@ -35,7 +32,21 @@ test('every nav and footer link points to a page that exists', async ({ page }) 
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   expect(hrefs.length).toBeGreaterThan(0);
   for (const href of new Set(hrefs)) {
-    expect(pages, `unknown link ${href}`).toContain(href);
+    if (href?.startsWith('http')) continue; // e.g. the Schedule button
+    expect(pages, `unknown link ${href}`).toContain(href?.split('#')[0]);
+  }
+});
+
+test('every #anchor link in the menu lands on a matching section', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = await page
+    .locator('header nav a[href*="#"]')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of new Set(hrefs)) {
+    const [path, id] = href.split('#');
+    await page.goto(path);
+    await expect(page.locator(`[id="${id}"]`), `missing #${id} on ${path}`).toHaveCount(1);
   }
 });
 

@@ -9,9 +9,10 @@ export const SITE = {
   scheduleUrl: 'https://vanessa-romance.clientsecure.me',
 } as const;
 
-export type NavLink = { label: string; href: string };
+export type NavLink = { label: string; href: string; children?: NavLink[] };
 export type NavItem =
   | NavLink
+  // A dropdown of links, with no page of its own
   | { label: string; children: NavLink[] }
   // Services opens a dropdown panel with content, not a page (#6).
   | { label: string; panel: 'services' };
@@ -36,7 +37,14 @@ export const NAV: NavItem[] = [
     label: 'Resources',
     children: [
       { label: 'Crisis Resources', href: '/resources/crisis' },
-      { label: 'Community Supports', href: '/resources/community' },
+      {
+        label: 'Community Supports',
+        href: '/resources/community',
+        children: [
+          { label: 'New York', href: '/resources/community#new-york' },
+          { label: 'Delaware', href: '/resources/community#delaware' },
+        ],
+      },
       { label: 'Trauma', href: '/resources/trauma' },
     ],
   },
@@ -48,3 +56,27 @@ export const LEGAL_LINKS: NavLink[] = [
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Good Faith Estimate', href: '/good-faith-estimate' },
 ];
+
+const flatten = (links: NavLink[]): NavLink[] => links.flatMap((l) => [l, ...flatten(l.children ?? [])]);
+
+/** Every link in the menu, including dropdowns and nested links. */
+export const NAV_LINKS: NavLink[] = flatten(
+  NAV.flatMap((item) => ('href' in item ? [item] : 'children' in item ? item.children : [])),
+);
+
+/** Every page the site promises (menu and footer), without #anchors. */
+export const PAGE_PATHS: string[] = [
+  ...new Set([...NAV_LINKS, ...LEGAL_LINKS].map((l) => l.href.split('#')[0])),
+];
+
+// Services dropdown content (#6). Copy from the client's brief.
+export const SERVICES = {
+  heading: 'Populations Served',
+  intro: 'Adults (18+) seeking support with:',
+  items: [
+    'Healing from difficult childhood experiences',
+    'Navigating family and relationship dynamics',
+    'Strengthening self-worth and boundaries',
+    'Developing a deeper connection with themselves',
+  ],
+} as const;
