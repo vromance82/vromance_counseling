@@ -1,0 +1,66 @@
+---
+// "Creative border separation" from the brief: a soft wave between two
+// sections, echoing the water in the hero video. Put it between sections;
+// `from` is the colour of the section above, `to` the one below.
+// Decorative only, so it's hidden from screen readers.
+//
+//   <WaveDivider from="var(--color-cream)" to="var(--color-surface)" />
+interface Props {
+  from?: string;
+  to?: string;
+  /** "layered" adds a soft second wave behind the first */
+  variant?: 'gentle' | 'layered';
+  /** Mirror left to right, so stacked dividers don't repeat exactly */
+  flip?: boolean;
+}
+
+const {
+  from = 'var(--color-cream)',
+  to = 'var(--color-surface)',
+  variant = 'gentle',
+  flip = false,
+} = Astro.props;
+---
+
+<div class:list={['wave', { 'wave--flip': flip }]} style={`--wave-from: ${from}; --wave-to: ${to};`} aria-hidden="true">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+    {
+      variant === 'layered' && (
+        <path
+          class="wave__back"
+          d="M0 56 C 180 20 360 20 540 46 S 900 96 1080 72 S 1350 30 1440 44 V120 H0 Z"
+        />
+      )
+    }
+    <path class="wave__front" d="M0 80 C 240 40 420 40 660 70 S 1080 112 1260 86 S 1400 64 1440 70 V120 H0 Z"
+    ></path>
+  </svg>
+</div>
+
+<style>
+  .wave {
+    display: block;
+    height: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+    margin-block: -1px; /* avoid hairline gaps between sections */
+    background: var(--wave-from);
+    line-height: 0;
+  }
+
+  .wave svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .wave--flip svg {
+    transform: scaleX(-1);
+  }
+
+  .wave__front {
+    fill: var(--wave-to);
+  }
+
+  .wave__back {
+    fill: var(--wave-to);
+    opacity: 0.45;
+  }
+</style>

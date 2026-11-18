@@ -10,7 +10,9 @@ const { area } = Astro.props;
 ---
 
 <Base title={area.title}>
-  <h1>{area.title}</h1>
-  {/* Content lands with issue #14. */}
-  <p>Coming soon.</p>
+  <div class="container section">
+    <h1>{area.title}</h1>
+    {/* Content lands with issue #14. */}
+    <p>Coming soon.</p>
+  </div>
 </Base>

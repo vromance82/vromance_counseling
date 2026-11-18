@@ -1,7 +1,8 @@
 ---
 // Shared page shell. The header, nav and footer here are placeholders: the
-// real header lands with #5, the footer with #10 and design tokens with #4.
+// real header lands with #5 and the footer with #10.
 import '../styles/global.css';
+import Fonts from '../components/Fonts.astro';
 import { Picture } from 'astro:assets';
 import logo from '../assets/logo.svg';
 import { SITE, NAV, LEGAL_LINKS } from '../consts';
@@ -9,9 +10,11 @@ import { SITE, NAV, LEGAL_LINKS } from '../consts';
 interface Props {
   title: string;
   description?: string;
+  /** Keep this page out of search results (e.g. the style guide) */
+  noindex?: boolean;
 }
 
-const { title, description = SITE.description } = Astro.props;
+const { title, description = SITE.description, noindex = false } = Astro.props;
 const pageTitle = title === SITE.shortName ? title : `${title} | ${SITE.shortName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -24,6 +27,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <Fonts />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
