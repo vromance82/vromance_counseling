@@ -23,17 +23,15 @@ const {
 ---
 
 <div class:list={['wave', { 'wave--flip': flip }]} style={`--wave-from: ${from}; --wave-to: ${to};`} aria-hidden="true">
+  {/* One long, even swell: two mirrored curves that meet with matching
+      tangents, so there are no bumps or kinks at any width. */}
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
     {
       variant === 'layered' && (
-        <path
-          class="wave__back"
-          d="M0 56 C 180 20 360 20 540 46 S 900 96 1080 72 S 1350 30 1440 44 V120 H0 Z"
-        />
+        <path class="wave__back" d="M0 58 C 300 38 620 38 900 60 C 1140 79 1320 74 1440 62 V120 H0 Z" />
       )
     }
-    <path class="wave__front" d="M0 80 C 240 40 420 40 660 70 S 1080 112 1260 86 S 1400 64 1440 70 V120 H0 Z"
-    ></path>
+    <path class="wave__front" d="M0 74 C 240 52 480 52 720 74 C 960 96 1200 96 1440 74 V120 H0 Z"></path>
   </svg>
 </div>
 
