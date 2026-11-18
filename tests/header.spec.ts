@@ -131,6 +131,31 @@ test.describe('desktop menu', () => {
   });
 });
 
+test.describe('anchor links', () => {
+  for (const [name, size] of [
+    ['desktop', { width: 1280, height: 800 }],
+    ['phone', { width: 375, height: 812 }],
+  ] as const) {
+    test(`on ${name}, a section reached by #anchor isn't hidden under the sticky header`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/resources/community');
+      // The stub page is short: add space above and below the section, so
+      // the jump scrolls and the section could reach the very top.
+      await page.evaluate(() => {
+        const spacer = () => Object.assign(document.createElement('div'), { style: 'height: 2000px' });
+        const target = document.querySelector('#delaware')!;
+        target.before(spacer());
+        target.after(spacer());
+        location.hash = 'delaware';
+      });
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+      const header = await page.locator('.site-header').boundingBox();
+      const heading = await page.locator('#delaware').boundingBox();
+      expect(heading!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    });
+  }
+});
+
 test.describe('current page', () => {
   test('a top-level page link is marked as current', async ({ page }) => {
     await page.goto('/meet-vanessa');
@@ -224,6 +249,20 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     await expect(page.locator('#menu-resources')).toBeHidden();
     await trigger(page, 'Resources').hover();
+    await expect(page.locator('#menu-resources')).toBeVisible();
+  });
+
+  test('on desktop, the mouse can cross from the button into the dropdown', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const button = await trigger(page, 'Resources').boundingBox();
+    await trigger(page, 'Resources').hover();
+    const link = await page.locator('#menu-resources').getByRole('link', { name: 'Crisis Resources' }).boundingBox();
+
+    // Move straight down through the gap in small steps, like a real mouse.
+    const x = button!.x + 10;
+    await page.mouse.move(x, button!.y + button!.height - 2);
+    await page.mouse.move(x, link!.y + link!.height / 2, { steps: 12 });
     await expect(page.locator('#menu-resources')).toBeVisible();
   });
 });

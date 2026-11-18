@@ -450,6 +450,17 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
       box-shadow: var(--shadow-soft);
     }
 
+    /* An invisible bridge over the gap between the button and the dropdown,
+       so moving the mouse down doesn't end the hover (matters for the
+       no-JavaScript hover menus). */
+    .submenu::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: calc(0.5rem + 1px);
+    }
+
     /* Keep the last dropdowns inside the window */
     .nav-item:nth-last-child(-n + 2) > .submenu {
       left: auto;
