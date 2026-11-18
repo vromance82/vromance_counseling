@@ -12,7 +12,7 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 ## Golden rules
 
-1. **Never commit or push directly to `main`.** All changes go through a branch and a pull request.
+1. **Never commit or push directly to `main`.** All changes go through a branch and a pull request. The one exception is the client's own content edits saved through TinaCMS, which commit straight to `main` by design (see [Client edits through TinaCMS](#client-edits-through-tinacms)).
 2. **Never force-push** to `main`, and never rewrite shared history, unless the owner explicitly asks. The one routine exception: rebasing your own PR branch onto `main` before merging, pushed with `git push --force-with-lease` (see [Merging](#merging)).
 3. **Ask before anything outward-facing:** pushing a branch, opening, merging or closing a PR, creating, editing or closing issues, creating labels or releases, changing repo settings.
 4. **Never push a branch with failing lint or tests.** Run `npm run lint`, `npm run check`, and `npm test` locally first; fix failures (or add the tests your change needs) before `git push`. If checks cannot be run in your environment, say so and do not push until the owner confirms.
@@ -21,6 +21,17 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 7. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
 8. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
 9. **Keep `main`'s history clean: rebase, then squash and merge.** Never merge `main` into a branch, and never create a merge commit on `main`. The repo only allows squash merges.
+
+## Client edits through TinaCMS
+
+This is a firm studio decision for every client site.
+
+- **Client edits commit straight to `main`.** When the client saves in the TinaCMS editor, TinaCloud commits the change to `main` and Netlify publishes it about a minute later. There is no PR or review step for content. `main` is protected, with the TinaCloud GitHub app on the bypass list so these saves go through.
+- **The exception is for content saves from the CMS only.** Our code changes, content structure (Tina schema) changes and any content we edit ourselves still go through a branch and a PR.
+- **Expect commits on `main` you didn't make.** Always pull `main` before branching and rebase before merging, so you build on her latest text.
+- **Never revert, overwrite or "clean up" the client's content commits.** If a PR changes a content file she has also edited, keep her version unless the owner says otherwise.
+- **Schema changes must keep existing content working.** Don't rename or remove fields that hold her content without migrating it in the same PR.
+- **Editor seats:** the client plus exactly one studio owner (TinaCloud's free plan). Don't invite anyone else. If the client wants more seats, the client pays for the upgrade.
 
 ## Branching
 
