@@ -1,5 +1,80 @@
-/* Global styles. Design tokens (palette, type, spacing) arrive with #4;
-   this is only a minimal reset so the page stubs are readable. */
+/* Design system for Vanessa Romance Counseling (#4).
+   Light theme only. Palette sampled from the client's palette image.
+
+   Contrast rules (WCAG AA, checked by tests/design.spec.ts):
+   - Body text is brown on cream (10.8:1) or on white.
+   - The palette's terracotta and sage are too light for small white text
+     (3.97 and 4.31:1), so text and buttons use the "-strong" shades
+     (5.2 and 5.25:1). The original shades are for large areas and
+     decoration.
+   - Warm gray is for borders and decoration only, never behind text. */
+
+:root {
+  color-scheme: light;
+
+  /* Palette (exact values from the client's palette) */
+  --color-cream: #f2eeeb;
+  --color-warm-gray: #c9c5c4;
+  --color-sage: #7a7b6b;
+  --color-terracotta: #a97359;
+  --color-brown: #42311d;
+
+  /* Accessible shades for text and buttons */
+  --color-sage-strong: #6d6d5f;
+  --color-terracotta-strong: #90624c;
+  --color-terracotta-deep: #7a5341;
+  --color-muted: #6e6051;
+  --color-surface: #faf8f6;
+  --color-white: #ffffff;
+
+  /* Roles: use these in components, not the raw palette */
+  --bg: var(--color-cream);
+  --text: var(--color-brown);
+  --text-muted: var(--color-muted);
+  --link: var(--color-terracotta-strong);
+  --link-hover: var(--color-brown);
+  --focus: var(--color-brown);
+  --border: var(--color-warm-gray);
+
+  /* Type */
+  --font-heading: 'Playfair Display Variable', 'Playfair Fallback', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+
+  /* Fluid type scale: phone size to desktop size */
+  --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --step-3: clamp(1.875rem, 1.5rem + 1.8vw, 2.75rem);
+  --step-4: clamp(2.25rem, 1.7rem + 2.8vw, 3.75rem);
+  --step-5: clamp(2.75rem, 2rem + 3.8vw, 4.75rem);
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 5rem;
+  --space-3xl: 8rem;
+  --section-space: clamp(3rem, 2rem + 5vw, 7rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+
+  /* Widths */
+  --width-content: 72rem;
+  --width-prose: 40rem;
+
+  /* Shape */
+  --radius-s: 0.5rem;
+  --radius-m: 1rem;
+  --radius-l: 1.75rem;
+  --radius-pill: 999px;
+  --shadow-soft: 0 1px 2px rgb(66 49 29 / 0.06), 0 8px 24px rgb(66 49 29 / 0.08);
+}
+
+/* Base */
 
 *,
 *::before,
@@ -7,42 +82,314 @@
   box-sizing: border-box;
 }
 
-:root {
-  color-scheme: light;
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-  background: #fff;
-  color: #222;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
 img,
+picture,
 video,
 svg {
+  display: block;
   max-width: 100%;
   height: auto;
 }
 
-main {
-  max-width: 70rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-s);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-4);
+}
+
+h2 {
+  font-size: var(--step-3);
+}
+
+h3 {
+  font-size: var(--step-2);
+}
+
+h4 {
+  font-size: var(--step-1);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--space-s);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-sage-strong);
+  color: var(--color-white);
+}
+
+blockquote {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Layout */
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--width-content));
+  margin-inline: auto;
+}
+
+.prose {
+  max-width: var(--width-prose);
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.section--surface {
+  background: var(--color-surface);
+}
+
+/* A sage panel, like the "Ready to begin?" block in the mockup. Text,
+   links and focus rings switch to cream so they stay readable. */
+.section--sage,
+.panel--sage {
+  --text: var(--color-cream);
+  --text-muted: var(--color-cream);
+  --link: var(--color-cream);
+  --link-hover: var(--color-white);
+  --focus: var(--color-cream);
+  background: var(--color-sage-strong);
+  color: var(--text);
+}
+
+.panel--sage {
+  padding: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+  border-radius: var(--radius-l);
+}
+
+.center {
+  text-align: center;
+}
+
+.center.prose,
+.center .prose {
+  margin-inline: auto;
+}
+
+.stack > * + * {
+  margin-top: var(--space-m);
+}
+
+/* Type helpers */
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-sage-strong);
+}
+
+.section--sage .eyebrow,
+.panel--sage .eyebrow {
+  color: var(--color-cream);
+}
+
+.display {
+  font-size: var(--step-5);
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: var(--step--1);
+}
+
+.quote {
+  font-family: var(--font-heading);
+  font-size: var(--step-3);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+/* Buttons. Pill shaped as in the mockup; at least 44px tall for touch. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: 2.75rem;
+  padding: 0.75em 1.75em;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.button--primary {
+  background: var(--color-terracotta-strong);
+  color: var(--color-white);
+}
+
+.button--primary:hover {
+  background: var(--color-terracotta-deep);
+  color: var(--color-white);
+}
+
+.button--secondary {
+  background: transparent;
+  border-color: var(--color-brown);
+  color: var(--color-brown);
+}
+
+.button--secondary:hover {
+  background: var(--color-brown);
+  color: var(--color-cream);
+}
+
+/* For sage panels and dark photos */
+.button--light {
+  background: var(--color-cream);
+  color: var(--color-brown);
+}
+
+.button--light:hover {
+  background: var(--color-white);
+  color: var(--color-brown);
+}
+
+/* Cards and images */
+
+/* Cards have a light background, so they reset the text colors to the
+   defaults. Otherwise a card inside a sage section would inherit cream
+   text on a near-cream card. */
+.card {
+  --text: var(--color-brown);
+  --text-muted: var(--color-muted);
+  --link: var(--color-terracotta-strong);
+  --link-hover: var(--color-brown);
+  --focus: var(--color-brown);
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  background: var(--color-surface);
+  color: var(--text);
+  border: 1px solid rgb(66 49 29 / 0.08);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-soft);
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+/* Beats ".section--sage .eyebrow" by coming later with equal specificity */
+.card .eyebrow {
+  color: var(--color-sage-strong);
+}
+
+.rounded {
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+/* Accessibility helpers */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link {
   position: absolute;
-  left: 1rem;
-  top: -3rem;
+  left: var(--space-s);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--color-brown);
+  color: var(--color-cream);
+  border-radius: var(--radius-s);
 }
 
 .skip-link:focus {
-  top: 1rem;
+  top: var(--space-s);
+  color: var(--color-cream);
 }
+
+/* Placeholder header and footer until #5 and #10 */
 
 .site-header,
 .site-footer {
-  padding: 1rem;
+  padding: var(--space-s) var(--gutter);
 }

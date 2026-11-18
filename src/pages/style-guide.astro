@@ -1,0 +1,248 @@
+---
+// Living style guide for the design system (#4). Not linked from the menu
+// and kept out of search results; it's for us and the client to review.
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+
+const palette = [
+  { name: 'Cream', token: '--color-cream', hex: '#F2EEEB', use: 'Page background' },
+  { name: 'Warm gray', token: '--color-warm-gray', hex: '#C9C5C4', use: 'Borders and decoration only' },
+  { name: 'Sage', token: '--color-sage', hex: '#7A7B6B', use: 'Large areas and decoration' },
+  { name: 'Terracotta', token: '--color-terracotta', hex: '#A97359', use: 'Large areas and decoration' },
+  { name: 'Dark brown', token: '--color-brown', hex: '#42311D', use: 'Text (10.8:1 on cream)' },
+];
+
+const accessible = [
+  { name: 'Sage, strong', token: '--color-sage-strong', hex: '#6D6D5F', use: 'Sage panels with text (cream text 4.55:1, white 5.25:1)' },
+  { name: 'Terracotta, strong', token: '--color-terracotta-strong', hex: '#90624C', use: 'Buttons and links (white text 5.2:1)' },
+  { name: 'Terracotta, deep', token: '--color-terracotta-deep', hex: '#7A5341', use: 'Button hover (white text 6.7:1)' },
+  { name: 'Muted', token: '--color-muted', hex: '#6E6051', use: 'Captions and small print (5.3:1 on cream)' },
+  { name: 'Surface', token: '--color-surface', hex: '#FAF8F6', use: 'Cards and alternate sections' },
+];
+
+const scale = [
+  { step: '--step-5', label: 'Display', sample: 'Your story. Your voice.' },
+  { step: '--step-4', label: 'Heading 1', sample: 'The Heart Behind the Work' },
+  { step: '--step-3', label: 'Heading 2', sample: 'You might find yourself here if…' },
+  { step: '--step-2', label: 'Heading 3', sample: 'Parental & Childhood Wounds' },
+  { step: '--step-1', label: 'Heading 4 / lead', sample: 'Healing the relationships that shaped you' },
+  { step: '--step-0', label: 'Body', sample: 'I provide a space to explore these experiences and begin creating a different relationship with yourself.' },
+  { step: '--step--1', label: 'Small', sample: 'This website is not monitored for emergencies.' },
+];
+---
+
+<Base title="Style guide" noindex>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Design system</span>
+      <h1>Style guide</h1>
+      <p class="lead prose">
+        Colors, type and components for the Vanessa Romance Counseling site. Light theme only. Every text color
+        here passes WCAG AA.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--surface" aria-labelledby="palette">
+    <div class="container stack">
+      <h2 id="palette">Palette</h2>
+      <p class="muted">The client's five colors, exactly as sampled from her palette.</p>
+      <ul class="swatches">
+        {
+          palette.map((c) => (
+            <li class="swatch">
+              <span class="swatch__chip" style={`background: var(${c.token})`} />
+              <strong>{c.name}</strong>
+              <code>{c.hex}</code>
+              <span class="small muted">{c.use}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <h3>Accessible shades</h3>
+      <p class="muted">
+        Terracotta and sage are too light for small white text, so buttons, links and text panels use these slightly
+        deeper shades.
+      </p>
+      <ul class="swatches">
+        {
+          accessible.map((c) => (
+            <li class="swatch">
+              <span class="swatch__chip" style={`background: var(${c.token})`} />
+              <strong>{c.name}</strong>
+              <code>{c.hex}</code>
+              <span class="small muted">{c.use}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--color-cream)" />
+
+  <section class="section" aria-labelledby="type">
+    <div class="container stack">
+      <h2 id="type">Typography</h2>
+      <p class="muted">Headings: Playfair Display. Body: Inter. Both self-hosted, and sizes scale with the screen.</p>
+      <dl class="type-scale">
+        {
+          scale.map((s) => (
+            <div class="type-scale__row">
+              <dt class="small muted">
+                {s.label} <code>{s.step}</code>
+              </dt>
+              <dd
+                style={`font-size: var(${s.step}); font-family: ${s.step === '--step-0' || s.step === '--step--1' ? 'var(--font-body)' : 'var(--font-heading)'}`}
+              >
+                {s.sample}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="prose stack">
+        <span class="eyebrow">Eyebrow label</span>
+        <p>
+          Body text with <a href="#type">a link</a>, <strong>bold</strong> and <em>italic</em>. Paragraphs are kept
+          to a comfortable reading width.
+        </p>
+        <blockquote class="quote">
+          “Your life does not get better by chance; it gets better by change.”
+          <footer class="small muted" style="font-style: normal; font-family: var(--font-body)">Jim Rohn</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-cream)" to="var(--color-surface)" variant="layered" />
+
+  <section class="section section--surface" aria-labelledby="buttons">
+    <div class="container stack">
+      <h2 id="buttons">Buttons</h2>
+      <div class="row">
+        <Button href="#buttons">Schedule an Appointment</Button>
+        <Button href="#buttons" variant="secondary">Getting started</Button>
+      </div>
+      <div class="panel--sage stack">
+        <span class="eyebrow">On a sage panel</span>
+        <h3>Ready to begin?</h3>
+        <p>Start with a gentle first conversation and see if this support feels right for you.</p>
+        <div class="row">
+          <Button href="#buttons" variant="light">Schedule an Appointment</Button>
+          <a href="#buttons">A link on sage</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--color-cream)" flip />
+
+  <section class="section" aria-labelledby="cards">
+    <div class="container stack">
+      <h2 id="cards">Cards and images</h2>
+      <ul class="cards">
+        <li class="card">
+          <h3>You struggle with your sense of self…</h3>
+          <ul>
+            <li>You question your worth or feel you are never enough.</li>
+            <li>You struggle to trust your own feelings, needs, or decisions.</li>
+          </ul>
+        </li>
+        <li class="card">
+          <h3>You notice patterns in your relationships…</h3>
+          <ul>
+            <li>You struggle with boundaries or saying no.</li>
+            <li>You fear rejection, abandonment, or disappointing others.</li>
+          </ul>
+        </li>
+        <li class="card">
+          <h3>You are processing childhood experiences…</h3>
+          <ul>
+            <li>You experienced emotional neglect, criticism, or inconsistency.</li>
+            <li>You are learning to acknowledge unmet childhood needs.</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="rounded image-placeholder" role="img" aria-label="Placeholder for a rounded photo"></div>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-cream)" to="var(--color-sage-strong)" variant="layered" />
+  <section class="section section--sage center" aria-labelledby="sage-section">
+    <div class="container prose stack">
+      <h2 id="sage-section">A full-width sage section</h2>
+      <p>Waves can lead into any color. Text on sage switches to cream automatically.</p>
+      <div class="card" style="text-align: left">
+        <span class="eyebrow">A card on sage</span>
+        <p>Cards switch back to dark text, so they stay readable inside a sage section.</p>
+        <p class="small muted">Muted text and <a href="#sage-section">links</a> reset too.</p>
+      </div>
+    </div>
+  </section>
+  <WaveDivider from="var(--color-sage-strong)" to="var(--color-cream)" flip />
+</Base>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .swatch__chip {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(66 49 29 / 0.12);
+    max-width: 7rem;
+  }
+
+  .type-scale {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+  }
+
+  .type-scale__row {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .type-scale dd {
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards h3 {
+    font-size: var(--step-1);
+  }
+
+  .image-placeholder {
+    aspect-ratio: 16 / 7;
+    background: linear-gradient(135deg, var(--color-warm-gray), var(--color-sage));
+  }
+</style>

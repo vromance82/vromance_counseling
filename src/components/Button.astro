@@ -1,0 +1,30 @@
+---
+// Pill button from the design system. Renders a link when `href` is given,
+// otherwise a <button>.
+//
+//   <Button href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+//   <Button variant="secondary" href="/getting-started">Getting started</Button>
+//   <Button variant="light">On a sage panel</Button>
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'secondary' | 'light';
+  href?: string;
+} & HTMLAttributes<'a'> &
+  HTMLAttributes<'button'>;
+
+const { variant = 'primary', href, class: className, ...rest } = Astro.props;
+const classes = ['button', `button--${variant}`, className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} {...(rest as HTMLAttributes<'button'>)}>
+      <slot />
+    </button>
+  )
+}
