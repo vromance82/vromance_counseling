@@ -1,0 +1,127 @@
+import { test, expect, type Page } from '@playwright/test';
+import { LEGAL_LINKS, NAV_LINKS, PAGE_PATHS, SITE, STUDIO_CREDIT } from '../src/consts';
+import { contrastFailures } from './helpers';
+
+const footer = (page: Page) => page.locator('footer.site-footer');
+const credit = (page: Page) => footer(page).getByRole('link', { name: STUDIO_CREDIT.label });
+
+test.describe('on every page', () => {
+  for (const path of PAGE_PATHS) {
+    test(`${path} has the footer with the Made by Doable credit`, async ({ page }) => {
+      await page.goto(path);
+      await expect(footer(page)).toBeVisible();
+      await expect(credit(page)).toBeVisible();
+      await expect(credit(page)).toHaveAttribute('href', 'https://hidoable.com');
+    });
+  }
+});
+
+test.describe('content', () => {
+  test('shows the practice name, telehealth licences and copyright year', async ({ page }) => {
+    await page.goto('/');
+    await expect(footer(page)).toContainText(SITE.name);
+    await expect(footer(page)).toContainText('Telehealth only');
+    await expect(footer(page)).toContainText('New York (LMHC)');
+    await expect(footer(page)).toContainText('Delaware (LPCMH)');
+    await expect(footer(page)).toContainText(`© ${new Date().getFullYear()} ${SITE.name}`);
+  });
+
+  test('links every menu page, the legal pages and Crisis Resources', async ({ page }) => {
+    await page.goto('/');
+    const hrefs = await footer(page)
+      .locator('a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const pages = new Set(NAV_LINKS.filter((l) => !l.href.includes('#')).map((l) => l.href));
+    for (const href of [...pages, ...LEGAL_LINKS.map((l) => l.href), '/resources/crisis']) {
+      expect(hrefs, href).toContain(href);
+    }
+    await expect(footer(page).getByRole('link', { name: 'Crisis Resources (988)' })).toHaveAttribute(
+      'href',
+      '/resources/crisis',
+    );
+  });
+
+  test('the menu is a navigation landmark named Footer', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: 'Footer' })).toBeVisible();
+  });
+
+  test('the logo loads and links home', async ({ page }) => {
+    await page.goto('/meet-vanessa');
+    const logo = footer(page).locator('a.site-footer__logo');
+    await expect(logo).toHaveAttribute('href', '/');
+    const img = logo.locator('img');
+    await expect(img).toHaveAttribute('alt', /Vanessa Romance/);
+    await img.scrollIntoViewIfNeeded();
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  });
+});
+
+test.describe('the Made by Doable credit', () => {
+  test('shows the Doable mark next to its text', async ({ page }) => {
+    await page.goto('/');
+    await expect(credit(page).locator('svg')).toBeVisible();
+    await expect(credit(page)).toHaveText(STUDIO_CREDIT.label);
+    expect((await credit(page).boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  });
+
+  test('opens hidoable.com in the same tab, without nofollow', async ({ page }) => {
+    await page.goto('/');
+    await expect(credit(page)).not.toHaveAttribute('target', /.+/);
+    await expect(credit(page)).not.toHaveAttribute('rel', /nofollow/);
+  });
+
+  test('on desktop, it sits at the right end of the bottom row', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const row = (await footer(page).locator('.site-footer__bottom').boundingBox())!;
+    const box = (await credit(page).boundingBox())!;
+    expect(Math.abs(row.x + row.width - (box.x + box.width))).toBeLessThanOrEqual(1);
+  });
+});
+
+for (const [name, size] of [
+  ['desktop', { width: 1280, height: 800 }],
+  ['phone', { width: 320, height: 640 }],
+] as const) {
+  test.describe(`on ${name}`, () => {
+    test.use({ viewport: size });
+
+    test('fits the screen and passes contrast', async ({ page }) => {
+      await page.goto('/meet-vanessa');
+      await footer(page).scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(await contrastFailures(page)).toEqual([]);
+    });
+
+    test('links are at least 24px tall to tap', async ({ page }) => {
+      await page.goto('/meet-vanessa');
+      const heights = await footer(page)
+        .locator('a')
+        .evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().height)));
+      for (const h of heights) expect(h).toBeGreaterThanOrEqual(24);
+    });
+
+    test('nothing sits below the footer', async ({ page }) => {
+      await page.goto('/meet-vanessa');
+      const gap = await page.evaluate(
+        () => document.documentElement.scrollHeight - (document.querySelector('footer')!.getBoundingClientRect().bottom + scrollY),
+      );
+      expect(Math.round(gap)).toBeLessThanOrEqual(0);
+    });
+
+    test('the floating Send a message button never covers the credit', async ({ page }) => {
+      await page.goto('/meet-vanessa');
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const button = (await page.getByRole('link', { name: 'Send a message' }).first().boundingBox())!;
+      const box = (await credit(page).boundingBox())!;
+      const overlaps =
+        box.x < button.x + button.width &&
+        button.x < box.x + box.width &&
+        box.y < button.y + button.height &&
+        button.y < box.y + box.height;
+      expect(overlaps).toBe(false);
+    });
+  });
+}

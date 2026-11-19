@@ -1,10 +1,11 @@
 ---
-// Shared page shell. The footer here is a placeholder until #10.
+// Shared page shell: header, page content, footer and the booking pop-up.
 import '../styles/global.css';
 import Fonts from '../components/Fonts.astro';
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import BookingDialog from '../components/BookingDialog.astro';
-import { SITE, LEGAL_LINKS } from '../consts';
+import { SITE } from '../consts';
 
 interface Props {
   title: string;
@@ -44,18 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <p>&copy; {new Date().getFullYear()} {SITE.name}</p>
-      <ul>
-        {
-          LEGAL_LINKS.map((link) => (
-            <li>
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </footer>
+    <Footer />
     <BookingDialog />
   </body>
 </html>

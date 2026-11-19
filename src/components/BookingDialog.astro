@@ -198,11 +198,8 @@ const url = SITE.contactWidgetUrl;
     color: var(--color-muted);
   }
 
-  /* Room at the bottom of every page, so the floating button never covers
-     the last lines of content */
-  :global(body) {
-    padding-bottom: 5rem;
-  }
+  /* The room at the bottom of every page, so this floating button never
+     covers the last lines, is the footer's bottom padding (Footer.astro). */
 
   /* No page scrolling behind the open pop-up */
   :global(html:has(.booking-dialog[open])) {
