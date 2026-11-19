@@ -69,9 +69,18 @@ const url = SITE.contactWidgetUrl;
 
     dialog.querySelector('[data-booking-close]')?.addEventListener('click', () => dialog.close());
 
-    // Clicking the dimmed area outside the pop-up closes it.
+    // Clicking the dimmed area outside the pop-up closes it, but only a
+    // deliberate single click that also started there. This ignores:
+    // - the second click of a double-click on "Send a message" (it lands on
+    //   the backdrop just after the first click opened the pop-up), and
+    // - a drag that starts inside the form and ends outside it.
+    let pressedBackdrop = false;
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedBackdrop = event.target === dialog;
+    });
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog && pressedBackdrop && event.detail <= 1) dialog.close();
+      pressedBackdrop = false;
     });
 
     // Put focus back on the button that opened it (Esc is handled by <dialog>).
@@ -115,8 +124,9 @@ const url = SITE.contactWidgetUrl;
   .booking-dialog {
     /* Keep the form under 576px wide: at 576px and up, SimplePractice's own
        form header overlaps the practice name with its "Send Message" title
-       (their bug, measured Nov 2026). Below that it uses its clean layout. */
-    width: min(35rem, 100vw - 2rem);
+       (their bug, measured Nov 2026). Below that it uses its clean layout.
+       In px, not rem, so a larger browser text size can't push it past. */
+    width: min(560px, 100vw - 2rem);
     max-height: min(52rem, 100dvh - 2rem);
     padding: 0;
     border: 0;

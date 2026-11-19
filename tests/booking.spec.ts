@@ -74,6 +74,36 @@ test.describe('the Send a message pop-up', () => {
     await expect(dialog(page)).toBeHidden();
   });
 
+  test('double-clicking Send a message leaves the pop-up open', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await messageButton(page).dblclick();
+    await expect(dialog(page)).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(dialog(page)).toBeVisible();
+  });
+
+  test('a drag from inside the pop-up to the background does not close it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await messageButton(page).click();
+    const box = (await page.locator('.booking-dialog__note').boundingBox())!;
+    await page.mouse.move(box.x + 20, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(10, 10, { steps: 5 });
+    await page.mouse.up();
+    await expect(dialog(page)).toBeVisible();
+  });
+
+  test('a larger browser text size does not widen the form past 576px', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.addStyleTag({ content: 'html { font-size: 24px; }' }); // like a "Large" text setting
+    await messageButton(page).click();
+    const box = (await page.locator('.booking-dialog iframe').boundingBox())!;
+    expect(box.width).toBeLessThan(576);
+  });
+
   test('reopening reuses the same form instead of loading it again', async ({ page }) => {
     await page.goto('/');
     await messageButton(page).click();
