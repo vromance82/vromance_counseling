@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import Fonts from '../components/Fonts.astro';
 import Header from '../components/Header.astro';
+import BookingDialog from '../components/BookingDialog.astro';
 import { SITE, LEGAL_LINKS } from '../consts';
 
 interface Props {
@@ -55,5 +56,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         }
       </ul>
     </footer>
+    <BookingDialog />
   </body>
 </html>

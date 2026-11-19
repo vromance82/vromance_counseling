@@ -7,6 +7,8 @@ export const SITE = {
   description:
     'Telehealth therapy for adults in New York and Delaware: healing the relationships that shaped you.',
   scheduleUrl: 'https://vanessa-romance.clientsecure.me',
+  /** Her SimplePractice "Send Message" form, shown in the booking pop-up (#7) */
+  contactWidgetUrl: 'https://vanessa-romance.clientsecure.me/contact-widget',
 } as const;
 
 export type NavLink = { label: string; href: string; children?: NavLink[] };

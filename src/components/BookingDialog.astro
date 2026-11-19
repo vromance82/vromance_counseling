@@ -1,0 +1,220 @@
+---
+// "Send a message" button and pop-up (#7), on every page.
+//
+// The pop-up shows Vanessa's SimplePractice contact form in an iframe.
+// Messages go straight to her SimplePractice account: this site never
+// sees or stores what people type.
+//
+// Speed and fallbacks:
+// - The iframe is only created when someone clicks, so nothing from
+//   SimplePractice loads with the page.
+// - The button is a real link to the form. Without JavaScript (or with an
+//   old browser that has no <dialog>), it simply opens the form in a new tab.
+// - The pop-up also links to the form in a new tab, in case the embedded
+//   form ever fails to load.
+//
+// Any element with [data-booking-open] and an href opens the pop-up.
+import { SITE } from '../consts';
+
+const url = SITE.contactWidgetUrl;
+---
+
+<a class="message-button" href={url} target="_blank" rel="noopener" data-booking-open>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M4 5h16v11H8l-4 4z" />
+  </svg>
+  Send a message
+</a>
+
+<dialog class="booking-dialog" aria-labelledby="booking-title" data-booking-dialog>
+  <div class="booking-dialog__header">
+    <h2 id="booking-title" class="booking-dialog__title">Send a message</h2>
+    <button class="booking-dialog__close" type="button" data-booking-close>
+      <span class="visually-hidden">Close</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <div class="booking-dialog__frame" data-booking-frame></div>
+  <p class="booking-dialog__note">
+    Your message goes securely to Vanessa through SimplePractice.
+    <a href={url} target="_blank" rel="noopener">Open the form in a new tab</a>.
+    For emergencies, call 911. For a mental health crisis, call or text 988.
+  </p>
+</dialog>
+
+<script>
+  import { SITE } from '../consts';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-booking-dialog]');
+  const frame = dialog?.querySelector<HTMLElement>('[data-booking-frame]');
+
+  if (dialog && frame && typeof dialog.showModal === 'function') {
+    let opener: HTMLElement | null = null;
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-booking-open]');
+      if (!trigger) return;
+      event.preventDefault();
+      opener = trigger;
+
+      if (!frame.querySelector('iframe')) {
+        const iframe = document.createElement('iframe');
+        iframe.src = SITE.contactWidgetUrl;
+        iframe.title = 'Send a message to Vanessa Romance Counseling (SimplePractice form)';
+        frame.append(iframe);
+      }
+      dialog.showModal();
+    });
+
+    dialog.querySelector('[data-booking-close]')?.addEventListener('click', () => dialog.close());
+
+    // Clicking the dimmed area outside the pop-up closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    // Put focus back on the button that opened it (Esc is handled by <dialog>).
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>
+
+<style>
+  .message-button {
+    position: fixed;
+    left: var(--space-s);
+    bottom: var(--space-s);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-sage-strong);
+    color: var(--color-white);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgb(66 49 29 / 0.25);
+  }
+
+  .message-button:hover {
+    background: var(--color-brown);
+    color: var(--color-white);
+  }
+
+  .message-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .booking-dialog {
+    width: min(40rem, 100vw - 2rem);
+    max-height: min(52rem, 100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    color: var(--color-brown);
+    box-shadow: 0 24px 60px rgb(66 49 29 / 0.3);
+  }
+
+  .booking-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .booking-dialog::backdrop {
+    background: rgb(66 49 29 / 0.45);
+  }
+
+  .booking-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-s) var(--space-s) var(--space-m);
+    border-bottom: 1px solid rgb(66 49 29 / 0.1);
+  }
+
+  .booking-dialog__title {
+    margin: 0;
+    font-size: var(--step-1);
+  }
+
+  .booking-dialog__close {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-brown);
+    cursor: pointer;
+  }
+
+  .booking-dialog__close:hover {
+    background: var(--color-cream);
+  }
+
+  .booking-dialog__close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .booking-dialog__frame {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .booking-dialog__frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: min(40rem, 100dvh - 12rem);
+    border: 0;
+    background: var(--color-white);
+  }
+
+  .booking-dialog__note {
+    margin: 0;
+    padding: var(--space-s) var(--space-m);
+    border-top: 1px solid rgb(66 49 29 / 0.1);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+
+  /* Room at the bottom of every page, so the floating button never covers
+     the last lines of content */
+  :global(body) {
+    padding-bottom: 5rem;
+  }
+
+  /* No page scrolling behind the open pop-up */
+  :global(html:has(.booking-dialog[open])) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* Full screen on phones */
+    .booking-dialog {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .booking-dialog__frame :global(iframe) {
+      height: 100%;
+    }
+  }
+</style>

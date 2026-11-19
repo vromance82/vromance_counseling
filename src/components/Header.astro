@@ -99,6 +99,11 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
         }
       </ul>
     </nav>
+
+    {/* Always visible, on phones too. Its name reads in full for screen readers. */}
+    <a class="button button--primary header-schedule" href={SITE.scheduleUrl}>
+      Schedule<span class="visually-hidden"> an Appointment</span>
+    </a>
   </div>
 </header>
 
@@ -190,8 +195,7 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-m);
+    gap: var(--space-2xs);
     width: min(100% - 2 * var(--gutter), var(--width-content));
     margin-inline: auto;
     padding-block: var(--space-2xs);
@@ -199,7 +203,13 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
 
   .logo {
     flex: none;
+    margin-right: auto;
     border-radius: 50%;
+  }
+
+  .header-schedule {
+    flex: none;
+    padding-inline: 1.25em;
   }
 
   .logo :global(img) {
@@ -357,6 +367,25 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
       flex-wrap: wrap;
     }
 
+    /* Without JavaScript the menu is a full-width block: keep Schedule on
+       the logo's line, above it */
+    :global(html:not(.js)) .site-nav {
+      order: 1;
+    }
+
+    /* Very small phones: the toggle shows only its icon (the label stays
+       for screen readers) so logo, Menu and Schedule fit on one line */
+    @media (max-width: 23rem) {
+      .menu-toggle__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    }
+
     :global(html.js) .site-nav:not(.is-open) {
       display: none;
     }
@@ -425,6 +454,19 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
       display: none;
     }
 
+    .site-header__inner {
+      gap: var(--space-s);
+    }
+
+    /* Menu links never break onto two lines */
+    .site-nav {
+      flex: none;
+    }
+
+    .nav-link {
+      white-space: nowrap;
+    }
+
     .nav-list {
       display: flex;
       align-items: center;
@@ -479,6 +521,18 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g
     /* Without JavaScript, open dropdowns on hover and keyboard focus */
     :global(html:not(.js)) .nav-item--has-menu:not(:hover, :focus-within) > .submenu {
       display: none;
+    }
+  }
+
+  /* Small desktops: a little less space around each link, so the menu and
+     the Schedule button fit on one line from 1024px up */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .site-header__inner {
+      gap: var(--space-xs);
+    }
+
+    .nav-link {
+      padding-inline: 0.4rem;
     }
   }
 </style>
