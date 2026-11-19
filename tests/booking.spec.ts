@@ -103,6 +103,15 @@ test.describe('the Send a message pop-up', () => {
     expect(box.width).toBeGreaterThan(500);
   });
 
+  test('has no visible title of its own (the form shows "Send Message"), but is named for screen readers', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await messageButton(page).click();
+    await expect(dialog(page)).toBeVisible(); // found by its accessible name
+    await expect(page.locator('.booking-dialog').getByRole('heading')).toHaveCount(0);
+  });
+
   test('the form has an accessible title', async ({ page }) => {
     await page.goto('/');
     await messageButton(page).click();

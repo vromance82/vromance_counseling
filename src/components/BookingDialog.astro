@@ -26,9 +26,10 @@ const url = SITE.contactWidgetUrl;
   Send a message
 </a>
 
-<dialog class="booking-dialog" aria-labelledby="booking-title" data-booking-dialog>
+{/* No visible title: SimplePractice's form shows its own "Send Message"
+    heading. The dialog is still named for screen readers. */}
+<dialog class="booking-dialog" aria-label="Send a message" data-booking-dialog>
   <div class="booking-dialog__header">
-    <h2 id="booking-title" class="booking-dialog__title">Send a message</h2>
     <button class="booking-dialog__close" type="button" data-booking-close>
       <span class="visually-hidden">Close</span>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -134,18 +135,11 @@ const url = SITE.contactWidgetUrl;
     background: rgb(66 49 29 / 0.45);
   }
 
+  /* A slim bar that only holds the close button */
   .booking-dialog__header {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding: var(--space-s) var(--space-s) var(--space-s) var(--space-m);
-    border-bottom: 1px solid rgb(66 49 29 / 0.1);
-  }
-
-  .booking-dialog__title {
-    margin: 0;
-    font-size: var(--step-1);
+    justify-content: flex-end;
+    padding: var(--space-3xs) var(--space-3xs) 0;
   }
 
   .booking-dialog__close {
