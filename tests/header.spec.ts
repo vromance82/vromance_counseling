@@ -52,7 +52,7 @@ test.describe('desktop menu', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'true');
 
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Parental & Childhood Wounds' })).toBeFocused();
+    await expect(nav(page).getByRole('link', { name: 'Parental & Childhood Wounds' })).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -71,7 +71,7 @@ test.describe('desktop menu', () => {
     await page.goto('/');
     const button = trigger(page, 'Areas of Support');
     await button.click();
-    await page.getByRole('link', { name: 'Emotional Wellness & Life Transitions' }).focus();
+    await nav(page).getByRole('link', { name: 'Emotional Wellness & Life Transitions' }).focus();
     await page.keyboard.press('Tab'); // on to the Services button
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   });

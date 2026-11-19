@@ -53,6 +53,18 @@ export const NAV: NavItem[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
+// Practice details shown in the footer (#10).
+export const PRACTICE = {
+  telehealth: 'Telehealth only',
+  licenses: [
+    { state: 'New York', license: 'LMHC' },
+    { state: 'Delaware', license: 'LPCMH' },
+  ],
+} as const;
+
+// Credit in every client site's footer (studio rule).
+export const STUDIO_CREDIT = { label: 'Made by Doable', href: 'https://hidoable.com' } as const;
+
 // Pages linked from the footer rather than the main menu.
 export const LEGAL_LINKS: NavLink[] = [
   { label: 'Privacy Policy', href: '/privacy' },

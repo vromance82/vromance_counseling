@@ -1,0 +1,240 @@
+---
+// Site footer (#10), after the template mockup: logo and tagline, the
+// practice details, the menu in columns, then a bottom row with the
+// copyright, legal links and the "Made by Doable" credit.
+import { Picture } from 'astro:assets';
+import logo from '../assets/logo.svg';
+import WaveDivider from './WaveDivider.astro';
+import { NAV, LEGAL_LINKS, PRACTICE, SITE, STUDIO_CREDIT, type NavLink } from '../consts';
+
+// Menu columns: the top-level pages, then each dropdown of links. Services
+// is a panel with no page of its own, so it isn't listed.
+const pages = NAV.filter((item): item is NavLink => 'href' in item);
+const groups = NAV.filter((item): item is { label: string; children: NavLink[] } => 'children' in item && !('href' in item));
+const columns = [{ label: 'Explore', links: pages }, ...groups.map((g) => ({ label: g.label, links: g.children }))];
+
+const bottomLinks: NavLink[] = [...LEGAL_LINKS, { label: 'Crisis Resources (988)', href: '/resources/crisis' }];
+const year = new Date().getFullYear();
+---
+
+<WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" flip />
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo" href="/">
+        <Picture
+          src={logo}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          height={88}
+          densities={[1, 2]}
+          quality={80}
+          alt={`${SITE.shortName} home`}
+        />
+      </a>
+      <p class="site-footer__tagline">{SITE.description}</p>
+      <p class="site-footer__practice">
+        <strong>{SITE.name}</strong>
+        <br />
+        {PRACTICE.telehealth}: {PRACTICE.licenses.map((l) => `${l.state} (${l.license})`).join(' and ')}
+      </p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      {
+        columns.map((column) => (
+          <div>
+            <h2 class="site-footer__heading">{column.label}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p class="site-footer__copyright">&copy; {year} {SITE.name}</p>
+    <ul class="site-footer__legal">
+      {
+        bottomLinks.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="doable-credit" href={STUDIO_CREDIT.href}>
+      {/* Doable's "stamp" mark: an apricot D with a tick. Kept in sync with hidoable.com. */}
+      <svg viewBox="6 6 52 52" width="22" height="22" aria-hidden="true" focusable="false">
+        <path d="M11 9h20a23 23 0 0 1 0 46H11z" fill="#f08a4e" stroke="#f08a4e" stroke-width="4"></path>
+        <path d="M19 33l7 7 13-15" fill="none" stroke="#2d2420" stroke-width="6.5" stroke-linecap="square"></path>
+      </svg>
+      {STUDIO_CREDIT.label}
+    </a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --text: var(--color-brown);
+    /* The bottom padding leaves room for the floating "Send a message"
+       button (BookingDialog.astro), so it never covers the last links. */
+    padding-block: var(--space-xl) calc(var(--space-l) + 4rem);
+    background: var(--color-surface);
+    font-size: var(--step--1);
+  }
+
+  .site-footer a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    max-width: 22rem;
+  }
+
+  .site-footer__logo {
+    border-radius: 50%;
+  }
+
+  .site-footer__logo :global(img) {
+    width: auto;
+    height: 5.5rem;
+  }
+
+  .site-footer__tagline,
+  .site-footer__practice {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .site-footer__practice strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .site-footer__nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-l) var(--space-m);
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+  }
+
+  .site-footer__nav li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  /* Links are at least 24px tall to tap (WCAG 2.5.8) */
+  .site-footer__nav a,
+  .site-footer__legal a {
+    display: inline-block;
+    min-height: 1.5rem;
+    padding-block: 0.125rem;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .site-footer__copyright {
+    margin: 0;
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .site-footer .doable-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.25rem;
+    margin-left: auto;
+    padding: 0.35rem 0.9rem 0.35rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .site-footer .doable-credit:hover {
+    border-color: #f08a4e;
+    color: var(--text);
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  .doable-credit svg {
+    flex: none;
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer__inner {
+      grid-template-columns: minmax(16rem, 1fr) 2fr;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .site-footer .doable-credit {
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer .doable-credit {
+      transition: none;
+    }
+
+    .site-footer .doable-credit:hover {
+      transform: none;
+    }
+  }
+</style>
