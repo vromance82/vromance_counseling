@@ -1,0 +1,291 @@
+---
+// Home page hero (#11): a moving water video behind the headline.
+//
+// Speed: the poster is the first thing painted (it is the page's largest
+// image), served as AVIF/WebP. The video only starts downloading after the
+// page has finished loading, then fades in over the poster. Visitors who
+// ask for reduced motion or less data only ever get the poster, and so do
+// browsers without JavaScript.
+//
+// The video files and poster are made by `npm run hero-video` (see
+// scripts/hero-video.mjs). Stock footage for now; swap in the client's
+// own film the same way.
+import { Picture } from 'astro:assets';
+import Button from './Button.astro';
+import WaveDivider from './WaveDivider.astro';
+import poster from '../assets/hero-poster.jpg';
+import { SITE } from '../consts';
+
+interface Props {
+  title: string;
+  subtitle: string;
+}
+
+const { title, subtitle } = Astro.props;
+
+// Phones get the lighter 720p files. AV1 WebM first; the codec string lets
+// browsers without AV1 skip it and use the H.264 MP4 instead.
+const sources = {
+  small: '(max-width: 47.99rem)',
+  files: {
+    large: ['/video/hero-1080.webm', '/video/hero-1080.mp4'],
+    small: ['/video/hero-720.webm', '/video/hero-720.mp4'],
+  },
+  types: ['video/webm; codecs="av01.0.08M.08"', 'video/mp4'],
+};
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="hero__media" aria-hidden="true">
+    <Picture
+      src={poster}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1920]}
+      sizes="100vw"
+      quality={45}
+      loading="eager"
+      fetchpriority="high"
+      class="hero__poster"
+    />
+    <video class="hero__video" muted loop playsinline preload="none" tabindex="-1" data-sources={JSON.stringify(sources)}
+    ></video>
+  </div>
+
+  <div class="hero__content container">
+    {/* Lines break between sentences, never inside "Your story." */}
+    <h1 id="hero-title" class="hero__title">
+      {
+        title
+          .split(/(?<=\.)\s+/)
+          .map((sentence, i) => (
+            <>
+              {i > 0 && ' '}
+              <span>{sentence}</span>
+            </>
+          ))
+      }
+    </h1>
+    <p class="hero__subtitle">{subtitle}</p>
+    <Button href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+  </div>
+
+  {/* Moving content needs a way to stop it (WCAG 2.2.2). Shown once the video plays. */}
+  <button type="button" class="hero__pause" aria-pressed="false" hidden data-hero-pause>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+      <path class="icon-play" d="M8 5.5v13l11-6.5z"></path>
+    </svg>
+    <span class="visually-hidden">Pause the background video</span>
+  </button>
+
+  <div class="hero__wave">
+    <WaveDivider from="transparent" to="var(--bg)" />
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const video = hero?.querySelector('video');
+  const pause = hero?.querySelector<HTMLButtonElement>('[data-hero-pause]');
+
+  if (hero && video && pause) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    // Data saver (Chrome on Android, and some browsers' "lite" modes).
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const label = pause.querySelector('.visually-hidden')!;
+
+    const setPaused = (paused: boolean) => {
+      pause.setAttribute('aria-pressed', String(paused));
+      label.textContent = paused ? 'Play the background video' : 'Pause the background video';
+    };
+
+    const start = () => {
+      if (reducedMotion.matches || saveData) return;
+      const { small, files, types } = JSON.parse(video.dataset.sources!);
+      const urls: string[] = matchMedia(small).matches ? files.small : files.large;
+      video.replaceChildren(
+        ...urls.map((src, i) => Object.assign(document.createElement('source'), { src, type: types[i] })),
+      );
+      video.load();
+      video.play().catch(() => {
+        // Autoplay was refused (e.g. low-power mode): keep the poster.
+      });
+    };
+
+    video.addEventListener('playing', () => {
+      hero.classList.add('is-playing');
+      pause.hidden = false;
+    });
+
+    pause.addEventListener('click', () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        setPaused(false);
+      } else {
+        video.pause();
+        setPaused(true);
+      }
+    });
+
+    // Someone switching reduced motion on mid-visit gets the still frame.
+    reducedMotion.addEventListener('change', (event) => {
+      if (event.matches) {
+        video.pause();
+        setPaused(true);
+      }
+    });
+
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: clamp(30rem, 82svh, 50rem);
+    padding-block: var(--space-2xl) calc(var(--space-2xl) + 3rem);
+    overflow: hidden;
+    /* Deep water colour, shown until the poster arrives */
+    background: #1f2a29;
+    color: var(--color-cream);
+    text-align: center;
+  }
+
+  .hero__media,
+  .hero__media::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* A warm brown tint, so the cream text passes contrast even over the
+     brightest sparkle on the water (tests/hero.spec.ts checks real
+     frames). */
+  .hero__media::after {
+    content: '';
+    z-index: 0;
+    background: var(--hero-tint);
+  }
+
+  /* Lighter at the edges, so the water still shimmers, and deepest behind
+     the text. */
+  .hero {
+    --hero-tint:
+      radial-gradient(ellipse 65% 55% at 50% 50%, rgb(36 27 17 / 0.35), rgb(36 27 17 / 0) 100%),
+      rgb(36 27 17 / 0.56);
+  }
+
+  /* On phones the text covers most of the hero, and the sunlit path on the
+     water sits right behind it: a little more tint, spread wider. */
+  @media (max-width: 47.99rem) {
+    .hero {
+      --hero-tint:
+        radial-gradient(ellipse 90% 60% at 50% 50%, rgb(36 27 17 / 0.35), rgb(36 27 17 / 0) 100%),
+        rgb(36 27 17 / 0.62);
+    }
+  }
+
+  .hero__media :global(picture),
+  .hero__poster,
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__video {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .hero.is-playing .hero__video {
+    opacity: 1;
+  }
+
+  .hero__content {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+  }
+
+  .hero__title {
+    max-width: 24ch;
+    margin: 0;
+    color: inherit;
+    font-size: var(--step-5);
+  }
+
+  .hero__title span {
+    white-space: nowrap;
+  }
+
+  .hero__subtitle {
+    max-width: 34rem;
+    margin: 0 0 var(--space-xs);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .hero__pause {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--gutter);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid rgb(242 238 235 / 0.6);
+    border-radius: var(--radius-pill);
+    background: rgb(36 27 17 / 0.45);
+    color: var(--color-cream);
+    cursor: pointer;
+  }
+
+  .hero__pause[hidden] {
+    display: none;
+  }
+
+  .hero__pause:hover {
+    background: rgb(36 27 17 / 0.7);
+  }
+
+  .hero__pause:focus-visible {
+    outline: 3px solid var(--color-cream);
+    outline-offset: 2px;
+  }
+
+  .hero__pause path {
+    fill: currentColor;
+  }
+
+  .hero__pause[aria-pressed='false'] .icon-play,
+  .hero__pause[aria-pressed='true'] .icon-pause {
+    display: none;
+  }
+
+  .hero__wave {
+    position: absolute;
+    inset: auto 0 0;
+  }
+
+  /* The headline button keeps a visible focus ring on the dark video. */
+  .hero :global(.button:focus-visible) {
+    outline-color: var(--color-cream);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__video {
+      transition: none;
+    }
+  }
+</style>
