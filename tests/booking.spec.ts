@@ -92,6 +92,17 @@ test.describe('the Send a message pop-up', () => {
     await expect(dialog(page)).toContainText('call or text 988');
   });
 
+  test('on desktop, the form stays under 576px wide, where SimplePractice switches to a header that overlaps', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await messageButton(page).click();
+    const box = (await page.locator('.booking-dialog iframe').boundingBox())!;
+    expect(box.width).toBeLessThan(576);
+    expect(box.width).toBeGreaterThan(500);
+  });
+
   test('the form has an accessible title', async ({ page }) => {
     await page.goto('/');
     await messageButton(page).click();

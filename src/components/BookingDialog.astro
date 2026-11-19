@@ -112,7 +112,10 @@ const url = SITE.contactWidgetUrl;
   }
 
   .booking-dialog {
-    width: min(40rem, 100vw - 2rem);
+    /* Keep the form under 576px wide: at 576px and up, SimplePractice's own
+       form header overlaps the practice name with its "Send Message" title
+       (their bug, measured Nov 2026). Below that it uses its clean layout. */
+    width: min(35rem, 100vw - 2rem);
     max-height: min(52rem, 100dvh - 2rem);
     padding: 0;
     border: 0;
