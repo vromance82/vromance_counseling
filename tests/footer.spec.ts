@@ -114,7 +114,7 @@ for (const [name, size] of [
     test('the floating Send a message button never covers the credit', async ({ page }) => {
       await page.goto('/meet-vanessa');
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      const button = (await page.getByRole('link', { name: 'Send a message' }).first().boundingBox())!;
+      const button = (await page.locator('a.message-button').boundingBox())!;
       const box = (await credit(page).boundingBox())!;
       const overlaps =
         box.x < button.x + button.width &&
