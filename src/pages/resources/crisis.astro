@@ -1,11 +1,211 @@
 ---
+// Crisis & Immediate Mental Health Support (#16). Copy from the client's brief.
 import Base from '../../layouts/Base.astro';
+import { CRISIS_RESOURCES } from '../../data/crisis';
 ---
 
-<Base title="Crisis Resources">
-  <div class="container section">
-    <h1>Crisis &amp; Immediate Mental Health Support</h1>
-    {/* Content lands with issue #16. */}
-    <p>Coming soon.</p>
-  </div>
+<Base
+  title="Crisis Resources"
+  description="Crisis and immediate mental health support in Delaware and New York: call or text 988, text HOME to 741741, or call 911."
+>
+  <section class="section">
+    <div class="container stack">
+      <header class="prose">
+        <span class="eyebrow">Delaware &amp; New York</span>
+        <h1>Crisis &amp; Immediate Mental Health Support</h1>
+        <p class="lead">These services are available in both Delaware and New York.</p>
+      </header>
+
+      <aside class="notice" aria-labelledby="notice-title">
+        <p id="notice-title" class="notice__title">If you are in immediate danger, call 911.</p>
+        <p>
+          If you are experiencing an immediate medical emergency or are in immediate danger, call 911. For mental
+          health or suicide-related crisis support, call or text 988. This website and its contact form are not
+          monitored for emergencies.
+        </p>
+      </aside>
+
+      <table class="crisis-table">
+        <caption class="visually-hidden">Crisis and immediate mental health support lines</caption>
+        <thead>
+          <tr>
+            <th scope="col">Resource</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            CRISIS_RESOURCES.map((r) => (
+              <tr>
+                <th scope="row" class="crisis-table__name">
+                  {r.name}
+                </th>
+                <td data-label="Contact">
+                  <span class="crisis-table__contact">{r.contact}</span>
+                  <span class="crisis-table__actions">
+                    {r.actions.map((a, i) => (
+                      <a class:list={['button', i === 0 ? 'button--primary' : 'button--secondary']} href={a.href}>
+                        {a.label}
+                      </a>
+                    ))}
+                  </span>
+                </td>
+                <td data-label="Support">
+                  {r.support}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <p class="small muted prose">
+        Looking for ongoing support near you? See <a href="/resources/community">Community Supports</a> for New York
+        and Delaware.
+      </p>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .notice {
+    max-width: var(--width-prose);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+    border-left: 4px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .notice__title {
+    margin-bottom: var(--space-2xs);
+    font-weight: 700;
+  }
+
+  .notice > :last-child {
+    margin-bottom: 0;
+  }
+
+  .crisis-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-surface);
+    border: 1px solid rgb(66 49 29 / 0.1);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+  }
+
+  .crisis-table th,
+  .crisis-table td {
+    padding: var(--space-m);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  /* Wide enough for "Call 988" and "Text 988" side by side */
+  .crisis-table thead th:first-child {
+    width: 28%;
+  }
+
+  .crisis-table thead th:nth-child(2) {
+    width: 36%;
+  }
+
+  .crisis-table thead th {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+    border-bottom: 1px solid rgb(66 49 29 / 0.1);
+  }
+
+  .crisis-table tbody tr + tr > * {
+    border-top: 1px solid rgb(66 49 29 / 0.08);
+  }
+
+  .crisis-table__name {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .crisis-table__contact {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-weight: 600;
+  }
+
+  .crisis-table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Phones: each row becomes a card */
+  @media (max-width: 47.99rem) {
+    .crisis-table,
+    .crisis-table tbody,
+    .crisis-table tr,
+    .crisis-table th,
+    .crisis-table td {
+      display: block;
+    }
+
+    .crisis-table {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .crisis-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .crisis-table tbody tr {
+      padding: var(--space-m);
+      background: var(--color-surface);
+      border: 1px solid rgb(66 49 29 / 0.1);
+      border-radius: var(--radius-l);
+    }
+
+    .crisis-table tbody tr + tr {
+      margin-top: var(--space-s);
+    }
+
+    .crisis-table tbody tr + tr > * {
+      border-top: 0;
+    }
+
+    .crisis-table th,
+    .crisis-table td {
+      padding: 0;
+    }
+
+    .crisis-table td {
+      margin-top: var(--space-s);
+    }
+
+    .crisis-table td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: var(--space-3xs);
+      font-size: var(--step--1);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-sage-strong);
+    }
+
+    .crisis-table__actions .button {
+      flex: 1 1 auto;
+    }
+  }
+</style>
