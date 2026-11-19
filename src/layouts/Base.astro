@@ -26,6 +26,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {/* Icons are generated from the logo: npm run favicons */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#f2eeeb" />
     {/* Lets CSS tell whether the menu script can run (see Header.astro) */}
     <script is:inline>
       document.documentElement.classList.add('js');
