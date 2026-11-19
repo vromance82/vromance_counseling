@@ -114,6 +114,17 @@ test.describe('desktop menu', () => {
     expect(new Set(tops.map(Math.round)).size).toBe(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+
+    // Every header item stays inside the header's content width.
+    const inner = (await page.locator('.site-header__inner').boundingBox())!;
+    const schedule = (await page.locator('.header-schedule').boundingBox())!;
+    expect(schedule.x + schedule.width).toBeLessThanOrEqual(inner.x + inner.width + 0.5);
+
+    // And no menu link breaks onto two lines.
+    const heights = await page
+      .locator('.nav-list > li > .nav-link')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(new Set(heights.map(Math.round)).size).toBe(1);
   });
 
   test('the logo is at least 64px tall so its lettering stays readable', async ({ page }) => {
