@@ -85,6 +85,16 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The header is sticky, so #anchor links stop below it, with a little
+     room to spare. Header height: logo (4rem, or 4.5rem on desktop) plus
+     1rem of padding. */
+  scroll-padding-top: 6rem;
+}
+
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 6.5rem;
+  }
 }
 
 body {
@@ -387,9 +397,8 @@ blockquote {
   color: var(--color-cream);
 }
 
-/* Placeholder header and footer until #5 and #10 */
+/* Placeholder footer until #10 */
 
-.site-header,
 .site-footer {
   padding: var(--space-s) var(--gutter);
 }

@@ -1,11 +1,9 @@
 ---
-// Shared page shell. The header, nav and footer here are placeholders: the
-// real header lands with #5 and the footer with #10.
+// Shared page shell. The footer here is a placeholder until #10.
 import '../styles/global.css';
 import Fonts from '../components/Fonts.astro';
-import { Picture } from 'astro:assets';
-import logo from '../assets/logo.svg';
-import { SITE, NAV, LEGAL_LINKS } from '../consts';
+import Header from '../components/Header.astro';
+import { SITE, LEGAL_LINKS } from '../consts';
 
 interface Props {
   title: string;
@@ -28,50 +26,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {/* Lets CSS tell whether the menu script can run (see Header.astro) */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <Fonts />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <a class="logo" href="/">
-        {/* The SVG embeds two PNGs (~90 KB gzipped), so serve small raster
-            copies made at build time instead: ~5 KB at 2x. */}
-        <Picture
-          src={logo}
-          formats={['avif', 'webp']}
-          fallbackFormat="webp"
-          height={96}
-          densities={[1, 2]}
-          quality={80}
-          loading="eager"
-          alt={`${SITE.shortName} home`}
-        />
-      </a>
-      <nav aria-label="Main">
-        <ul>
-          {
-            NAV.map((item) => (
-              <li>
-                {'href' in item ? (
-                  <a href={item.href}>{item.label}</a>
-                ) : (
-                  <span>{item.label}</span>
-                )}
-                {'children' in item && (
-                  <ul>
-                    {item.children.map((child) => (
-                      <li>
-                        <a href={child.href}>{child.label}</a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </header>
+    <Header />
     <main id="main">
       <slot />
     </main>

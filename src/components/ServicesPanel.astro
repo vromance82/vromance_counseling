@@ -1,0 +1,48 @@
+---
+// Content of the Services dropdown (#6). Services has no page of its own:
+// the menu opens this panel instead.
+import Button from './Button.astro';
+import { SERVICES, SITE } from '../consts';
+---
+
+<div class="services-panel">
+  <p class="services-panel__title">{SERVICES.heading}</p>
+  <p class="services-panel__intro">{SERVICES.intro}</p>
+  <ul class="services-panel__list">
+    {SERVICES.items.map((item) => <li>{item}</li>)}
+  </ul>
+  <div class="services-panel__actions">
+    <Button href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+    <a href="/getting-started">What to expect</a>
+  </div>
+</div>
+
+<style>
+  .services-panel__title {
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  .services-panel__intro {
+    margin-bottom: var(--space-2xs);
+    font-weight: 600;
+  }
+
+  .services-panel__list {
+    margin-bottom: var(--space-m);
+    padding-left: 1.2em;
+  }
+
+  .services-panel__list li + li {
+    margin-top: var(--space-3xs);
+  }
+
+  .services-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+</style>

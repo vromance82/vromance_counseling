@@ -1,0 +1,484 @@
+---
+// Site header (#5): logo, main menu with dropdowns, and a phone menu.
+//
+// Dropdowns use the disclosure pattern (a button with aria-expanded that
+// shows a list of links), which is what WAI recommends for site menus.
+// They open on click, tap or Enter/Space; Esc closes and returns focus;
+// clicking elsewhere or tabbing away closes them.
+//
+// Without JavaScript the menu still works: on desktop, dropdowns open on
+// hover and keyboard focus (CSS only), and on phones every link is shown.
+import { Picture } from 'astro:assets';
+import logo from '../assets/logo.svg';
+import ServicesPanel from './ServicesPanel.astro';
+import { NAV, SITE, type NavLink } from '../consts';
+
+const clean = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
+const current = clean(Astro.url.pathname);
+const isCurrent = (href: string) => clean(href) === current;
+const hasCurrent = (links: NavLink[]): boolean =>
+  links.some((l) => isCurrent(l.href) || hasCurrent(l.children ?? []));
+const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__inner">
+    <a class="logo" href="/">
+      {/* The SVG embeds two PNGs (~90 KB gzipped), so serve small raster
+          copies made at build time instead (~5 KB). The lettering needs at
+          least ~64px to stay readable. */}
+      <Picture
+        src={logo}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        height={72}
+        densities={[1, 2]}
+        quality={80}
+        loading="eager"
+        alt={`${SITE.shortName} home`}
+      />
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+      <span class="menu-toggle__icon" aria-hidden="true"><span></span></span>
+      <span class="menu-toggle__label">Menu</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        {
+          NAV.map((item) =>
+            'href' in item ? (
+              <li class="nav-item">
+                <a class="nav-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ) : (
+              <li class="nav-item nav-item--has-menu">
+                <button
+                  class="nav-link nav-trigger"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={menuId(item.label)}
+                  data-disclosure
+                  data-current={'children' in item && hasCurrent(item.children) ? '' : undefined}
+                >
+                  {item.label}
+                  <svg class="nav-trigger__chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                    <path d="M2.5 4.5 6 8l3.5-3.5" />
+                  </svg>
+                </button>
+                {'children' in item ? (
+                  <ul id={menuId(item.label)} class="submenu">
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href} aria-current={isCurrent(child.href) ? 'page' : undefined}>
+                          {child.label}
+                        </a>
+                        {child.children && (
+                          <ul class="submenu__nested">
+                            {child.children.map((sub) => (
+                              <li>
+                                <a href={sub.href}>{sub.label}</a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div id={menuId(item.label)} class="submenu submenu--panel">
+                    <ServicesPanel />
+                  </div>
+                )}
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const nav = header?.querySelector<HTMLElement>('#site-nav');
+
+  if (header && toggle && nav) {
+    const triggers = [...header.querySelectorAll<HTMLButtonElement>('[data-disclosure]')];
+    const phone = window.matchMedia('(max-width: 63.99rem)');
+    const isOpen = (el: HTMLElement) => el.getAttribute('aria-expanded') === 'true';
+    const target = (button: HTMLElement) => document.getElementById(button.getAttribute('aria-controls') ?? '');
+
+    const setDropdown = (button: HTMLButtonElement, open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      target(button)?.classList.toggle('is-open', open);
+    };
+    const closeDropdowns = (except?: HTMLButtonElement) =>
+      triggers.forEach((t) => t !== except && setDropdown(t, false));
+    const setMenu = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      if (!open) closeDropdowns();
+    };
+
+    triggers.forEach((button) =>
+      button.addEventListener('click', () => {
+        const open = !isOpen(button);
+        if (!phone.matches) closeDropdowns(button); // one dropdown at a time on desktop
+        setDropdown(button, open);
+      }),
+    );
+
+    toggle.addEventListener('click', () => setMenu(!isOpen(toggle)));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (phone.matches && isOpen(toggle)) {
+        setMenu(false);
+        toggle.focus();
+        return;
+      }
+      const open = triggers.find(isOpen);
+      if (open) {
+        setDropdown(open, false);
+        open.focus();
+      }
+    });
+
+    // Clicking or tapping outside the header closes everything.
+    document.addEventListener('click', (event) => {
+      if (header.contains(event.target as Node)) return;
+      if (phone.matches) setMenu(false);
+      else closeDropdowns();
+    });
+
+    // On desktop, tabbing out of a dropdown closes it.
+    header.addEventListener('focusout', (event) => {
+      if (phone.matches) return;
+      const item = (event.target as HTMLElement).closest('.nav-item--has-menu');
+      const next = event.relatedTarget as Node | null;
+      if (item && next && !item.contains(next)) {
+        const button = item.querySelector<HTMLButtonElement>('[data-disclosure]');
+        if (button) setDropdown(button, false);
+      }
+    });
+
+    // Following a link to a section of the same page closes the phone menu.
+    nav.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a') && phone.matches) setMenu(false);
+    });
+
+    // Switching between phone and desktop layouts resets the menu.
+    phone.addEventListener('change', () => setMenu(false));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-cream);
+    border-bottom: 1px solid rgb(66 49 29 / 0.08);
+  }
+
+  .site-header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    width: min(100% - 2 * var(--gutter), var(--width-content));
+    margin-inline: auto;
+    padding-block: var(--space-2xs);
+  }
+
+  .logo {
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .logo :global(img) {
+    width: auto;
+    height: 4rem;
+  }
+
+  /* Shared link and trigger styles */
+
+  .nav-list,
+  .submenu,
+  .submenu__nested {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--color-brown);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .nav-link:hover {
+    color: var(--color-terracotta-strong);
+  }
+
+  .nav-link[aria-current='page'],
+  .nav-trigger[data-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-terracotta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+
+  .nav-trigger__chevron {
+    width: 0.75em;
+    height: 0.75em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-trigger[aria-expanded='true'] .nav-trigger__chevron {
+    transform: rotate(180deg);
+  }
+
+  .submenu a {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-s);
+    color: var(--color-brown);
+    text-decoration: none;
+  }
+
+  .submenu a:hover {
+    background: var(--color-cream);
+    color: var(--color-terracotta-strong);
+  }
+
+  .submenu a[aria-current='page'] {
+    font-weight: 600;
+    color: var(--color-terracotta-strong);
+  }
+
+  .submenu__nested a {
+    padding-left: 1.75rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Phone menu toggle */
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--color-brown);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-brown);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .menu-toggle__icon,
+  .menu-toggle__icon span,
+  .menu-toggle__icon::before,
+  .menu-toggle__icon::after {
+    display: block;
+    width: 1.1rem;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .menu-toggle__icon {
+    position: relative;
+    background: none;
+  }
+
+  .menu-toggle__icon::before,
+  .menu-toggle__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .menu-toggle__icon::before {
+    top: -6px;
+  }
+
+  .menu-toggle__icon::after {
+    top: 6px;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__icon span {
+    opacity: 0;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* Phones and tablets */
+
+  @media (max-width: 63.99rem) {
+    /* Without JavaScript the toggle can't work, so show the menu instead */
+    :global(html:not(.js)) .menu-toggle {
+      display: none;
+    }
+
+    :global(html:not(.js)) .site-header__inner {
+      flex-wrap: wrap;
+    }
+
+    :global(html.js) .site-nav:not(.is-open) {
+      display: none;
+    }
+
+    :global(html.js) .site-nav {
+      position: absolute;
+      top: 100%;
+      left: calc(-1 * var(--gutter));
+      right: calc(-1 * var(--gutter));
+      max-height: calc(100dvh - 5rem);
+      overflow-y: auto;
+      padding: var(--space-2xs) var(--gutter) var(--space-l);
+      background: var(--color-cream);
+      border-bottom: 1px solid rgb(66 49 29 / 0.12);
+      box-shadow: 0 12px 24px rgb(66 49 29 / 0.08);
+    }
+
+    :global(html:not(.js)) .site-nav {
+      width: 100%;
+    }
+
+    .nav-list {
+      display: grid;
+    }
+
+    .nav-item + .nav-item {
+      border-top: 1px solid rgb(66 49 29 / 0.08);
+    }
+
+    .nav-link {
+      width: 100%;
+      justify-content: space-between;
+      padding-inline: 0;
+      font-size: 1.0625rem;
+    }
+
+    :global(html.js) .submenu:not(.is-open) {
+      display: none;
+    }
+
+    .submenu {
+      padding-bottom: var(--space-xs);
+    }
+
+    .submenu a {
+      padding-left: var(--space-s);
+    }
+
+    .submenu__nested a {
+      padding-left: 2rem;
+    }
+
+    .submenu--panel {
+      padding: 0 0 var(--space-s) var(--space-s);
+    }
+  }
+
+  /* Desktop */
+
+  @media (min-width: 64rem) {
+    .logo :global(img) {
+      height: 4.5rem;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 0.125rem;
+    }
+
+    .nav-item--has-menu {
+      position: relative;
+    }
+
+    .submenu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      /* As wide as the longest link, so link names don't wrap */
+      width: max-content;
+      min-width: 14rem;
+      max-width: min(24rem, 90vw);
+      padding: var(--space-2xs);
+      background: var(--color-surface);
+      border: 1px solid rgb(66 49 29 / 0.08);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* An invisible bridge over the gap between the button and the dropdown,
+       so moving the mouse down doesn't end the hover (matters for the
+       no-JavaScript hover menus). */
+    .submenu::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: calc(0.5rem + 1px);
+    }
+
+    /* Keep the last dropdowns inside the window */
+    .nav-item:nth-last-child(-n + 2) > .submenu {
+      left: auto;
+      right: 0;
+    }
+
+    .submenu--panel {
+      width: min(26rem, 90vw);
+      padding: var(--space-m);
+    }
+
+    :global(html.js) .submenu:not(.is-open) {
+      display: none;
+    }
+
+    /* Without JavaScript, open dropdowns on hover and keyboard focus */
+    :global(html:not(.js)) .nav-item--has-menu:not(:hover, :focus-within) > .submenu {
+      display: none;
+    }
+  }
+</style>
