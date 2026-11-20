@@ -104,10 +104,24 @@ test.describe('Ready to begin?', () => {
 
 for (const [name, size] of [
   ['desktop', { width: 1280, height: 800 }],
+  ['small laptop', { width: 960, height: 800 }],
+  ['tablet', { width: 768, height: 1024 }],
   ['phone', { width: 320, height: 640 }],
 ] as const) {
   test.describe(`on ${name}`, () => {
     test.use({ viewport: size });
+
+    test('the Ready panel leaves room for its text and buttons', async ({ page }) => {
+      await page.goto('/');
+      const panel = (await ready(page).locator('.ready').boundingBox())!;
+      const text = (await ready(page).locator('.ready__text').boundingBox())!;
+      expect(text.width).toBeGreaterThanOrEqual(Math.min(288, panel.width - 80));
+      for (const link of await ready(page).locator('.ready__actions a').all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(panel.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+      }
+    });
 
     test('fits the screen and passes contrast', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' }); // keep the hero still

@@ -85,7 +85,7 @@ import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
           alt={READY.photoAlt}
           formats={['avif', 'webp']}
           widths={[320, 480, 640, 960]}
-          sizes="(min-width: 48rem) 22rem, calc(100vw - 6rem)"
+          sizes="22rem"
           quality={70}
           class="ready__photo"
         />
@@ -274,7 +274,8 @@ import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
     color: var(--color-brown);
   }
 
-  @media (min-width: 48rem) {
+  /* Side by side only once the text column has room (not on tablets). */
+  @media (min-width: 60rem) {
     .ready {
       grid-template-columns: minmax(14rem, 22rem) 1fr;
       gap: var(--space-2xl);
