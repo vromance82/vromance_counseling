@@ -1,6 +1,12 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Button from '../components/Button.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+import headshot from '../assets/vanessa-headshot.jpg';
+import { SITE } from '../consts';
+import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
 ---
 
 <Base title="Vanessa Romance Counseling">
@@ -8,8 +14,271 @@ import Hero from '../components/Hero.astro';
     title="Your story. Your voice. Your becoming."
     subtitle="Healing the relationships that shaped you, so they no longer have to define you"
   />
-  {/* The rest of the home page lands with #12. */}
-  <div class="container section">
-    <p>More coming soon.</p>
-  </div>
+
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="container prose center stack">
+      <h2 id="intro-title">{INTRO.heading}</h2>
+      {INTRO.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </section>
+
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
+  <section class="section section--surface signs" aria-labelledby="signs-title">
+    <div class="container">
+      <h2 id="signs-title" class="center">{SIGNS.heading}</h2>
+      <ul class="signs__cards">
+        {
+          SIGNS.cards.map((card) => (
+            <li class="card signs__card">
+              <h3>{card.title}</h3>
+              <ul class="signs__points">
+                {card.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <a class="signs__link" href={card.link.href}>
+                Explore {card.link.label} <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section telehealth" aria-labelledby="telehealth-title">
+    <div class="container telehealth__inner">
+      <div class="stack">
+        <h2 id="telehealth-title">{TELEHEALTH.heading}</h2>
+        {TELEHEALTH.paragraphs.map((text) => <p>{text}</p>)}
+      </div>
+      <ul class="telehealth__states" aria-label="Licensed in">
+        {
+          TELEHEALTH.states.map((state) => (
+            <li>
+              <span class="telehealth__state">{state.name}</span>
+              <span class="telehealth__license">{state.license}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" />
+  <section class="section section--surface" aria-label="Quote">
+    <figure class="container prose center quote-block">
+      <blockquote class="quote">
+        <p>“{QUOTE.text}”</p>
+      </blockquote>
+      <figcaption>{QUOTE.author}</figcaption>
+    </figure>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section" aria-labelledby="ready-title">
+    <div class="container">
+      <div class="panel--sage ready">
+        <Picture
+          src={headshot}
+          alt={READY.photoAlt}
+          formats={['avif', 'webp']}
+          widths={[320, 480, 640, 960]}
+          sizes="22rem"
+          quality={70}
+          class="ready__photo"
+        />
+        <div class="ready__text stack">
+          <h2 id="ready-title">{READY.heading}</h2>
+          <p class="lead">{READY.text}</p>
+          <div class="ready__actions">
+            <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+            <Button
+              variant="secondary"
+              class="button--on-sage"
+              href={SITE.contactWidgetUrl}
+              target="_blank"
+              rel="noopener"
+              data-booking-open
+            >
+              Send a message
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .intro h2,
+  .signs h2,
+  .telehealth h2 {
+    margin-bottom: var(--space-m);
+  }
+
+  /* Cards */
+  .signs__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: var(--space-m);
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .signs__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    background: var(--color-white);
+  }
+
+  .signs__card h3 {
+    margin: 0;
+    font-size: var(--step-1);
+  }
+
+  .signs__points {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .signs__points li::marker {
+    color: var(--color-terracotta);
+  }
+
+  .signs__link {
+    align-self: flex-start;
+    display: inline-block;
+    min-height: 1.5rem;
+    font-weight: 600;
+    color: var(--link);
+    text-underline-offset: 0.2em;
+  }
+
+  .signs__link:hover {
+    color: var(--link-hover);
+  }
+
+  /* Telehealth */
+  .telehealth__inner {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .telehealth__states {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .telehealth__states li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+  }
+
+  .telehealth__state {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+  }
+
+  .telehealth__license {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--color-sage-strong);
+  }
+
+  @media (min-width: 48rem) {
+    .telehealth__inner {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--space-2xl);
+    }
+  }
+
+  /* Quote */
+  .quote-block {
+    margin-block: 0;
+  }
+
+  .quote-block blockquote {
+    margin: 0 0 var(--space-s);
+  }
+
+  .quote-block blockquote p {
+    margin: 0;
+  }
+
+  .quote-block figcaption {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+  }
+
+  .quote-block figcaption::before {
+    content: '— ';
+  }
+
+  /* Ready to begin? */
+  .ready {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .ready :global(.ready__photo) {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 35%;
+    border-radius: var(--radius-l);
+  }
+
+  .ready__text h2 {
+    margin: 0;
+  }
+
+  .ready__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding-top: var(--space-2xs);
+  }
+
+  .ready :global(.button--on-sage) {
+    border-color: var(--color-cream);
+    color: var(--color-cream);
+  }
+
+  .ready :global(.button--on-sage:hover) {
+    background: var(--color-cream);
+    color: var(--color-brown);
+  }
+
+  /* Side by side only once the text column has room (not on tablets). */
+  @media (min-width: 60rem) {
+    .ready {
+      grid-template-columns: minmax(14rem, 22rem) 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

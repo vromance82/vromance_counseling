@@ -1,0 +1,134 @@
+import { test, expect, type Page } from '@playwright/test';
+import { PAGE_PATHS, SITE } from '../src/consts';
+import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../src/data/home';
+import { contrastFailures } from './helpers';
+
+// Never load the real SimplePractice form from tests.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://vanessa-romance.clientsecure.me/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Stand-in form</title><p>Stand-in form</p>' }),
+  );
+});
+
+const main = (page: Page) => page.locator('main');
+const ready = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: READY.heading }) });
+
+test.describe('sections', () => {
+  test('come in order below the hero', async ({ page }) => {
+    await page.goto('/');
+    const headings = await main(page).locator('h2').allTextContents();
+    expect(headings.map((h) => h.trim())).toEqual([INTRO.heading, SIGNS.heading, TELEHEALTH.heading, READY.heading]);
+  });
+
+  test('the intro shows the client’s three paragraphs', async ({ page }) => {
+    await page.goto('/');
+    const section = page.locator('section', { has: page.getByRole('heading', { name: INTRO.heading }) });
+    for (const text of INTRO.paragraphs) await expect(section.getByText(text, { exact: true })).toBeVisible();
+  });
+
+  test('three cards, each with three points and a link to its Areas of Support page', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('.signs__card');
+    await expect(cards).toHaveCount(3);
+    for (const [i, card] of SIGNS.cards.entries()) {
+      const el = cards.nth(i);
+      await expect(el.getByRole('heading', { level: 3 })).toHaveText(card.title);
+      await expect(el.locator('li')).toHaveText(card.points);
+      const link = el.getByRole('link', { name: `Explore ${card.link.label}` });
+      await expect(link).toHaveAttribute('href', card.link.href);
+      expect(PAGE_PATHS).toContain(card.link.href);
+    }
+  });
+
+  test('telehealth lists both states and licences', async ({ page }) => {
+    await page.goto('/');
+    const states = page.getByRole('list', { name: 'Licensed in' });
+    for (const state of TELEHEALTH.states) {
+      await expect(states.getByText(state.name)).toBeVisible();
+      await expect(states.getByText(state.license, { exact: true })).toBeVisible();
+    }
+    for (const text of TELEHEALTH.paragraphs) await expect(main(page).getByText(text)).toBeVisible();
+  });
+
+  test('the quote is credited to Jim Rohn', async ({ page }) => {
+    await page.goto('/');
+    const figure = main(page).locator('figure', { has: page.locator('blockquote') });
+    await expect(figure.locator('blockquote')).toContainText(QUOTE.text);
+    await expect(figure.locator('figcaption')).toHaveText(QUOTE.author);
+  });
+});
+
+test.describe('Ready to begin?', () => {
+  test('has the Schedule and Send a message buttons', async ({ page }) => {
+    await page.goto('/');
+    const schedule = ready(page).getByRole('link', { name: 'Schedule an Appointment' });
+    await expect(schedule).toHaveAttribute('href', SITE.scheduleUrl);
+    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    await expect(message).toHaveAttribute('href', SITE.contactWidgetUrl);
+    for (const button of [schedule, message]) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('Send a message opens the pop-up in place', async ({ page }) => {
+    await page.goto('/');
+    await ready(page).getByRole('link', { name: 'Send a message' }).click();
+    await expect(page.getByRole('dialog', { name: 'Send a message' })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('without JavaScript, Send a message opens the form in a new tab', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    await expect(message).toHaveAttribute('target', '_blank');
+    await expect(message).toHaveAttribute('rel', /noopener/);
+    await context.close();
+  });
+
+  test('the headshot is a described, lazy-loaded AVIF/WebP picture with a fixed size', async ({ page }) => {
+    await page.goto('/');
+    const picture = ready(page).locator('picture');
+    await expect(picture.locator('source').first()).toHaveAttribute('type', 'image/avif');
+    await expect(picture.locator('source').nth(1)).toHaveAttribute('type', 'image/webp');
+    const img = picture.locator('img');
+    await expect(img).toHaveAttribute('alt', READY.photoAlt);
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('width', /\d+/);
+    await expect(img).toHaveAttribute('height', /\d+/);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  });
+});
+
+for (const [name, size] of [
+  ['desktop', { width: 1280, height: 800 }],
+  ['small laptop', { width: 960, height: 800 }],
+  ['tablet', { width: 768, height: 1024 }],
+  ['phone', { width: 320, height: 640 }],
+] as const) {
+  test.describe(`on ${name}`, () => {
+    test.use({ viewport: size });
+
+    test('the Ready panel leaves room for its text and buttons', async ({ page }) => {
+      await page.goto('/');
+      const panel = (await ready(page).locator('.ready').boundingBox())!;
+      const text = (await ready(page).locator('.ready__text').boundingBox())!;
+      expect(text.width).toBeGreaterThanOrEqual(Math.min(288, panel.width - 80));
+      for (const link of await ready(page).locator('.ready__actions a').all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(panel.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+      }
+    });
+
+    test('fits the screen and passes contrast', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // keep the hero still
+      await page.goto('/');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(await contrastFailures(page)).toEqual([]);
+    });
+  });
+}

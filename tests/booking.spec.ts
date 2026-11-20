@@ -9,7 +9,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const messageButton = (page: Page) => page.getByRole('link', { name: 'Send a message' }).first();
+// The floating button (Home also has a Send a message button in its closing panel).
+const messageButton = (page: Page) =>
+  page.getByRole('link', { name: 'Send a message' }).and(page.locator('.message-button'));
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Send a message' });
 
 test.describe('on every page', () => {
