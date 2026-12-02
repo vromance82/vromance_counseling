@@ -1,16 +1,193 @@
 ---
+// Community Supports (#17): local resources for New York and Delaware, in
+// four groups each, with the brief's disclaimer at the bottom. Phone and
+// text options are tel: / sms: links.
 import Base from '../../layouts/Base.astro';
+import WaveDivider from '../../components/WaveDivider.astro';
+import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
 ---
 
-<Base title="Community Supports">
-  <div class="container section">
-    <h1>Community Supports</h1>
-    {/* Content lands with issue #17. */}
-    <p>Coming soon.</p>
-    {/* The menu links straight to these sections. Keep the ids. */}
-    <h2 id="new-york">New York</h2>
-    <p>Coming soon.</p>
-    <h2 id="delaware">Delaware</h2>
-    <p>Coming soon.</p>
-  </div>
+<Base
+  title="Community Supports"
+  description="Community resources in New York and Delaware: 211, mental health and substance use support, domestic violence and sexual assault hotlines."
+>
+  <section class="section community-intro">
+    <div class="container">
+      <header class="prose">
+        <span class="eyebrow">{COMMUNITY_INTRO.eyebrow}</span>
+        <h1>{COMMUNITY_INTRO.heading}</h1>
+        <p class="lead">{COMMUNITY_INTRO.lead}</p>
+      </header>
+      <nav class="state-jump" aria-label="Choose a state">
+        {
+          STATES.map((state) => (
+            <a class="button button--secondary" href={`#${state.id}`}>
+              {state.name}
+            </a>
+          ))
+        }
+      </nav>
+      <p class="small muted community-intro__crisis">
+        In crisis now? Call or text 988, or see <a href="/resources/crisis">Crisis Resources</a>.
+      </p>
+    </div>
+  </section>
+
+  {
+    STATES.map((state, i) => (
+      <>
+        <WaveDivider
+          from={i % 2 === 0 ? 'var(--bg)' : 'var(--color-surface)'}
+          to={i % 2 === 0 ? 'var(--color-surface)' : 'var(--bg)'}
+          flip={i % 2 === 1}
+        />
+        <section
+          id={state.id}
+          class:list={['section', 'state', { 'section--surface': i % 2 === 0 }]}
+          aria-labelledby={`${state.id}-title`}
+        >
+          <div class="container">
+            <h2 id={`${state.id}-title`}>{state.name}</h2>
+            {state.groups.map((group) => (
+              <div class="group">
+                <h3 class="group__title">{group.title}</h3>
+                <ul class="resources">
+                  {group.resources.map((r) => (
+                    <li class="card resource">
+                      <h4>{r.name}</h4>
+                      {r.description && <p>{r.description}</p>}
+                      {r.contacts.length > 0 && (
+                        <ul class="resource__contacts" aria-label={`Contact ${r.name}`}>
+                          {r.contacts.map((c) => (
+                            <li>
+                              <a href={c.href}>{c.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {r.link && (
+                        <a class="resource__link" href={r.link.href}>
+                          {r.link.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      </>
+    ))
+  }
+
+  {/* Two states: Delaware (cream) is last, so the page ends on cream for the footer wave */}
+  <section class="section disclaimer-section" aria-label="Please note">
+    <div class="container">
+      <aside class="notice prose">
+        {DISCLAIMER.map((text, i) => <p class:list={{ notice__emergency: i === 1 }}>{text}</p>)}
+      </aside>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .community-intro h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .state-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+
+  .community-intro__crisis {
+    margin: var(--space-m) 0 0;
+  }
+
+  /* States and groups */
+  .state h2 {
+    margin-bottom: var(--space-l);
+  }
+
+  .group + .group {
+    margin-top: var(--space-xl);
+  }
+
+  .group__title {
+    margin-bottom: var(--space-m);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+  }
+
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .resource {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    background: var(--color-white);
+  }
+
+  .resource h4 {
+    margin: 0;
+  }
+
+  .resource p {
+    margin: 0;
+  }
+
+  .resource__contacts {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .resource__contacts a {
+    display: inline-block;
+    padding-block: var(--space-3xs);
+    font-weight: 600;
+  }
+
+  /* Website link sits at the bottom of every card */
+  .resource__link {
+    margin-top: auto;
+    align-self: flex-start;
+    padding-block: var(--space-3xs);
+  }
+
+  /* Disclaimer */
+  .disclaimer-section {
+    padding-top: 0;
+  }
+
+  .notice {
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+    border-left: 4px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .notice__emergency {
+    font-weight: 600;
+  }
+
+  .notice > :last-child {
+    margin-bottom: 0;
+  }
+</style>
