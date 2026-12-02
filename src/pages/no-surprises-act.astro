@@ -1,0 +1,113 @@
+---
+// No Surprises Act (#35): the client's own approved copy about estimates
+// for uninsured and self-pay clients. Formerly "Good Faith Estimate";
+// /good-faith-estimate redirects here (netlify.toml).
+import Base from '../layouts/Base.astro';
+import { NO_SURPRISES_ACT as NSA } from '../data/legal';
+
+const { questions, moreInfo } = NSA;
+---
+
+<Base
+  title={NSA.heading}
+  description="Your right to a No Surprises Act estimate of the cost of therapy if you are uninsured or paying out of pocket, and how to request one."
+>
+  <article class="section">
+    <div class="container prose legal">
+      <header>
+        <h1>{NSA.heading}</h1>
+        <p class="lead">{NSA.intro}</p>
+      </header>
+
+      <section aria-labelledby="rights-title">
+        <h2 id="rights-title">{NSA.rights.heading}</h2>
+        <p>{NSA.rights.text}</p>
+        <ul class="legal__rights">
+          {NSA.rights.items.map((text) => <li>{text}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="dispute-title">
+        <h2 id="dispute-title">{NSA.dispute.heading}</h2>
+        {NSA.dispute.paragraphs.map((text) => <p>{text}</p>)}
+      </section>
+
+      <section aria-labelledby="questions-title">
+        <h2 id="questions-title">{questions.heading}</h2>
+        <p>{questions.intro}</p>
+        <p class="legal__contact">
+          <span>{questions.practice}</span>
+          <span>Phone: <a href={questions.phone.href}>{questions.phone.label}</a></span>
+        </p>
+        <p>{questions.outro}</p>
+        <p>
+          {moreInfo.before}
+          <a href={moreInfo.link.href} target="_blank" rel="noopener">
+            {moreInfo.link.label}<span class="visually-hidden"> (opens in a new tab)</span></a
+          >.
+        </p>
+        <p>
+          {moreInfo.helpDesk.before} <a href={moreInfo.helpDesk.phone.href}>{moreInfo.helpDesk.phone.label}</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    margin-inline: auto;
+  }
+
+  .legal header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .legal h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .legal section + section {
+    margin-top: var(--space-xl);
+  }
+
+  .legal h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+
+  .legal section > :last-child {
+    margin-bottom: 0;
+  }
+
+  .legal__rights {
+    display: grid;
+    gap: var(--space-xs);
+    padding-left: 1.2em;
+  }
+
+  .legal__rights li::marker {
+    color: var(--color-terracotta);
+  }
+
+  .legal a {
+    font-weight: 600;
+  }
+
+  /* Who to contact, set apart so the phone number is easy to find. Name and
+     phone sit on their own lines (the copy's "|" separator would wrap badly) */
+  .legal__contact {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+    border-left: 4px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-s);
+    font-weight: 600;
+  }
+
+  .legal__contact a {
+    display: inline-block;
+    min-height: 1.5rem;
+  }
+</style>
