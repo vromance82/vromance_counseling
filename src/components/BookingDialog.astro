@@ -19,12 +19,16 @@ import { SITE } from '../consts';
 const url = SITE.contactWidgetUrl;
 ---
 
-<a class="message-button" href={url} target="_blank" rel="noopener" data-booking-open>
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M4 5h16v11H8l-4 4z" />
-  </svg>
-  Send a message
-</a>
+{/* In a landmark of its own, so screen reader users moving by landmark
+    find it like the rest of the page (#22). */}
+<aside aria-label="Send a message">
+  <a class="message-button" href={url} target="_blank" rel="noopener" data-booking-open>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 5h16v11H8l-4 4z" />
+    </svg>
+    Send a message
+  </a>
+</aside>
 
 {/* No visible title: SimplePractice's form shows its own "Send Message"
     heading. The dialog is still named for screen readers. */}
