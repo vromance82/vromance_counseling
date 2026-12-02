@@ -1,11 +1,189 @@
 ---
+// Contact (#19): the ways to reach Vanessa, all through tools she already
+// uses. "Send a message" opens her SimplePractice form in the booking
+// pop-up (#7), Schedule goes to her client portal, and her Psychology
+// Today profile is linked. Plus the practice details and the emergency
+// notice from the brief. No email or phone is published: the brief gives
+// none for the public site.
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+import { PRACTICE, SITE } from '../consts';
 ---
 
-<Base title="Contact">
-  <div class="container section">
-    <h1>Contact</h1>
-    {/* Content lands with issue #19. */}
-    <p>Coming soon.</p>
-  </div>
+<Base
+  title="Contact"
+  description="Contact Vanessa Romance: send a secure message, schedule a telehealth appointment, or find her on Psychology Today. New York and Delaware."
+>
+  <section class="section contact-intro">
+    <div class="container">
+      <header class="prose">
+        <span class="eyebrow">Contact</span>
+        <h1>Get in touch</h1>
+        {/* Our wording, in her voice: confirm with the client in #24 */}
+        <p class="lead">
+          Have a question, or ready to get started? Send me a secure message or book an appointment online.
+        </p>
+      </header>
+
+      <ul class="contact-options">
+        <li class="card contact-option">
+          <h2>Send a message</h2>
+          <p>Ask a question or tell me a little about what you’re looking for. Messages go securely to me through SimplePractice.</p>
+          <Button href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>Send a message</Button>
+        </li>
+        <li class="card contact-option">
+          <h2>Schedule an appointment</h2>
+          <p>Choose a time for a telehealth session in my secure client portal.</p>
+          <Button href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+        </li>
+        <li class="card contact-option">
+          <h2>Psychology Today</h2>
+          <p>See my verified profile on Psychology Today.</p>
+          <Button variant="secondary" href={SITE.psychologyTodayUrl} target="_blank" rel="noopener">
+            View my profile<span class="visually-hidden"> (opens in a new tab)</span>
+          </Button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" />
+  <section class="section section--surface" aria-labelledby="practice-title">
+    <div class="container practice">
+      <div>
+        <h2 id="practice-title">{PRACTICE.telehealth}</h2>
+        {/* Her words from the brief's FAQ, as on the home page */}
+        <p>
+          I am currently providing virtual (telehealth) therapy only. I am licensed in New York State as a Licensed
+          Mental Health Counselor (LMHC) and in the State of Delaware as a Licensed Professional Counselor of Mental
+          Health (LPCMH).
+        </p>
+      </div>
+      <ul class="practice__states" aria-label="Licensed in">
+        {
+          PRACTICE.licenses.map((l) => (
+            <li>
+              <span class="practice__state">{l.state}</span>
+              <span class="practice__license">{l.license}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section" aria-label="Emergencies">
+    <div class="container">
+      <aside class="notice prose" aria-labelledby="emergency-title">
+        <p id="emergency-title" class="notice__title">This website and its contact form are not monitored for emergencies.</p>
+        <p>
+          If you are in immediate danger, call <a href="tel:911">911</a>. For mental health or suicide-related crisis
+          support, call or text <a href="tel:988">988</a>. See <a href="/resources/crisis">Crisis Resources</a> for more
+          support.
+        </p>
+      </aside>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .contact-intro h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .contact-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-m);
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+    background: var(--color-white);
+  }
+
+  .contact-option h2 {
+    margin: 0;
+    font-size: var(--step-2);
+  }
+
+  .contact-option p {
+    flex: 1;
+    margin: 0;
+  }
+
+  /* Telehealth and licences */
+  .practice {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .practice p {
+    max-width: var(--width-prose);
+    margin: 0;
+  }
+
+  .practice__states {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .practice__states li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--color-white);
+  }
+
+  .practice__state {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+  }
+
+  .practice__license {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--color-sage-strong);
+  }
+
+  @media (min-width: 48rem) {
+    .practice {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--space-2xl);
+    }
+  }
+
+  /* Emergency notice */
+  .notice {
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+    border-left: 4px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .notice__title {
+    margin-bottom: var(--space-2xs);
+    font-weight: 700;
+  }
+
+  .notice > :last-child {
+    margin-bottom: 0;
+  }
+</style>

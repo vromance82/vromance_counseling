@@ -9,6 +9,8 @@ export const SITE = {
   scheduleUrl: 'https://vanessa-romance.clientsecure.me',
   /** Her SimplePractice "Send Message" form, shown in the booking pop-up (#7) */
   contactWidgetUrl: 'https://vanessa-romance.clientsecure.me/contact-widget',
+  /** Her verified Psychology Today profile (from the brief's seal code) */
+  psychologyTodayUrl: 'https://www.psychologytoday.com/profile/1451497',
 } as const;
 
 export type NavLink = { label: string; href: string; children?: NavLink[] };
