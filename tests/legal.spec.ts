@@ -1,47 +1,28 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { NO_SURPRISES_ACT as NSA, PRIVACY } from '../src/data/legal';
+import { NO_SURPRISES_ACT as NSA } from '../src/data/legal';
 import { contrastFailures } from './helpers';
 
-test.describe('Privacy Policy', () => {
-  test('shows the date, intro and every section', async ({ page }) => {
-    await page.goto('/privacy');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(PRIVACY.heading);
-    await expect(page.locator('#main')).toContainText(`Last updated: ${PRIVACY.updated}`);
-    await expect(page.locator('.legal h2')).toHaveText(PRIVACY.sections.map((s) => s.heading));
-    for (const text of PRIVACY.sections.flatMap((s) => s.paragraphs)) {
-      await expect(page.locator('#main')).toContainText(text);
-    }
+// The site has no website privacy policy because it collects nothing itself
+// (messages and scheduling go straight to SimplePractice). Keep it that way:
+// adding cookies, analytics or third-party scripts would need a policy.
+test('the site sets no cookies and loads nothing from other servers', async ({ page, context }) => {
+  const external: string[] = [];
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (!['localhost', '127.0.0.1'].includes(url.hostname)) external.push(req.url());
   });
+  for (const path of ['/', '/contact', '/meet-vanessa', '/no-surprises-act']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(external).toEqual([]);
+  expect(await context.cookies()).toEqual([]);
+});
 
-  test('says the site is not for emergencies', async ({ page }) => {
-    await page.goto('/privacy');
-    await expect(page.locator('#main')).toContainText('not monitored for emergencies');
-  });
-
-  test('links to SimplePractice’s policy and offers a message', async ({ page }) => {
-    await page.goto('/privacy');
-    await expect(page.getByRole('link', { name: /SimplePractice privacy policy/ })).toHaveAttribute(
-      'href',
-      'https://www.simplepractice.com/privacy/',
-    );
-    await expect(page.locator('.legal__questions a')).toHaveAttribute('data-booking-open');
-  });
-
-  // The policy promises these, so keep the site honest
-  test('the site sets no cookies and loads nothing from other servers', async ({ page, context }) => {
-    const external: string[] = [];
-    page.on('request', (req) => {
-      const url = new URL(req.url());
-      if (!['localhost', '127.0.0.1'].includes(url.hostname)) external.push(req.url());
-    });
-    for (const path of ['/', '/privacy', '/contact', '/meet-vanessa']) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-    }
-    expect(external).toEqual([]);
-    expect(await context.cookies()).toEqual([]);
-  });
+test('the footer has no privacy policy link', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('footer').getByRole('link', { name: /privacy/i })).toHaveCount(0);
 });
 
 test.describe('No Surprises Act', () => {
@@ -111,7 +92,7 @@ for (const [name, size] of [
   test.describe(`on ${name}`, () => {
     test.use({ viewport: size });
 
-    for (const path of ['/privacy', '/no-surprises-act']) {
+    for (const path of ['/no-surprises-act']) {
       test(`${path} fits the screen and passes contrast`, async ({ page }) => {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -69,7 +69,6 @@ export const STUDIO_CREDIT = { label: 'Made by Doable', href: 'https://hidoable.
 
 // Pages linked from the footer rather than the main menu.
 export const LEGAL_LINKS: NavLink[] = [
-  { label: 'Privacy Policy', href: '/privacy' },
   { label: 'No Surprises Act', href: '/no-surprises-act' },
 ];
 
