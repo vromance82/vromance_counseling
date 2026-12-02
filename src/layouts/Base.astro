@@ -17,7 +17,11 @@ interface Props {
 
 const { title, description = SITE.description, noindex = false } = Astro.props;
 const pageTitle = title === SITE.shortName ? title : `${title} | ${SITE.shortName}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// One URL per page, without the trailing slash, to match the menu links and
+// the sitemap (pages are served both ways, e.g. /contact and /contact/).
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+// Shared by every page; regenerate with npm run og-image
+const ogImage = new URL('/og-image.png', Astro.site);
 ---
 
 <!doctype html>
@@ -29,6 +33,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {/* How the page looks when shared in social media and messaging apps */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.shortName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Vanessa Romance logo and the words Vanessa Romance Counseling" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
     {/* Icons are generated from the logo: npm run favicons */}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

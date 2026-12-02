@@ -7,9 +7,32 @@ import WaveDivider from '../components/WaveDivider.astro';
 import headshot from '../assets/vanessa-headshot.jpg';
 import { SITE } from '../consts';
 import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
+import { NO_SURPRISES_ACT } from '../data/legal';
+
+// Structured data for search engines. The practice is telehealth only, so it
+// has no street address, only the states it serves.
+const practiceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  '@id': new URL('/#practice', Astro.site).href,
+  name: SITE.name,
+  alternateName: SITE.shortName,
+  description: SITE.description,
+  url: new URL('/', Astro.site).href,
+  image: new URL('/og-image.png', Astro.site).href,
+  logo: new URL('/icon-512.png', Astro.site).href,
+  telephone: NO_SURPRISES_ACT.questions.phone.href.replace('tel:', ''),
+  areaServed: [
+    { '@type': 'State', name: 'New York' },
+    { '@type': 'State', name: 'Delaware' },
+  ],
+  sameAs: [SITE.psychologyTodayUrl],
+  founder: { '@type': 'Person', name: 'Vanessa Romance', url: new URL('/meet-vanessa', Astro.site).href },
+};
 ---
 
 <Base title="Vanessa Romance Counseling">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(practiceSchema)} />
   <Hero
     title="Your story. Your voice. Your becoming."
     subtitle="Healing the relationships that shaped you, so they no longer have to define you"
