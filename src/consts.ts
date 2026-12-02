@@ -72,6 +72,14 @@ export const LEGAL_LINKS: NavLink[] = [
   { label: 'No Surprises Act', href: '/no-surprises-act' },
 ];
 
+/**
+ * A page's public path, as the menu links write it: /contact, never
+ * /contact/ or /contact.html. Pages build as contact.html (see
+ * astro.config.mjs), so Astro.url.pathname ends in .html at build time.
+ */
+export const pagePath = (pathname: string): string =>
+  pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+
 const flatten = (links: NavLink[]): NavLink[] => links.flatMap((l) => [l, ...flatten(l.children ?? [])]);
 
 /** Every link in the menu, including dropdowns and nested links. */

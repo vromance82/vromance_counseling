@@ -4,6 +4,15 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://vanessaromancecounseling.com',
   compressHTML: true,
+  // One URL per page, without a trailing slash: /contact, not /contact/.
+  // Pages build as contact.html, which Netlify serves at /contact directly.
+  // With the default folder output (contact/index.html) Netlify 301s
+  // /contact to /contact/, so the menu links, canonical URLs and sitemap
+  // would all point at a redirect.
+  trailingSlash: 'never',
+  build: {
+    format: 'file',
+  },
   image: {
     // Lets <Picture>/<Image> turn our own SVGs into small AVIF/WebP copies
     // (the logo SVG embeds PNGs and is ~90 KB gzipped; the copies are ~5 KB).

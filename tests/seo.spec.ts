@@ -1,10 +1,35 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { PAGE_PATHS } from '../src/consts';
+import { PAGE_PATHS, pagePath } from '../src/consts';
 
 // SEO (#21): titles, descriptions, share tags, sitemap, robots.txt,
 // structured data and redirects from the old WordPress site.
 const SITE_URL = 'https://vanessaromancecounseling.com';
+
+// One URL per page, /contact, never /contact/. The menu, canonical URLs and
+// sitemap all use it, so it must load without a redirect. Netlify only
+// does that for contact.html: for contact/index.html it 301s /contact to
+// /contact/ (astro.config.mjs).
+test.describe('one URL per page, without a trailing slash', () => {
+  for (const path of PAGE_PATHS.filter((p) => p !== '/')) {
+    test(`${path} builds as ${path}.html and loads without a redirect`, async ({ request }) => {
+      expect(existsSync(`dist${path}.html`), `dist${path}.html`).toBe(true);
+      expect(existsSync(`dist${path}/index.html`), `dist${path}/index.html`).toBe(false);
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status()).toBe(200);
+    });
+  }
+
+  test('pagePath turns any form of a page URL into the menu form', () => {
+    expect(pagePath('/')).toBe('/');
+    expect(pagePath('/index.html')).toBe('/');
+    expect(pagePath('/contact')).toBe('/contact');
+    expect(pagePath('/contact/')).toBe('/contact');
+    expect(pagePath('/contact.html')).toBe('/contact');
+    expect(pagePath('/resources/crisis.html')).toBe('/resources/crisis');
+    expect(pagePath('/resources/community#new-york')).toBe('/resources/community#new-york');
+  });
+});
 
 test('every page has its own title and description', async ({ page }) => {
   const titles = new Map<string, string>();

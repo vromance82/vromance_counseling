@@ -11,11 +11,10 @@
 import { Picture } from 'astro:assets';
 import logo from '../assets/logo.svg';
 import ServicesPanel from './ServicesPanel.astro';
-import { NAV, SITE, type NavLink } from '../consts';
+import { NAV, SITE, pagePath, type NavLink } from '../consts';
 
-const clean = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
-const current = clean(Astro.url.pathname);
-const isCurrent = (href: string) => clean(href) === current;
+const current = pagePath(Astro.url.pathname);
+const isCurrent = (href: string) => pagePath(href) === current;
 const hasCurrent = (links: NavLink[]): boolean =>
   links.some((l) => isCurrent(l.href) || hasCurrent(l.children ?? []));
 const menuId = (label: string) => `menu-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
