@@ -124,3 +124,22 @@ test('skip link moves focus to the main content', async ({ page }) => {
   await skip.press('Enter');
   await expect(page).toHaveURL(/#main$/);
 });
+
+// Screen reader users jump between landmarks (header, nav, main, footer…),
+// so text outside them is easy to miss (#22). Decorative pieces such as the
+// footer wave have no text; the skip link and the pop-up are exempt.
+test.describe('landmarks', () => {
+  for (const path of pages) {
+    test(`${path} keeps all its content inside landmarks`, async ({ page }) => {
+      await page.goto(path);
+      const stray = await page.$$eval('body > *', (els) =>
+        els
+          .filter((el) => !['SCRIPT', 'STYLE', 'DIALOG', 'HEADER', 'MAIN', 'FOOTER', 'ASIDE', 'NAV'].includes(el.tagName))
+          .filter((el) => !el.classList.contains('skip-link'))
+          .filter((el) => (el as HTMLElement).innerText.trim() !== '')
+          .map((el) => el.outerHTML.slice(0, 80)),
+      );
+      expect(stray).toEqual([]);
+    });
+  }
+});
