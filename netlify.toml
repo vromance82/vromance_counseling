@@ -9,3 +9,17 @@
   from = "/good-faith-estimate"
   to = "/no-surprises-act"
   status = 301
+
+# Old WordPress pages (from its sitemap), so search results and bookmarks
+# land on the new pages after the domain moves (#21). Netlify matches these
+# with or without the trailing slash. The old /contact/ needs no redirect:
+# /contact/ already serves the new Contact page.
+[[redirects]]
+  from = "/about-me"
+  to = "/meet-vanessa"
+  status = 301
+
+[[redirects]]
+  from = "/faqs"
+  to = "/getting-started"
+  status = 301
