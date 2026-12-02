@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+import { SITE } from '../src/consts';
+import { ABOUT } from '../src/data/about';
+import { contrastFailures } from './helpers';
+
+const PATH = '/meet-vanessa';
+
+test('shows the heading, intro and every bio paragraph from the brief', async ({ page }) => {
+  await page.goto(PATH);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(ABOUT.heading);
+  const main = page.locator('#main');
+  for (const text of [...ABOUT.intro, ...ABOUT.approach, ...ABOUT.background.paragraphs]) {
+    await expect(main).toContainText(text);
+  }
+});
+
+test('lists both degrees with their schools', async ({ page }) => {
+  await page.goto(PATH);
+  const degrees = page.locator('.degree');
+  await expect(degrees).toHaveCount(ABOUT.background.degrees.length);
+  for (const [i, d] of ABOUT.background.degrees.entries()) {
+    await expect(degrees.nth(i)).toContainText(d.degree);
+    await expect(degrees.nth(i)).toContainText(d.school);
+  }
+});
+
+test('the fun fact is a named aside, with no unfinished sentence', async ({ page }) => {
+  await page.goto(PATH);
+  const aside = page.getByRole('complementary', { name: ABOUT.funFact.heading });
+  await expect(aside).toContainText('Brooklyn');
+  await expect(aside).toContainText('four-legged creatures—on the flip side');
+  for (const text of ABOUT.funFact.paragraphs) expect(text).not.toMatch(/—\s*$/);
+});
+
+test('the headshot loads straight away as AVIF or WebP, sized for the screen', async ({ page }) => {
+  await page.goto(PATH);
+  const img = page.locator('img.about-hero__photo');
+  await expect(img).toHaveAttribute('alt', ABOUT.photoAlt);
+  await expect(img).toHaveAttribute('loading', 'eager');
+  expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/\.(avif|webp)/);
+  await expect(page.locator('picture:has(img.about-hero__photo) source[type="image/avif"]')).toHaveAttribute(
+    'srcset',
+    /\s\d+w/,
+  );
+});
+
+test('ends with Schedule and Send a message', async ({ page }) => {
+  await page.goto(PATH);
+  const cta = page.locator('.about-cta');
+  await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
+  await expect(cta.getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+});
+
+for (const [name, size] of [
+  ['desktop', { width: 1280, height: 800 }],
+  ['phone', { width: 320, height: 640 }],
+] as const) {
+  test.describe(`on ${name}`, () => {
+    test.use({ viewport: size });
+
+    test('fits the screen and passes contrast', async ({ page }) => {
+      await page.goto(PATH);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(await contrastFailures(page)).toEqual([]);
+    });
+  });
+}
+
+test('on desktop, the photo sits beside the heading', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(PATH);
+  const photo = (await page.locator('img.about-hero__photo').boundingBox())!;
+  const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  expect(heading.x).toBeGreaterThan(photo.x + photo.width);
+});
