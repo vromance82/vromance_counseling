@@ -1,11 +1,243 @@
 ---
+// Understanding Trauma & Its Impact (#18): a long read under Resources.
+// One readable column (about 65 characters a line), the brief's four
+// sections, its closing line set apart, helpful links and a gentle CTA.
 import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import WaveDivider from '../../components/WaveDivider.astro';
+import { SITE } from '../../consts';
+import { TRAUMA } from '../../data/trauma';
 ---
 
-<Base title="Understanding Trauma">
-  <div class="container section">
-    <h1>Understanding Trauma &amp; Its Impact</h1>
-    {/* Content lands with issue #18. */}
-    <p>Coming soon.</p>
+<Base
+  title="Understanding Trauma"
+  description="How trauma can show up in everyday life, how past experiences shape present patterns, and what trauma-informed therapy looks like."
+>
+  <section class="section trauma-intro">
+    <div class="container prose">
+      <span class="eyebrow">{TRAUMA.eyebrow}</span>
+      <h1>{TRAUMA.heading}</h1>
+      <p class="lead trauma-intro__subtitle">{TRAUMA.subtitle}</p>
+      {TRAUMA.intro.map((text) => <p>{text}</p>)}
+    </div>
+  </section>
+
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
+  <div class="section section--surface">
+    <article class="container prose trauma-article">
+      {
+        TRAUMA.sections.map((section) => (
+          <section id={section.id} aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{section.heading}</h2>
+            {section.blocks.map((block) =>
+              typeof block === 'string' ? (
+                <p>{block}</p>
+              ) : (
+                <>
+                  {block.intro && <p class="list-intro">{block.intro}</p>}
+                  <ul class:list={['trauma-list', { 'trauma-list--terms': block.items.some((i) => i.term) }]}>
+                    {block.items.map((item) => (
+                      <li>
+                        {item.term && <strong>{item.term}: </strong>}
+                        {item.text}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ),
+            )}
+          </section>
+        ))
+      }
+      <p class="closing-line">{TRAUMA.closingLine}</p>
+    </article>
   </div>
+
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section trauma-end" aria-labelledby="resources-title">
+    <div class="container stack">
+      <div class="prose trauma-resources">
+        <h2 id="resources-title">{TRAUMA.resources.heading}</h2>
+        <ul>
+          {
+            TRAUMA.resources.links.map((link) => (
+              <li>
+                <a href={link.href}>
+                  {link.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="panel--sage trauma-cta">
+        <div>
+          <h2>{TRAUMA.cta.heading}</h2>
+          <p class="lead">{TRAUMA.cta.text}</p>
+        </div>
+        <div class="trauma-cta__actions">
+          <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+          <Button
+            variant="secondary"
+            class="button--on-sage"
+            href={SITE.contactWidgetUrl}
+            target="_blank"
+            rel="noopener"
+            data-booking-open
+          >
+            Send a message
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .trauma-intro h1 {
+    margin-bottom: var(--space-s);
+  }
+
+  .trauma-intro__subtitle {
+    margin-bottom: var(--space-l);
+    font-family: var(--font-heading);
+    font-style: italic;
+    color: var(--color-sage-strong);
+  }
+
+  .trauma-intro p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Long-form rhythm: roomy lines, clear breaks between sections */
+  .trauma-article {
+    margin-inline: auto;
+    line-height: 1.75;
+  }
+
+  .trauma-article section + section {
+    margin-top: var(--space-2xl);
+  }
+
+  .trauma-article h2 {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+
+  /* A short terracotta line above each section heading */
+  .trauma-article h2::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-bottom: var(--space-m);
+    background: var(--color-terracotta);
+  }
+
+  .list-intro {
+    margin-bottom: var(--space-2xs);
+    font-weight: 600;
+  }
+
+  .trauma-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-m);
+    padding-left: 1.2em;
+  }
+
+  .trauma-list li::marker {
+    color: var(--color-terracotta);
+  }
+
+  /* Lists with terms read as small cards */
+  .trauma-list--terms {
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .trauma-list--terms li {
+    padding: var(--space-s) var(--space-m);
+    background: var(--color-white);
+    border-left: 3px solid var(--color-terracotta);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  }
+
+  .trauma-list strong {
+    font-weight: 600;
+  }
+
+  .closing-line {
+    margin: var(--space-2xl) 0 0;
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-style: italic;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* Resources and CTA. Resources line up with the article above. */
+  .trauma-resources {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .trauma-resources ul {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trauma-resources a {
+    display: inline-block;
+    padding-block: var(--space-3xs);
+    font-weight: 600;
+  }
+
+  .trauma-cta {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+    margin-top: var(--space-xl);
+  }
+
+  .trauma-cta h2 {
+    margin-bottom: var(--space-s);
+  }
+
+  .trauma-cta .lead {
+    max-width: 38rem;
+    margin-bottom: 0;
+  }
+
+  .trauma-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .trauma-cta :global(.button--on-sage) {
+    border-color: var(--color-cream);
+    color: var(--color-cream);
+  }
+
+  .trauma-cta :global(.button--on-sage:hover) {
+    background: var(--color-cream);
+    color: var(--color-brown);
+  }
+
+  @media (min-width: 60rem) {
+    .trauma-cta {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-2xl);
+    }
+
+    .trauma-cta__actions {
+      flex-direction: column;
+    }
+  }
+</style>
