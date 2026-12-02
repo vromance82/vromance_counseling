@@ -1,16 +1,15 @@
-// Privacy Policy and Good Faith Estimate pages (#20). Moves to TinaCMS
-// with #3.
+// Privacy Policy (#20) and No Surprises Act (#35) pages.
+// Moves to TinaCMS with #3.
 //
-// DRAFTS for the client to review and approve before launch: we describe
+// The No Surprises Act page uses the client's own approved copy (#35),
+// which replaced "Good Faith Estimate" across the site. The privacy policy
+// is a DRAFT for her to review and approve before launch: we describe
 // what the website does, but this is not legal advice.
 //
 // The privacy policy describes the site as built: no cookies, analytics
 // or third-party scripts on page load; fonts, images and video are
 // self-hosted; SimplePractice loads only when "Send a message" is opened.
 // Update it if that changes (e.g. the Psychology Today seal, #9).
-//
-// The Good Faith Estimate text is CMS's standard "Right to a Good Faith
-// Estimate" notice (No Surprises Act), which providers may use as is.
 
 export type LegalSection = { heading: string; paragraphs: string[] };
 export type LegalLink = { label: string; href: string };
@@ -70,28 +69,47 @@ export const PRIVACY = {
   questions: { text: 'Questions about this policy?', link: 'Send a message' },
 };
 
-export const GOOD_FAITH_ESTIMATE = {
-  heading: 'Good Faith Estimate',
-  eyebrow: 'No Surprises Act',
-  lead: 'You have the right to receive a “Good Faith Estimate” explaining how much your medical care will cost.',
+// The client's own copy (#35, approved by the client), as sent. Links and
+// phone numbers are kept apart from the text so the page can make them
+// tappable without changing her wording.
+export const NO_SURPRISES_ACT = {
+  heading: 'No Surprises Act',
   intro:
-    'Under the law, health care providers need to give patients who don’t have insurance or who are not using insurance an estimate of the bill for medical items and services.',
-  rights: [
-    'You have the right to receive a Good Faith Estimate for the total expected cost of any non-emergency items or services. This includes related costs like medical tests, prescription drugs, equipment, and hospital fees.',
-    'Make sure your health care provider gives you a Good Faith Estimate in writing at least 1 business day before your medical service or item. You can also ask your health care provider, and any other provider you choose, for a Good Faith Estimate before you schedule an item or service.',
-    'If you receive a bill that is at least $400 more than your Good Faith Estimate, you can dispute the bill.',
-    'Make sure to save a copy or picture of your Good Faith Estimate.',
-  ],
-  moreInfo: {
-    text: 'For questions or more information about your right to a Good Faith Estimate, visit www.cms.gov/nosurprises or call 1-800-985-3059.',
-    links: [
-      { label: 'Visit cms.gov/nosurprises', href: 'https://www.cms.gov/nosurprises' },
-      { label: 'Call 1-800-985-3059', href: 'tel:+18009853059' },
-    ] satisfies LegalLink[],
+    'Under the No Surprises Act, effective January 1, 2022, individuals who do not have health insurance or choose not to use their insurance benefits have the right to receive a No Surprises Act estimate of the expected costs of healthcare services.',
+  rights: {
+    heading: 'Your Right to a No Surprises Act Estimate',
+    text: 'You have the right to receive a No Surprises Act estimate explaining how much your mental health services are expected to cost.',
+    items: [
+      'You may request a No Surprises Act estimate before scheduling services.',
+      'If you schedule services at least three business days in advance, you are generally entitled to receive a No Surprises Act estimate within the required timeframe.',
+      'The estimate will outline the expected charges for the services provided.',
+      'You are encouraged to keep a copy of your estimate for your records.',
+    ],
   },
-  // Our wording, in her voice: confirm with the client in #24
-  request: {
-    text: 'If you are paying for therapy yourself and would like a Good Faith Estimate,',
-    link: 'send me a message',
+  dispute: {
+    heading: 'What Happens If Your Bill Is Higher Than Your Estimate?',
+    paragraphs: [
+      'If you receive a bill that is at least $400 more than your No Surprises Act estimate from a provider or facility, you may be eligible to dispute the bill through the federal Patient-Provider Dispute Resolution process.',
+      'You must generally initiate the dispute within 120 calendar days of receiving your initial bill.',
+    ],
+  },
+  questions: {
+    heading: 'Questions or Requests',
+    intro:
+      'If you are uninsured or choosing to pay out of pocket for services, you may request a No Surprises Act estimate by contacting:',
+    practice: 'Vanessa Romance Mental Health Counseling, P.C.',
+    phone: { label: '(585) 606-1047', href: 'tel:+15856061047' } satisfies LegalLink,
+    outro: 'Please contact me to request an estimate or discuss any questions regarding anticipated service costs.',
+  },
+  moreInfo: {
+    before: 'For additional information about your rights under the No Surprises Act, visit the',
+    link: {
+      label: 'Centers for Medicare & Medicaid Services (CMS) – Medical Bill Rights',
+      href: 'https://www.cms.gov/medical-bill-rights',
+    } satisfies LegalLink,
+    helpDesk: {
+      before: 'You may also contact the No Surprises Help Desk at',
+      phone: { label: '1-800-985-3059', href: 'tel:+18009853059' } satisfies LegalLink,
+    },
   },
 };
