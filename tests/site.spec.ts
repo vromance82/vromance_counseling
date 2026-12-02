@@ -22,6 +22,19 @@ test.describe('page map', () => {
       await expect(logo).toHaveAttribute('href', '/');
       await expect(logo.locator('img')).toHaveAttribute('alt', /Vanessa Romance/);
     });
+
+    // The footer's wave starts from cream, so a page ending on another
+    // colour would show a cream band above it.
+    test(`${path} ends on the page background, where the footer wave starts`, async ({ page }) => {
+      await page.goto(path);
+      const { last, body } = await page.evaluate(() => {
+        const body = getComputedStyle(document.body).backgroundColor;
+        const color = getComputedStyle(document.querySelector('main')!.lastElementChild!).backgroundColor;
+        // A transparent block shows the body colour behind it
+        return { last: color === 'rgba(0, 0, 0, 0)' ? body : color, body };
+      });
+      expect(last).toBe(body);
+    });
   }
 });
 
