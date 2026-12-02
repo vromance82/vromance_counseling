@@ -85,12 +85,16 @@ const faqSchema = {
           ))
         }
       </div>
-
-      <p class="faq__more">
-        Have another question?
-        <a href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>Send a message</a>
-      </p>
     </div>
+  </section>
+
+  {/* Pages end on cream: the footer draws its own wave from cream */}
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section faq-more-section" aria-label="More questions">
+    <p class="container center faq__more">
+      Have another question?
+      <a href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>Send a message</a>
+    </p>
   </section>
 </Base>
 
@@ -222,8 +226,13 @@ const faqSchema = {
     margin: 0;
   }
 
+  .faq-more-section {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+
   .faq__more {
-    margin: var(--space-l) 0 0;
+    margin-block: 0;
+    font-size: var(--step-1);
   }
 
   .faq__more a {

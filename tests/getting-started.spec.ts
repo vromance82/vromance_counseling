@@ -70,7 +70,9 @@ test('has FAQ structured data matching the questions on the page', async ({ page
 
 test('offers a message link for other questions', async ({ page }) => {
   await page.goto(PATH);
-  await expect(page.locator('#faq').getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+  await expect(page.locator('.faq__more').getByRole('link', { name: 'Send a message' })).toHaveAttribute(
+    'data-booking-open',
+  );
 });
 
 for (const [name, size] of [
