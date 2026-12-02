@@ -54,6 +54,27 @@ for (const [name, size] of [
       expect(failures).toEqual([]);
     });
 
+    test('keyboard focus rings sit fully inside the strip', async ({ page }) => {
+      await page.goto('/');
+      const outer = (await strip(page).boundingBox())!;
+      const links = strip(page).getByRole('link');
+      for (let i = 0; i < (await links.count()); i++) {
+        await page.keyboard.press('Tab');
+        if (i === 0) await page.keyboard.press('Tab'); // past the skip link
+        await expect(links.nth(i)).toBeFocused();
+        const ring = await links.nth(i).evaluate((a) => {
+          const s = getComputedStyle(a);
+          const r = a.getBoundingClientRect();
+          // How far the ring reaches past the link's box (negative = inside)
+          const reach = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+          return { style: s.outlineStyle, top: r.top - reach, bottom: r.bottom + reach };
+        });
+        expect(ring.style).not.toBe('none');
+        expect(ring.top).toBeGreaterThanOrEqual(outer.y);
+        expect(ring.bottom).toBeLessThanOrEqual(outer.y + outer.height);
+      }
+    });
+
     test('links are at least 24px tall to tap', async ({ page }) => {
       await page.goto('/');
       const heights = await strip(page)
