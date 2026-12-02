@@ -5,6 +5,7 @@
 import { Picture } from 'astro:assets';
 import logo from '../assets/logo.svg';
 import WaveDivider from './WaveDivider.astro';
+import PsychologyTodaySeal from './PsychologyTodaySeal.astro';
 import { NAV, LEGAL_LINKS, PRACTICE, SITE, STUDIO_CREDIT, type NavLink } from '../consts';
 
 // Menu columns: the top-level pages, then each dropdown of links. Services
@@ -38,6 +39,7 @@ const year = new Date().getFullYear();
         <br />
         {PRACTICE.telehealth}: {PRACTICE.licenses.map((l) => `${l.state} (${l.license})`).join(' and ')}
       </p>
+      <PsychologyTodaySeal />
     </div>
 
     <nav class="site-footer__nav" aria-label="Footer">

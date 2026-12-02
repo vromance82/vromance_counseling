@@ -156,7 +156,7 @@ test.describe('placement', () => {
     ['desktop', { width: 1280, height: 800 }],
     ['phone', { width: 375, height: 812 }],
   ] as const) {
-    test(`on ${name}, the floating button stays out of the bottom-right corner (for the Psychology Today seal)`, async ({
+    test(`on ${name}, the floating button stays out of the bottom-right corner`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
