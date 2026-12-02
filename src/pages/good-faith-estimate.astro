@@ -1,11 +1,99 @@
 ---
+// Good Faith Estimate (#20): CMS's standard "Right to a Good Faith
+// Estimate" notice under the No Surprises Act, plus how to ask for one.
+// For the client to approve: see the note at the top of src/data/legal.ts.
 import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+import { GOOD_FAITH_ESTIMATE as GFE } from '../data/legal';
 ---
 
-<Base title="Good Faith Estimate">
-  <div class="container section">
-    <h1>Good Faith Estimate</h1>
-    {/* Content lands with issue #20. */}
-    <p>Coming soon.</p>
-  </div>
+<Base
+  title={GFE.heading}
+  description="Your right to a Good Faith Estimate of the cost of care if you don’t have insurance or are not using it (No Surprises Act)."
+>
+  <article class="section">
+    <div class="container prose legal">
+      <header>
+        <span class="eyebrow">{GFE.eyebrow}</span>
+        <h1>{GFE.heading}</h1>
+        <p class="lead">{GFE.lead}</p>
+      </header>
+
+      <p>{GFE.intro}</p>
+      <ul class="legal__rights">
+        {GFE.rights.map((text) => <li>{text}</li>)}
+      </ul>
+
+      <p>{GFE.moreInfo.text}</p>
+      <ul class="legal__links">
+        {
+          GFE.moreInfo.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <aside class="legal__request">
+        <p>
+          {GFE.request.text}
+          <a href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>{GFE.request.link}</a>.
+        </p>
+      </aside>
+    </div>
+  </article>
 </Base>
+
+<style>
+  .legal {
+    margin-inline: auto;
+  }
+
+  .legal header {
+    margin-bottom: var(--space-l);
+  }
+
+  .legal h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .legal__rights {
+    display: grid;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-l);
+    padding-left: 1.2em;
+  }
+
+  .legal__rights li::marker {
+    color: var(--color-terracotta);
+  }
+
+  .legal__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legal__links a,
+  .legal__request a {
+    display: inline-block;
+    padding-block: var(--space-3xs);
+    font-weight: 600;
+  }
+
+  .legal__request {
+    margin-top: var(--space-xl);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-surface);
+    border-left: 4px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .legal__request p {
+    margin: 0;
+  }
+</style>
