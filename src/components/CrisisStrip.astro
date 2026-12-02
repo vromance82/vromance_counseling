@@ -1,0 +1,74 @@
+---
+// Crisis strip (#8): a calm one-line notice above the header on every
+// page. The site and its forms aren't monitored for emergencies, so it
+// points to 988 and to the Crisis Resources page.
+//
+// It sits above the sticky header and scrolls away with the page, so it
+// is seen on arrival without taking space from the content after that.
+// The visible line is "Call or text 988"; each link's full name reads
+// "Call 988" / "text 988" for screen readers.
+---
+
+<aside class="crisis-strip" aria-label="Crisis support">
+  <p class="crisis-strip__inner">
+    <span>In crisis?</span>
+    <span>
+      <a href="tel:988" aria-label="Call 988">Call</a> or <a href="sms:988">text 988</a>
+    </span>
+    <span class="crisis-strip__sep" aria-hidden="true">·</span>
+    <a href="/resources/crisis">Crisis resources</a>
+  </p>
+</aside>
+
+<style>
+  .crisis-strip {
+    background: var(--color-sage-strong);
+    color: var(--color-white);
+    font-size: var(--step--1);
+  }
+
+  .crisis-strip__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    /* Small, since the links' own padding adds space around them */
+    column-gap: 0.1em;
+    width: min(100% - 2 * var(--gutter), var(--width-content));
+    margin: 0 auto;
+    padding-block: 0.125rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .crisis-strip a {
+    display: inline-flex;
+    align-items: center;
+    /* Comfortable to tap, without making the strip tall */
+    min-height: 1.75rem;
+    /* Room inside the box for the focus ring to clear the text */
+    padding-inline: 0.3em;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .crisis-strip a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* The strip is slim, so the global 3px offset would push the ring onto
+     the header (which covers it) and off the top of the screen. Draw it
+     on the link's own box instead, which the strip always contains. */
+  .crisis-strip a:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: -2px;
+    border-radius: var(--radius-s);
+  }
+
+  .crisis-strip__sep {
+    margin-inline: 0.2em;
+  }
+</style>

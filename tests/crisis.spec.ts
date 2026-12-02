@@ -18,17 +18,20 @@ test.describe('Crisis Resources page', () => {
 
   test('call and text buttons use tel: and sms: links', async ({ page }) => {
     await page.goto(PATH);
-    await expect(page.getByRole('link', { name: 'Call 988' })).toHaveAttribute('href', 'tel:988');
-    await expect(page.getByRole('link', { name: 'Text 988' })).toHaveAttribute('href', 'sms:988');
-    await expect(page.getByRole('link', { name: 'Text HOME to 741741' })).toHaveAttribute('href', 'sms:741741?&body=HOME');
-    await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911');
+    // Scoped to the page content: the crisis strip (#8) has its own 988 links
+    const main = page.locator('#main');
+    await expect(main.getByRole('link', { name: 'Call 988' })).toHaveAttribute('href', 'tel:988');
+    await expect(main.getByRole('link', { name: 'Text 988' })).toHaveAttribute('href', 'sms:988');
+    await expect(main.getByRole('link', { name: 'Text HOME to 741741' })).toHaveAttribute('href', 'sms:741741?&body=HOME');
+    await expect(main.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911');
   });
 
   test('on desktop, a resource with two actions shows them side by side', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(PATH);
-    const call = await page.getByRole('link', { name: 'Call 988' }).boundingBox();
-    const text = await page.getByRole('link', { name: 'Text 988' }).boundingBox();
+    const main = page.locator('#main');
+    const call = await main.getByRole('link', { name: 'Call 988' }).boundingBox();
+    const text = await main.getByRole('link', { name: 'Text 988' }).boundingBox();
     expect(Math.round(text!.y)).toBe(Math.round(call!.y));
   });
 
