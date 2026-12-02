@@ -1,11 +1,249 @@
 ---
+// Meet Vanessa (#13): photo and intro, her approach, education and
+// experience, a fun fact, then the Schedule and message buttons.
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+import headshot from '../assets/vanessa-headshot.jpg';
+import { SITE } from '../consts';
+import { ABOUT } from '../data/about';
 ---
 
-<Base title="Meet Vanessa">
-  <div class="container section">
-    <h1>The Heart Behind the Work</h1>
-    {/* Content lands with issue #13. */}
-    <p>Coming soon.</p>
-  </div>
+<Base
+  title="Meet Vanessa"
+  description="Vanessa Romance is a Licensed Mental Health Counselor offering telehealth therapy for adults in New York and Delaware."
+>
+  <section class="section about-hero">
+    <div class="container about-hero__inner">
+      {/* The page's main image, so it loads straight away */}
+      <Picture
+        src={headshot}
+        alt={ABOUT.photoAlt}
+        formats={['avif', 'webp']}
+        widths={[320, 480, 640, 960]}
+        sizes="(min-width: 60rem) 24rem, (min-width: 40rem) 20rem, 100vw"
+        quality={70}
+        loading="eager"
+        fetchpriority="high"
+        class="about-hero__photo"
+      />
+      <div>
+        <span class="eyebrow">{ABOUT.eyebrow}</span>
+        <h1>{ABOUT.heading}</h1>
+        {ABOUT.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
+  <section class="section section--surface" aria-label="My approach">
+    <div class="container prose about-approach">
+      {ABOUT.approach.map((text) => <p>{text}</p>)}
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
+  <section class="section" aria-labelledby="background-title">
+    <div class="container about-background">
+      <div class="prose">
+        <h2 id="background-title">{ABOUT.background.heading}</h2>
+        <ul class="degrees">
+          {
+            ABOUT.background.degrees.map((d) => (
+              <li class="card degree">
+                <span class="degree__name">{d.degree}</span>
+                <span class="degree__school">{d.school}</span>
+              </li>
+            ))
+          }
+        </ul>
+        {ABOUT.background.paragraphs.map((text) => <p>{text}</p>)}
+      </div>
+
+      <aside class="card fun-fact" aria-labelledby="fun-fact-title">
+        <h2 id="fun-fact-title" class="eyebrow">{ABOUT.funFact.heading}</h2>
+        {ABOUT.funFact.paragraphs.map((text) => <p>{text}</p>)}
+      </aside>
+    </div>
+  </section>
+
+  <section class="section about-cta-section" aria-labelledby="ready-title">
+    <div class="container">
+      <div class="panel--sage about-cta">
+        <div>
+          <h2 id="ready-title">{ABOUT.cta.heading}</h2>
+          <p class="lead">{ABOUT.cta.text}</p>
+        </div>
+        <div class="about-cta__actions">
+          <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
+          <Button
+            variant="secondary"
+            class="button--on-sage"
+            href={SITE.contactWidgetUrl}
+            target="_blank"
+            rel="noopener"
+            data-booking-open
+          >
+            Send a message
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* Photo and intro */
+  .about-hero__inner {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .about-hero :global(.about-hero__photo) {
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 35%;
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .about-hero h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .about-hero p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .about-hero__inner {
+      grid-template-columns: minmax(14rem, 20rem) 1fr;
+      gap: var(--space-xl);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .about-hero__inner {
+      grid-template-columns: 24rem 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+
+  /* Approach */
+  .about-approach {
+    margin-inline: auto;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .about-approach p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Education & experience, with the fun fact beside it on desktop */
+  .about-background {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .degrees {
+    display: grid;
+    gap: var(--space-s);
+    margin: var(--space-m) 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .degree {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-s);
+    border-left: 3px solid var(--color-terracotta);
+  }
+
+  .degree__name {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .degree__school {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-sage-strong);
+  }
+
+  .fun-fact {
+    background: var(--color-white);
+  }
+
+  .fun-fact .eyebrow {
+    margin-bottom: var(--space-s);
+  }
+
+  @media (min-width: 60rem) {
+    .about-background {
+      grid-template-columns: 1fr 22rem;
+      gap: var(--space-2xl);
+    }
+
+    .fun-fact {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+
+  /* Closing block */
+  .about-cta-section {
+    padding-top: 0;
+  }
+
+  .about-cta {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .about-cta h2 {
+    margin-bottom: var(--space-s);
+  }
+
+  .about-cta .lead {
+    max-width: 38rem;
+    margin-bottom: 0;
+  }
+
+  .about-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .about-cta :global(.button--on-sage) {
+    border-color: var(--color-cream);
+    color: var(--color-cream);
+  }
+
+  .about-cta :global(.button--on-sage:hover) {
+    background: var(--color-cream);
+    color: var(--color-brown);
+  }
+
+  @media (min-width: 60rem) {
+    .about-cta {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-2xl);
+    }
+
+    .about-cta__actions {
+      flex-direction: column;
+    }
+  }
+</style>
