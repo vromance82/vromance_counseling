@@ -1,7 +1,7 @@
 // Meet Vanessa page, from content/pages/meet-vanessa.json (edited in
 // TinaCMS). The client's words from the brief (she reviews them in #24).
 import data from '../../content/pages/meet-vanessa.json' with { type: 'json' };
-import { load, paragraphs, photo, text, z } from './schema';
+import { list, load, paragraphs, photo, text, z } from './schema';
 
 const about = load(
   'pages/meet-vanessa.json',
@@ -14,7 +14,7 @@ const about = load(
     approach: text,
     background: z.object({
       heading: text,
-      degrees: z.array(z.object({ degree: text, school: text })),
+      degrees: list(z.object({ degree: text, school: text })),
       text,
     }),
     funFact: z.object({ heading: text, text }),

@@ -94,8 +94,25 @@ const linkFields = (labelHelp = 'The words people see and tap.'): TinaField[] =>
   href(),
 ];
 
+// The formats src/data/schema.ts accepts (and Astro can optimise).
+const PHOTO_FORMATS = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const;
+
 const photo = (description: string): TinaField[] => [
-  { type: 'image', name: 'photo', label: 'Photo', required: true, description },
+  {
+    type: 'image',
+    name: 'photo',
+    label: 'Photo',
+    required: true,
+    description: `${description} JPG, PNG, WebP or AVIF.`,
+    // The media manager only offers and uploads these formats.
+    accept: [...PHOTO_FORMATS],
+    ui: {
+      validate: (value?: string) =>
+        value && !new RegExp(`\\.(${PHOTO_FORMATS.join('|')})$`, 'i').test(value)
+          ? 'Please choose a JPG, PNG, WebP or AVIF photo.'
+          : undefined,
+    },
+  } as TinaField,
   line('photoAlt', 'Photo description', {
     description: 'Describe the photo in a few words for visitors who use screen readers, e.g. "Vanessa smiling, in a black turtleneck".',
   }),

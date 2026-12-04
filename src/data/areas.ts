@@ -7,7 +7,7 @@ import parental from '../../content/areas/parental-childhood-wounds.json' with {
 import selfWorth from '../../content/areas/self-worth-identity.json' with { type: 'json' };
 import relationships from '../../content/areas/relationships-boundaries.json' with { type: 'json' };
 import wellness from '../../content/areas/emotional-wellness-life-transitions.json' with { type: 'json' };
-import { load, text, z } from './schema';
+import { list, load, text, z } from './schema';
 
 export type AreaSlug = (typeof AREAS_OF_SUPPORT)[number]['slug'];
 export type AreaItem = { title: string; text: string };
@@ -21,7 +21,7 @@ export type AreaContent = {
 const areaSchema = z.object({
   description: text.max(160),
   intro: text,
-  items: z.array(z.object({ title: text, text })).min(1),
+  items: list(z.object({ title: text, text })),
 });
 
 const files: Record<AreaSlug, unknown> = {

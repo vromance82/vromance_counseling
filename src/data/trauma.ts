@@ -2,7 +2,7 @@
 // TinaCMS). The client's copy from the brief, with link fixes (checked
 // 2026-12-02, see #18).
 import data from '../../content/pages/trauma.json' with { type: 'json' };
-import { link, load, paragraphs, text, z } from './schema';
+import { link, list, load, paragraphs, text, z } from './schema';
 
 /** A paragraph, or a list of "Term: text" items with an optional lead-in */
 export type Block = string | { intro?: string; items: { term?: string; text: string }[] };
@@ -14,7 +14,7 @@ const block = z.discriminatedUnion('_template', [
   z.object({
     _template: z.literal('list'),
     intro: z.string().trim().optional(),
-    items: z.array(z.object({ term: z.string().trim().optional(), text })).min(1),
+    items: list(z.object({ term: z.string().trim().optional(), text })),
   }),
 ]);
 
@@ -25,9 +25,9 @@ const page = load(
     heading: text,
     subtitle: text,
     intro: text,
-    sections: z.array(z.object({ heading: text, blocks: z.array(block).min(1) })).min(1),
+    sections: list(z.object({ heading: text, blocks: list(block) })),
     closingLine: text,
-    resources: z.object({ heading: text, links: z.array(link) }),
+    resources: z.object({ heading: text, links: list(link) }),
     cta: z.object({ heading: text, text }),
   }),
   data,

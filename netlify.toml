@@ -16,7 +16,13 @@
 [context.branch-deploy]
   command = "npm run build"
 
-# The editor is for Vanessa only: keep it out of search results.
+# The editor is for Vanessa only: keep it out of search results, at /admin
+# (the address she's given) and everything under it.
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/admin/*"
   [headers.values]

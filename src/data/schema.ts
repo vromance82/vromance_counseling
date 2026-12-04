@@ -20,6 +20,24 @@ export const href = z
 export const link = z.object({ label: text, href });
 
 /**
+ * A list in the editor. It may be emptied (that's Vanessa's call, and the
+ * page just shows nothing there), so an empty or missing list never fails
+ * the build. Items inside it are still checked.
+ */
+export const list = <T extends z.ZodType>(item: T) =>
+  z
+    .array(item)
+    .nullish()
+    .transform((items) => items ?? []);
+
+/** Bullet points. Blank ones (an added but unfilled point) are dropped. */
+export const bulletList = () =>
+  z
+    .array(z.string().nullish())
+    .nullish()
+    .transform((items) => (items ?? []).map((i) => (i ?? '').trim()).filter(Boolean));
+
+/**
  * A photo uploaded through TinaCMS: a path under src/assets, e.g.
  * /uploads/photo.jpg. TinaCloud saves that relative path; if a full
  * assets.tina.io address ever ends up in a file, it's reduced to the path.

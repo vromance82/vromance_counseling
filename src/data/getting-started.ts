@@ -2,7 +2,7 @@
 // TinaCMS). The client's words from the brief. Waiting on the client
 // (#24): the insurance list and the fee wording.
 import data from '../../content/pages/getting-started.json' with { type: 'json' };
-import { load, text, z } from './schema';
+import { bulletList, list, load, text, z } from './schema';
 
 /** A paragraph, a titled list, or a quoted script */
 export type AnswerBlock = string | { label: string; items: string[] } | { quote: string };
@@ -11,7 +11,7 @@ export type Faq = { question: string; answer: AnswerBlock[] };
 // In the editor, each answer is a list of blocks: Paragraph, List or Quote.
 const block = z.discriminatedUnion('_template', [
   z.object({ _template: z.literal('paragraph'), text }),
-  z.object({ _template: z.literal('list'), label: text, items: z.array(text).min(1) }),
+  z.object({ _template: z.literal('list'), label: text, items: bulletList() }),
   z.object({ _template: z.literal('quote'), text }),
 ]);
 
@@ -19,9 +19,9 @@ const page = load(
   'pages/getting-started.json',
   z.object({
     intro: z.object({ eyebrow: text, heading: text, lead: text }),
-    therapy: z.object({ heading: text, text, features: z.array(text) }),
+    therapy: z.object({ heading: text, text, features: bulletList() }),
     faqHeading: text,
-    faqs: z.array(z.object({ question: text, answer: z.array(block).min(1) })).min(1),
+    faqs: list(z.object({ question: text, answer: list(block) })),
   }),
   data,
 );

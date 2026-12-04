@@ -4,7 +4,7 @@
 // brief, kept as written (her punctuation too: she reviews it in #24).
 import { AREAS_OF_SUPPORT, PRACTICE } from '../consts';
 import data from '../../content/pages/home.json' with { type: 'json' };
-import { load, paragraphs, photo, text, z } from './schema';
+import { bulletList, list, load, paragraphs, photo, text, z } from './schema';
 
 const areaSlugs = AREAS_OF_SUPPORT.map((a) => a.slug) as [string, ...string[]];
 
@@ -15,7 +15,7 @@ const home = load(
     intro: z.object({ heading: text, text }),
     signs: z.object({
       heading: text,
-      cards: z.array(z.object({ title: text, points: z.array(text), area: z.enum(areaSlugs) })).min(1),
+      cards: list(z.object({ title: text, points: bulletList(), area: z.enum(areaSlugs) })),
     }),
     telehealth: z.object({ heading: text, text }),
     quote: z.object({ text, author: text }),

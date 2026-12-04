@@ -2,7 +2,7 @@
 // Services dropdown come from content/settings/site.json (edited in
 // TinaCMS). The menu structure and page addresses stay in code.
 import siteData from '../content/settings/site.json' with { type: 'json' };
-import { href, load, text, z } from './data/schema';
+import { bulletList, href, list, load, text, z } from './data/schema';
 
 const site = load(
   'settings/site.json',
@@ -14,8 +14,8 @@ const site = load(
     contactWidgetUrl: href,
     psychologyTodayUrl: href,
     telehealth: text,
-    licenses: z.array(z.object({ state: text, license: text })).min(1),
-    services: z.object({ heading: text, intro: text, items: z.array(text).min(1) }),
+    licenses: list(z.object({ state: text, license: text })),
+    services: z.object({ heading: text, intro: text, items: bulletList() }),
   }),
   siteData,
 );

@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { href, paragraphs, photo } from '../src/data/schema';
+import { bulletList, href, paragraphs, photo } from '../src/data/schema';
+import { PRACTICE } from '../src/consts';
 import { HERO, READY } from '../src/data/home';
 import { ABOUT } from '../src/data/about';
 import { CONTACT } from '../src/data/contact';
@@ -22,6 +24,12 @@ test.describe('content helpers', () => {
     for (const bad of ['www.example.com', 'http://example.com', '585-555-0123', 'javascript:alert(1)']) {
       expect(href.safeParse(bad).success, bad).toBe(false);
     }
+  });
+
+  test('blank bullet points are dropped, and an emptied list still builds', () => {
+    expect(bulletList().parse(['One', '', '  ', null, 'Two'])).toEqual(['One', 'Two']);
+    expect(bulletList().parse([])).toEqual([]);
+    expect(bulletList().parse(undefined)).toEqual([]);
   });
 
   test('photos must be uploads, and TinaCloud addresses are reduced to the path', () => {
@@ -67,4 +75,22 @@ test.describe('pages render the content files', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(CRISIS_INTRO.heading);
     await expect(page.getByText(CRISIS_INTRO.lead)).toBeVisible();
   });
+});
+
+test('search engines see the states from the licenses list', async ({ page }) => {
+  await page.goto('/');
+  const [practice] = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) =>
+    JSON.parse(t),
+  );
+  expect(practice.areaServed).toEqual(PRACTICE.licenses.map((l) => ({ '@type': 'State', name: l.state })));
+});
+
+// Netlify applies headers, so check the config: /admin itself (the address
+// in the editing guide) and everything under it are kept out of search.
+test('the editor at /admin is noindex', () => {
+  const toml = readFileSync('netlify.toml', 'utf8');
+  const noindex = [...toml.matchAll(/for = "([^"]+)"\s+\[headers\.values\]\s+X-Robots-Tag = "([^"]+)"/g)]
+    .filter(([, , value]) => value.includes('noindex'))
+    .map(([, path]) => path);
+  expect(noindex).toEqual(expect.arrayContaining(['/admin', '/admin/*']));
 });
