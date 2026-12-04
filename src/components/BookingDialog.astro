@@ -32,7 +32,7 @@ const url = SITE.contactWidgetUrl;
 
 {/* No visible title: SimplePractice's form shows its own "Send Message"
     heading. The dialog is still named for screen readers. */}
-<dialog class="booking-dialog" aria-label="Send a message" data-booking-dialog>
+<dialog class="booking-dialog" aria-label="Send a message" data-booking-dialog data-widget-url={url}>
   <div class="booking-dialog__header">
     <button class="booking-dialog__close" type="button" data-booking-close>
       <span class="visually-hidden">Close</span>
@@ -48,8 +48,8 @@ const url = SITE.contactWidgetUrl;
 </dialog>
 
 <script>
-  import { SITE } from '../consts';
-
+  // The form's address comes from the page (data-widget-url), not from
+  // consts.ts, so the content schema isn't bundled into this script.
   const dialog = document.querySelector<HTMLDialogElement>('[data-booking-dialog]');
   const frame = dialog?.querySelector<HTMLElement>('[data-booking-frame]');
 
@@ -64,7 +64,7 @@ const url = SITE.contactWidgetUrl;
 
       if (!frame.querySelector('iframe')) {
         const iframe = document.createElement('iframe');
-        iframe.src = SITE.contactWidgetUrl;
+        iframe.src = dialog.dataset.widgetUrl!;
         iframe.title = 'Send a message to Vanessa Romance Counseling (SimplePractice form)';
         frame.append(iframe);
       }

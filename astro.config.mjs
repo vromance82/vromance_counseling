@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 
 // `site` is used for canonical URLs, Open Graph URLs and (later) the sitemap.
 export default defineConfig({
@@ -25,6 +25,12 @@ export default defineConfig({
   // in production. Never hardcode them in the source. Add each new variable
   // here with envField and read it through `astro:env`.
   env: {
-    schema: {},
+    schema: {
+      // TinaCMS (tina/config.ts). Both optional: without them the site builds
+      // as normal, just without the /admin editor (CI, deploy previews, forks).
+      // From the TinaCloud project; set in Netlify by the owner.
+      PUBLIC_TINA_CLIENT_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      TINA_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
   },
 });

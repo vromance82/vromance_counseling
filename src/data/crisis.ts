@@ -1,5 +1,8 @@
-// Crisis & immediate mental health support (#16). Copy from the client's
-// brief; available in both Delaware and New York. Moves to TinaCMS with #3.
+// Crisis & immediate mental health support, from content/pages/crisis.json
+// (edited in TinaCMS). Copy from the client's brief; available in both
+// Delaware and New York. The emergency notice on the page stays in code.
+import data from '../../content/pages/crisis.json' with { type: 'json' };
+import { link, load, text, z } from './schema';
 
 export type CrisisAction = { label: string; href: string };
 export type CrisisResource = {
@@ -10,27 +13,17 @@ export type CrisisResource = {
   actions: CrisisAction[];
 };
 
-export const CRISIS_RESOURCES: CrisisResource[] = [
-  {
-    name: '988 Suicide & Crisis Lifeline',
-    contact: 'Call or text 988',
-    support: '24/7 emotional distress, suicidal thoughts, and mental health crises',
-    actions: [
-      { label: 'Call 988', href: 'tel:988' },
-      { label: 'Text 988', href: 'sms:988' },
-    ],
-  },
-  {
-    name: 'Crisis Text Line',
-    contact: 'Text HOME to 741741',
-    support: 'Free crisis support by text',
-    // "?&body=" pre-fills the message on both iPhone and Android.
-    actions: [{ label: 'Text HOME to 741741', href: 'sms:741741?&body=HOME' }],
-  },
-  {
-    name: 'Emergency Services',
-    contact: 'Call 911',
-    support: 'Immediate medical or safety emergencies',
-    actions: [{ label: 'Call 911', href: 'tel:911' }],
-  },
-];
+const crisis = load(
+  'pages/crisis.json',
+  z.object({
+    eyebrow: text,
+    heading: text,
+    lead: text,
+    resources: z.array(z.object({ name: text, contact: text, support: text, actions: z.array(link).min(1) })).min(1),
+  }),
+  data,
+);
+
+export const CRISIS_INTRO = { eyebrow: crisis.eyebrow, heading: crisis.heading, lead: crisis.lead };
+
+export const CRISIS_RESOURCES: CrisisResource[] = crisis.resources;

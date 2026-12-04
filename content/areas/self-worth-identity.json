@@ -1,0 +1,26 @@
+{
+  "description": "Telehealth therapy for adults working through self-doubt, finding their voice, and reconnecting with their own needs, values and identity.",
+  "intro": "The way you view yourself can be shaped by past experiences, relationships, and the messages you have received throughout life. Therapy creates space to challenge limiting beliefs, strengthen self-trust, and reconnect with the parts of yourself that may have been overlooked while navigating the expectations of others.",
+  "items": [
+    {
+      "title": "Low Self-Esteem & Self-Doubt",
+      "text": "Understanding the beliefs and experiences that contribute to questioning your worth, abilities, or decisions."
+    },
+    {
+      "title": "Difficulty Trusting Yourself",
+      "text": "Rebuilding confidence in your feelings, instincts, choices, and ability to advocate for yourself."
+    },
+    {
+      "title": "Finding Your Voice",
+      "text": "Developing the confidence to express your thoughts, communicate your needs, and show up authentically."
+    },
+    {
+      "title": "Identity & Self-Discovery",
+      "text": "Exploring who you are beyond the roles, expectations, and experiences that have shaped your life."
+    },
+    {
+      "title": "Reconnecting With Your Needs & Values",
+      "text": "Identifying what matters to you and learning to make choices that reflect your values, priorities, and sense of self."
+    }
+  ]
+}

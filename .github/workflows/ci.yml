@@ -28,6 +28,10 @@ jobs:
         run: npm run lint
       - name: Astro check (TypeScript and .astro diagnostics)
         run: npm run check
+      # Builds the TinaCMS editor in local mode (no TinaCloud keys needed),
+      # so a broken editor config fails here instead of on Netlify after merge.
+      - name: TinaCMS editor config
+        run: npm run check:cms
 
   test:
     name: End-to-end tests
