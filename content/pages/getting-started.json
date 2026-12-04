@@ -1,0 +1,138 @@
+{
+  "intro": {
+    "eyebrow": "Getting Started",
+    "heading": "What to expect",
+    "lead": "Everything you need to know before your first session: how therapy works, fees and insurance, and how often we’ll meet."
+  },
+  "therapy": {
+    "heading": "Individual Therapy",
+    "text": "Therapy offers an opportunity to better understand your experiences, explore the patterns that shape your relationships, and reconnect with yourself. Whether you’re navigating past experiences or present-day challenges, we’ll create space for you to explore what matters most.",
+    "features": [
+      "50 minute - 60 minute Individual telehealth psychotherapy session",
+      "Individual therapy for adults (18+) navigating childhood experiences, relationship challenges, emotional wellness, and personal growth.",
+      "Trauma-informed therapeutic support",
+      "Self-exploration and personal development"
+    ]
+  },
+  "faqHeading": "Frequently asked questions",
+  "faqs": [
+    {
+      "question": "Do you offer in-person appointments?",
+      "answer": [
+        {
+          "text": "No, I do not offer in person appointments. I am currently providing virtual (telehealth) therapy only at this time.",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "How many states are you licensed to work in?",
+      "answer": [
+        {
+          "text": "I am currently licensed in New York State as a Licensed Mental Health Counselor (LMHC) and I am licensed in the State of Delaware as a Licensed Professional Counselor of Mental Health (LPCMH).",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "Do you accept insurance?",
+      "answer": [
+        {
+          "text": "I am currently accepting insurance through the Headway platform.",
+          "_template": "paragraph"
+        },
+        {
+          "label": "I am in-network with the following agencies in both New York and Delaware:",
+          "items": [
+            "Aetna",
+            "Carelon Behavioral Health/Carelon EAP",
+            "Humana Medicare Advantage",
+            "BCBS of Massachusetts",
+            "United Health Care Medicare Advantage",
+            "Optum",
+            "Curative",
+            "Providence Health Plan"
+          ],
+          "_template": "list"
+        },
+        {
+          "label": "In New York:",
+          "items": [
+            "Highmark BCBS of Western New York",
+            "Highmark BlueShield of Northeastern NY"
+          ],
+          "_template": "list"
+        },
+        {
+          "label": "In Delaware:",
+          "items": [
+            "Horizon Blue Cross and Blue Shield of New Jersey"
+          ],
+          "_template": "list"
+        },
+        {
+          "text": "If your insurance plan is not mentioned, I am considered an out-of-network provider. If you have out-of-network benefits, I can provide a superbill for you to submit to your insurance company for potential reimbursement.",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "How much do you charge?",
+      "answer": [
+        {
+          "text": "My fee is $175 for a 60-minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "How do I know if I have out-of-network benefits if you don’t take my insurance?",
+      "answer": [
+        {
+          "text": "If you’re unsure about your out-of-network benefits, consider contacting your insurance company directly to understand what your plan covers and your potential out-of-pocket costs for sessions. Once you’re speaking with a representative, you might use the following script:",
+          "_template": "paragraph"
+        },
+        {
+          "text": "I’m looking to work with an out-of-network mental health therapist. Does my plan include out-of-network benefits? If so, is there a deductible I need to meet before coverage begins for out-of-network mental health services? Once my benefits apply, what would my copay and deductible be for mental health services?",
+          "_template": "quote"
+        }
+      ]
+    },
+    {
+      "question": "How long are sessions?",
+      "answer": [
+        {
+          "text": "Each session lasts 50 - 60 minutes, additional time can be requested if needed.",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "How often will we meet?",
+      "answer": [
+        {
+          "text": "When we start working together, I recommend meeting weekly for the first few weeks to establish our therapeutic relationship and effectively address your concerns. Thereafter, we can adjust the frequency of sessions moving forward.",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "How long do people stay in therapy?",
+      "answer": [
+        {
+          "text": "Therapy duration varies based on individual needs. Some people tend to resolve specific issues and may end sessions thereafter, while others benefit from ongoing check-ins. After building rapport, you might choose intermittent sessions to continue growth without needing to restart with a new therapist.",
+          "_template": "paragraph"
+        }
+      ]
+    },
+    {
+      "question": "What is your cancellation policy?",
+      "answer": [
+        {
+          "text": "There is no cancellation fee. If you need to miss your appointment as a courtesy, please provide at least 24 hours’ notice. Should repetitive cancellations/no-shows occur, a $100 fee will be imposed.",
+          "_template": "paragraph"
+        }
+      ]
+    }
+  ]
+}

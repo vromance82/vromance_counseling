@@ -5,6 +5,10 @@ dist/
 .DS_Store
 .netlify/
 
+# TinaCMS generated output (tina/tina-lock.json is committed)
+tina/__generated__/
+public/admin/
+
 # Playwright
 playwright-report/
 test-results/

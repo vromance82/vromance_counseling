@@ -1,17 +1,35 @@
-// Site-wide settings and the page map. Page copy moves into TinaCMS content
-// files with #3; until then each page is a stub.
+// Site-wide settings and the page map. Practice details, links and the
+// Services dropdown come from content/settings/site.json (edited in
+// TinaCMS). The menu structure and page addresses stay in code.
+import siteData from '../content/settings/site.json' with { type: 'json' };
+import { bulletList, href, list, load, text, z } from './data/schema';
+
+const site = load(
+  'settings/site.json',
+  z.object({
+    name: text,
+    shortName: text,
+    description: text,
+    scheduleUrl: href,
+    contactWidgetUrl: href,
+    psychologyTodayUrl: href,
+    telehealth: text,
+    licenses: list(z.object({ state: text, license: text })),
+    services: z.object({ heading: text, intro: text, items: bulletList() }),
+  }),
+  siteData,
+);
 
 export const SITE = {
-  name: 'Vanessa Romance Mental Health Counseling, P.C.',
-  shortName: 'Vanessa Romance Counseling',
-  description:
-    'Telehealth therapy for adults in New York and Delaware: healing the relationships that shaped you.',
-  scheduleUrl: 'https://vanessa-romance.clientsecure.me',
+  name: site.name,
+  shortName: site.shortName,
+  description: site.description,
+  scheduleUrl: site.scheduleUrl,
   /** Her SimplePractice "Send Message" form, shown in the booking pop-up (#7) */
-  contactWidgetUrl: 'https://vanessa-romance.clientsecure.me/contact-widget',
+  contactWidgetUrl: site.contactWidgetUrl,
   /** Her verified Psychology Today profile (from the brief's seal code) */
-  psychologyTodayUrl: 'https://www.psychologytoday.com/profile/1451497',
-} as const;
+  psychologyTodayUrl: site.psychologyTodayUrl,
+};
 
 export type NavLink = { label: string; href: string; children?: NavLink[] };
 export type NavItem =
@@ -56,13 +74,7 @@ export const NAV: NavItem[] = [
 ];
 
 // Practice details shown in the footer (#10).
-export const PRACTICE = {
-  telehealth: 'Telehealth only',
-  licenses: [
-    { state: 'New York', license: 'LMHC' },
-    { state: 'Delaware', license: 'LPCMH' },
-  ],
-} as const;
+export const PRACTICE = { telehealth: site.telehealth, licenses: site.licenses };
 
 // Credit in every client site's footer (studio rule).
 export const STUDIO_CREDIT = { label: 'Made by Doable', href: 'https://hidoable.com' } as const;
@@ -93,13 +105,4 @@ export const PAGE_PATHS: string[] = [
 ];
 
 // Services dropdown content (#6). Copy from the client's brief.
-export const SERVICES = {
-  heading: 'Populations Served',
-  intro: 'Adults (18+) seeking support with:',
-  items: [
-    'Healing from difficult childhood experiences',
-    'Navigating family and relationship dynamics',
-    'Strengthening self-worth and boundaries',
-    'Developing a deeper connection with themselves',
-  ],
-} as const;
+export const SERVICES = site.services;

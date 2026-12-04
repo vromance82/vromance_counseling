@@ -1,7 +1,32 @@
 # Netlify build settings. Node comes from .nvmrc.
+#
+# Production (main) also builds the TinaCMS editor at /admin, once the
+# TinaCloud keys are set in Netlify (PUBLIC_TINA_CLIENT_ID, TINA_TOKEN).
+# Until then it builds the site alone, so it never fails for lack of them.
 [build]
-  command = "npm run build"
+  command = "if [ -n \"$PUBLIC_TINA_CLIENT_ID\" ] && [ -n \"$TINA_TOKEN\" ]; then npm run build:cms; else npm run build; fi"
   publish = "dist"
+
+# Deploy previews and branch deploys never build the editor: TinaCloud only
+# indexes main, so a cloud build of a PR branch fails. Their pages render
+# from the content files as usual.
+[context.deploy-preview]
+  command = "npm run build"
+
+[context.branch-deploy]
+  command = "npm run build"
+
+# The editor is for Vanessa only: keep it out of search results, at /admin
+# (the address she's given) and everything under it.
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 # The "Good Faith Estimate" page was renamed "No Surprises Act" (#35).
 # Keep old links working.

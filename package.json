@@ -6,9 +6,12 @@
   "description": "Website for Vanessa Romance Mental Health Counseling, P.C.",
   "scripts": {
     "dev": "astro dev",
+    "dev:cms": "tinacms dev -c \"astro dev\"",
     "build": "astro build",
+    "build:cms": "tinacms build -c \"astro build\"",
     "preview": "astro preview",
     "check": "astro check",
+    "check:cms": "tinacms build --local --skip-cloud-checks",
     "lint": "eslint .",
     "test": "playwright test",
     "test:install": "playwright install chromium",
@@ -25,11 +28,15 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
+    "@tinacms/cli": "^4.0.5",
     "@types/node": "^26.6.6",
     "eslint": "^10.14.0",
     "eslint-plugin-astro": "^3.2.1",
     "eslint-plugin-jsx-a11y-x": "^0.2.0",
     "globals": "^17.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tinacms": "^3.15.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2"
   }

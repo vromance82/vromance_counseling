@@ -1,0 +1,29 @@
+{
+  "name": "Vanessa Romance Mental Health Counseling, P.C.",
+  "shortName": "Vanessa Romance Counseling",
+  "description": "Telehealth therapy for adults in New York and Delaware: healing the relationships that shaped you.",
+  "scheduleUrl": "https://vanessa-romance.clientsecure.me",
+  "contactWidgetUrl": "https://vanessa-romance.clientsecure.me/contact-widget",
+  "psychologyTodayUrl": "https://www.psychologytoday.com/profile/1451497",
+  "telehealth": "Telehealth only",
+  "licenses": [
+    {
+      "state": "New York",
+      "license": "LMHC"
+    },
+    {
+      "state": "Delaware",
+      "license": "LPCMH"
+    }
+  ],
+  "services": {
+    "heading": "Populations Served",
+    "intro": "Adults (18+) seeking support with:",
+    "items": [
+      "Healing from difficult childhood experiences",
+      "Navigating family and relationship dynamics",
+      "Strengthening self-worth and boundaries",
+      "Developing a deeper connection with themselves"
+    ]
+  }
+}

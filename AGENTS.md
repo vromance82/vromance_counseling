@@ -4,10 +4,10 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 ## Project at a glance
 
-- **Vanessa Romance Mental Health Counseling, P.C.** (vanessaromancecounseling.com): multi-page site for a Doable client, a licensed therapist offering telehealth in New York and Delaware. Repo: `TheSoulPad/vromance_counseling`. Hosted on Netlify; page copy will be editable through TinaCMS (#3).
+- **Vanessa Romance Mental Health Counseling, P.C.** (vanessaromancecounseling.com): multi-page site for a Doable client, a licensed therapist offering telehealth in New York and Delaware. Repo: `TheSoulPad/vromance_counseling`. Hosted on Netlify; the client edits her copy and photos through TinaCMS (#3).
 - **This is a client site.** The client approves copy. Don't rewrite her text beyond typo fixes; raise anything unclear in the client follow-ups issue (#24) instead.
 - **Stack:** Astro (static output), no UI framework, plain CSS. Node version is pinned in `.nvmrc` (use `fnm use` / `nvm use`).
-- **Where things live:** site settings and the page map (nav, routes) in `src/consts.ts`; pages in `src/pages/`; environment variables in a local `.env` (template: `.env.example`, schema in `astro.config.mjs`); design tokens (colors, spacing) as CSS variables at the top of `src/styles/global.css`; layout in `src/layouts/Base.astro`.
+- **Where things live:** the client's copy and photo choices in `content/` (JSON, edited through TinaCMS; photos in `src/assets/uploads/`); the editor's forms in `tina/config.ts`; the modules that read and check the content in `src/data/`; the page map (nav, routes) in `src/consts.ts`; pages in `src/pages/`; environment variables in a local `.env` (template: `.env.example`, schema in `astro.config.mjs`); design tokens (colors, spacing) as CSS variables at the top of `src/styles/global.css`; layout in `src/layouts/Base.astro`.
 - **Work is tracked in GitHub issues** with the `client` label, a priority (`p0` must ship for launch, `p1`, `p2`) and type labels: `setup`, `design`, `content`, `feature`, `seo`, `performance`, `accessibility`, `deploy`.
 
 ## Golden rules
@@ -26,11 +26,14 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 This is a firm studio decision for every client site.
 
-- **Client edits commit straight to `main`.** When the client saves in the TinaCMS editor, TinaCloud commits the change to `main` and Netlify publishes it about a minute later. There is no PR or review step for content. `main` is protected, with the TinaCloud GitHub app on the bypass list so these saves go through.
+- **Client edits commit straight to `main`.** When the client saves in the TinaCMS editor, TinaCloud commits the change to `main` and Netlify publishes it about a minute later. There is no PR or review step for content. If `main` is ever protected, the TinaCloud GitHub app needs to be on the bypass list so these saves go through.
 - **The exception is for content saves from the CMS only.** Our code changes, content structure (Tina schema) changes and any content we edit ourselves still go through a branch and a PR.
 - **Expect commits on `main` you didn't make.** Always pull `main` before branching and rebase before merging, so you build on her latest text.
 - **Never revert, overwrite or "clean up" the client's content commits.** If a PR changes a content file she has also edited, keep her version unless the owner says otherwise.
 - **Schema changes must keep existing content working.** Don't rename or remove fields that hold her content without migrating it in the same PR.
+- **A content field lives in three places:** the JSON file in `content/`, its form in `tina/config.ts`, and its schema in `src/data/` (or `src/consts.ts` for site settings). Change all three together, and keep the form's required fields and limits in step with the schema, so the editor never accepts a save the build then rejects.
+- **What stays in code on purpose:** the menu and page addresses, layout and colours, the crisis strip and emergency notices, and the "Made by Doable" credit. Don't move these into the CMS.
+- **Editing guide for the client:** [docs/editing-guide.md](docs/editing-guide.md). Update it when the forms change.
 - **Editor seats:** the client plus exactly one studio owner (TinaCloud's free plan). Don't invite anyone else. If the client wants more seats, the client pays for the upgrade.
 
 ## Branching

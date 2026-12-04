@@ -5,7 +5,7 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import WaveDivider from '../components/WaveDivider.astro';
-import headshot from '../assets/vanessa-headshot.jpg';
+import { uploadedImage } from '../lib/images';
 import { SITE } from '../consts';
 import { ABOUT } from '../data/about';
 ---
@@ -18,7 +18,7 @@ import { ABOUT } from '../data/about';
     <div class="container about-hero__inner">
       {/* The page's main image, so it loads straight away */}
       <Picture
-        src={headshot}
+        src={uploadedImage(ABOUT.photo)}
         alt={ABOUT.photoAlt}
         formats={['avif', 'webp']}
         widths={[320, 480, 640, 960]}

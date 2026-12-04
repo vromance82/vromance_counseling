@@ -1,0 +1,26 @@
+{
+  "description": "Telehealth therapy for adults exploring mother and father wounds, childhood emotional neglect, unmet needs and difficult family dynamics.",
+  "intro": "Our early relationships and childhood experiences can influence how we see ourselves, navigate relationships, and understand our emotional needs as adults. Therapy provides space to explore these experiences, acknowledge what may have been missing, and begin making sense of how your past continues to show up in your present.",
+  "items": [
+    {
+      "title": "Mother and Father Wounds",
+      "text": "Exploring the emotional impact of parental relationships, including experiences of criticism, inconsistency, emotional distance, or unmet expectations."
+    },
+    {
+      "title": "Childhood Emotional Neglect",
+      "text": "Understanding the impact of growing up feeling emotionally unseen, unheard, or unsupported."
+    },
+    {
+      "title": "Unmet Emotional Needs",
+      "text": "Recognizing the emotional needs that may not have been acknowledged or fulfilled and learning how to honor those needs in adulthood."
+    },
+    {
+      "title": "Difficult Family Dynamics",
+      "text": "Navigating complicated family relationships, family roles, expectations, and patterns that may continue into adulthood."
+    },
+    {
+      "title": "Childhood Trauma & Unresolved Experiences",
+      "text": "Processing difficult or painful childhood experiences that may continue to influence your emotional well-being and relationships."
+    }
+  ]
+}

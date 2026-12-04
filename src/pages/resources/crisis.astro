@@ -1,7 +1,7 @@
 ---
 // Crisis & Immediate Mental Health Support (#16). Copy from the client's brief.
 import Base from '../../layouts/Base.astro';
-import { CRISIS_RESOURCES } from '../../data/crisis';
+import { CRISIS_INTRO, CRISIS_RESOURCES } from '../../data/crisis';
 ---
 
 <Base
@@ -11,9 +11,9 @@ import { CRISIS_RESOURCES } from '../../data/crisis';
   <section class="section">
     <div class="container stack">
       <header class="prose">
-        <span class="eyebrow">Delaware &amp; New York</span>
-        <h1>Crisis &amp; Immediate Mental Health Support</h1>
-        <p class="lead">These services are available in both Delaware and New York.</p>
+        <span class="eyebrow">{CRISIS_INTRO.eyebrow}</span>
+        <h1>{CRISIS_INTRO.heading}</h1>
+        <p class="lead">{CRISIS_INTRO.lead}</p>
       </header>
 
       <aside class="notice" aria-labelledby="notice-title">

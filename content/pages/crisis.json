@@ -1,0 +1,44 @@
+{
+  "eyebrow": "Delaware & New York",
+  "heading": "Crisis & Immediate Mental Health Support",
+  "lead": "These services are available in both Delaware and New York.",
+  "resources": [
+    {
+      "name": "988 Suicide & Crisis Lifeline",
+      "contact": "Call or text 988",
+      "support": "24/7 emotional distress, suicidal thoughts, and mental health crises",
+      "actions": [
+        {
+          "label": "Call 988",
+          "href": "tel:988"
+        },
+        {
+          "label": "Text 988",
+          "href": "sms:988"
+        }
+      ]
+    },
+    {
+      "name": "Crisis Text Line",
+      "contact": "Text HOME to 741741",
+      "support": "Free crisis support by text",
+      "actions": [
+        {
+          "label": "Text HOME to 741741",
+          "href": "sms:741741?&body=HOME"
+        }
+      ]
+    },
+    {
+      "name": "Emergency Services",
+      "contact": "Call 911",
+      "support": "Immediate medical or safety emergencies",
+      "actions": [
+        {
+          "label": "Call 911",
+          "href": "tel:911"
+        }
+      ]
+    }
+  ]
+}

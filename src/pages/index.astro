@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Button from '../components/Button.astro';
 import WaveDivider from '../components/WaveDivider.astro';
-import headshot from '../assets/vanessa-headshot.jpg';
-import { SITE } from '../consts';
-import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
+import { uploadedImage } from '../lib/images';
+import { PRACTICE, SITE } from '../consts';
+import { HERO, INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
 import { NO_SURPRISES_ACT } from '../data/legal';
 
 // Structured data for search engines. The practice is telehealth only, so it
@@ -22,10 +22,8 @@ const practiceSchema = {
   image: new URL('/og-image.png', Astro.site).href,
   logo: new URL('/icon-512.png', Astro.site).href,
   telephone: NO_SURPRISES_ACT.questions.phone.href.replace('tel:', ''),
-  areaServed: [
-    { '@type': 'State', name: 'New York' },
-    { '@type': 'State', name: 'Delaware' },
-  ],
+  // The states she's licensed in, as listed in "Practice details & links"
+  areaServed: PRACTICE.licenses.map((l) => ({ '@type': 'State', name: l.state })),
   sameAs: [SITE.psychologyTodayUrl],
   founder: { '@type': 'Person', name: 'Vanessa Romance', url: new URL('/meet-vanessa', Astro.site).href },
 };
@@ -34,8 +32,8 @@ const practiceSchema = {
 <Base title="Vanessa Romance Counseling">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(practiceSchema)} />
   <Hero
-    title="Your story. Your voice. Your becoming."
-    subtitle="Healing the relationships that shaped you, so they no longer have to define you"
+    title={HERO.title}
+    subtitle={HERO.subtitle}
   />
 
   <section class="section intro" aria-labelledby="intro-title">
@@ -104,7 +102,7 @@ const practiceSchema = {
     <div class="container">
       <div class="panel--sage ready">
         <Picture
-          src={headshot}
+          src={uploadedImage(READY.photo)}
           alt={READY.photoAlt}
           formats={['avif', 'webp']}
           widths={[320, 480, 640, 960]}

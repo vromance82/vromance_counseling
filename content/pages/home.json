@@ -1,0 +1,56 @@
+{
+  "hero": {
+    "title": "Your story. Your voice. Your becoming.",
+    "subtitle": "Healing the relationships that shaped you, so they no longer have to define you"
+  },
+  "intro": {
+    "heading": "Understanding the wounds we carry into adulthood",
+    "text": "Sometimes the experiences we had growing up continue to influence how we see ourselves, whether we are navigating relationships, or trying to understand our needs.\n\nImagine the impact of a complicated/absent relationship with your parental figure or with your biological mother/father … you’ve maybe noticed your attachment style (your unmet emotional needs, feeling seen/unseen or feeling heard/unheard....yet something doesn’t feel completely 100%...\n\nI provide a space to explore these experiences and begin creating a different relationship with yourself."
+  },
+  "signs": {
+    "heading": "You might find yourself here if…",
+    "cards": [
+      {
+        "title": "You struggle with your sense of self…",
+        "points": [
+          "You question your worth or feel you are never enough.",
+          "You struggle to trust your own feelings, needs, or decisions.",
+          "You find yourself seeking validation or approval"
+        ],
+        "area": "self-worth-identity"
+      },
+      {
+        "title": "You notice patterns in your relationships…",
+        "points": [
+          "You struggle with boundaries or saying no.",
+          "You fear rejection, abandonment, or disappointing others.",
+          "You find yourself repeating familiar relationship dynamics."
+        ],
+        "area": "relationships-boundaries"
+      },
+      {
+        "title": "You are processing childhood experiences…",
+        "points": [
+          "You experienced emotional neglect, criticism, or inconsistency.",
+          "You have unresolved feelings surrounding your relationship with a parent.",
+          "You are learning to acknowledge unmet childhood needs."
+        ],
+        "area": "parental-childhood-wounds"
+      }
+    ]
+  },
+  "telehealth": {
+    "heading": "Telehealth across New York & Delaware",
+    "text": "I am currently providing virtual (telehealth) therapy only. I am licensed in New York State as a Licensed Mental Health Counselor (LMHC) and in the State of Delaware as a Licensed Professional Counselor of Mental Health (LPCMH).\n\n50 to 60 minute individual telehealth psychotherapy sessions for adults (18+)."
+  },
+  "quote": {
+    "text": "Your life does not get better by chance; it gets better by change.",
+    "author": "Jim Rohn"
+  },
+  "ready": {
+    "heading": "Ready to begin?",
+    "text": "I provide a space to explore these experiences and begin creating a different relationship with yourself.",
+    "photo": "/uploads/vanessa-headshot.jpg",
+    "photoAlt": "Vanessa Romance smiling, in a black turtleneck"
+  }
+}
