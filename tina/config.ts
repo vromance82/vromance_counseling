@@ -403,19 +403,6 @@ const privacy = page('privacy', 'Privacy Policy', 'privacy', [
   box('summary', 'Summary under the heading'),
   line('effective', 'Effective date', { description: 'e.g. "This notice went into effect on January 1, 2025".' }),
   line('updated', 'Last updated', { description: 'Shown after "Last updated:", e.g. "January 2025".' }),
-  group('practice', 'Practice contact details', [
-    line('name', 'Practice name'),
-    line('address', 'Address'),
-    group('phone', 'Phone number', linkFields('The number as people see it, e.g. (585) 555-0123.')),
-    group('email', 'Email address', [
-      line('label', 'Email address', { description: 'The address as people see it.' }),
-      {
-        ...href('href', 'Link'),
-        description: 'mailto: and the address, e.g. mailto:name@example.com.',
-        ui: { validate: (v?: string) => (v && !/^mailto:/.test(v.trim()) ? 'Start with mailto:' : undefined) },
-      } as TinaField,
-    ]),
-  ]),
   listOf(
     'sections',
     'Sections',

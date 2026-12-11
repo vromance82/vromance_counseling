@@ -1,9 +1,9 @@
 // Notice of Privacy Practices, from content/pages/privacy.json (edited in
 // TinaCMS). The client's own HIPAA notice, as she supplied it; we fixed
-// typos only. Phone and email are kept apart from the text so the page
-// can make them tappable.
+// typos only. The address, phone and email from its header are left out:
+// the page publishes no private contact details.
 import data from '../../content/pages/privacy.json' with { type: 'json' };
-import { bulletList, link, list, load, paragraphs, text, z } from './schema';
+import { bulletList, list, load, paragraphs, text, z } from './schema';
 
 const page = load(
   'pages/privacy.json',
@@ -12,7 +12,6 @@ const page = load(
     summary: text,
     updated: text,
     effective: text,
-    practice: z.object({ name: text, address: text, phone: link, email: link }),
     sections: list(
       z.object({
         heading: text,

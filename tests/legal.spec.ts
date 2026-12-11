@@ -33,8 +33,6 @@ test.describe('Privacy Policy', () => {
       PRIVACY.summary,
       PRIVACY.effective,
       `Last updated: ${PRIVACY.updated}`,
-      PRIVACY.practice.name,
-      PRIVACY.practice.address,
       ...PRIVACY.sections.flatMap((s) => s.text),
       PRIVACY.closing,
     ]) {
@@ -54,13 +52,14 @@ test.describe('Privacy Policy', () => {
     await expect(page.locator('.legal ol[type="a"] li')).toHaveText(notes!.subItems);
   });
 
-  test('phone and email are tappable', async ({ page }) => {
+  // Her document's header gave her address, phone and email. They're
+  // private, so the page publishes no contact details at all.
+  test('publishes no private contact details', async ({ page }) => {
     await page.goto('/privacy');
-    const { phone, email } = PRIVACY.practice;
-    await expect(page.getByRole('link', { name: phone.label })).toHaveAttribute('href', phone.href);
-    await expect(page.getByRole('link', { name: email.label })).toHaveAttribute('href', email.href);
-    expect(phone.href).toMatch(/^tel:\+1\d{10}$/);
-    expect(email.href).toMatch(/^mailto:\S+@\S+$/);
+    const main = page.locator('#main');
+    await expect(main.locator('a[href^="tel:"], a[href^="mailto:"], address')).toHaveCount(0);
+    await expect(main).not.toContainText(/@|\(\d{3}\)\s?\d{3}-\d{4}|\b(Ave|Street|St\.|Floor|Suite)\b/);
+    expect(PRIVACY).not.toHaveProperty('practice');
   });
 
   test('the footer links to it as "Privacy Policy"', async ({ page }) => {
