@@ -9,8 +9,8 @@ yourself, without any code.
 2. Log in with your TinaCloud email and password.
 3. Open the menu (the **☰** button, top left). It lists every part of your
    site: Home, Meet Vanessa, Areas of Support, Getting Started, Crisis
-   Resources, Community Supports, Trauma, No Surprises Act, Contact, and
-   **Practice details & links**.
+   Resources, Community Supports, Trauma, No Surprises Act, Privacy Policy,
+   Contact, and **Practice details & links**.
 
 ## Change some text
 

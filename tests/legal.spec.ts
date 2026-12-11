@@ -1,18 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { NO_SURPRISES_ACT as NSA } from '../src/data/legal';
+import { PRIVACY } from '../src/data/privacy';
 import { contrastFailures } from './helpers';
 
-// The site has no website privacy policy because it collects nothing itself
-// (messages and scheduling go straight to SimplePractice). Keep it that way:
-// adding cookies, analytics or third-party scripts would need a policy.
+// The privacy page is the practice's HIPAA notice. It doesn't cover the
+// website, because the site collects nothing itself (messages and
+// scheduling go straight to SimplePractice). Keep it that way: adding
+// cookies, analytics or third-party scripts would need a website policy.
 test('the site sets no cookies and loads nothing from other servers', async ({ page, context }) => {
   const external: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
     if (!['localhost', '127.0.0.1'].includes(url.hostname)) external.push(req.url());
   });
-  for (const path of ['/', '/contact', '/meet-vanessa', '/no-surprises-act']) {
+  for (const path of ['/', '/contact', '/meet-vanessa', '/no-surprises-act', '/privacy']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
   }
@@ -20,9 +22,54 @@ test('the site sets no cookies and loads nothing from other servers', async ({ p
   expect(await context.cookies()).toEqual([]);
 });
 
-test('the footer has no privacy policy link', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('footer').getByRole('link', { name: /privacy/i })).toHaveCount(0);
+test.describe('Privacy Policy', () => {
+  test('shows the client’s notice', async ({ page }) => {
+    await page.goto('/privacy');
+    await expect(page).toHaveTitle(new RegExp(`^${PRIVACY.heading}`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(PRIVACY.heading);
+    await expect(page.locator('.legal h2')).toHaveText(PRIVACY.sections.map((s) => s.heading));
+    const main = page.locator('#main');
+    for (const text of [
+      PRIVACY.summary,
+      PRIVACY.effective,
+      `Last updated: ${PRIVACY.updated}`,
+      PRIVACY.practice.name,
+      PRIVACY.practice.address,
+      ...PRIVACY.sections.flatMap((s) => s.text),
+      PRIVACY.closing,
+    ]) {
+      await expect(main).toContainText(text);
+    }
+    const sections = page.locator('.legal section');
+    for (const [i, s] of PRIVACY.sections.entries()) {
+      await expect(sections.nth(i).locator('.legal__list > li')).toHaveCount(s.items.length);
+      for (const item of s.items) await expect(sections.nth(i)).toContainText(item.text);
+    }
+  });
+
+  test('lists the psychotherapy-note exceptions a to h', async ({ page }) => {
+    await page.goto('/privacy');
+    const notes = PRIVACY.sections.flatMap((s) => s.items).find((i) => i.subItems.length);
+    expect(notes?.subItems).toHaveLength(8);
+    await expect(page.locator('.legal ol[type="a"] li')).toHaveText(notes!.subItems);
+  });
+
+  test('phone and email are tappable', async ({ page }) => {
+    await page.goto('/privacy');
+    const { phone, email } = PRIVACY.practice;
+    await expect(page.getByRole('link', { name: phone.label })).toHaveAttribute('href', phone.href);
+    await expect(page.getByRole('link', { name: email.label })).toHaveAttribute('href', email.href);
+    expect(phone.href).toMatch(/^tel:\+1\d{10}$/);
+    expect(email.href).toMatch(/^mailto:\S+@\S+$/);
+  });
+
+  test('the footer links to it as "Privacy Policy"', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('footer').getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+  });
 });
 
 test.describe('No Surprises Act', () => {
@@ -92,7 +139,7 @@ for (const [name, size] of [
   test.describe(`on ${name}`, () => {
     test.use({ viewport: size });
 
-    for (const path of ['/no-surprises-act']) {
+    for (const path of ['/no-surprises-act', '/privacy']) {
       test(`${path} fits the screen and passes contrast`, async ({ page }) => {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
