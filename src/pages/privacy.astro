@@ -1,0 +1,110 @@
+---
+// Notice of Privacy Practices: the client's own HIPAA notice, linked in
+// the footer as "Privacy Policy". The site itself still collects nothing
+// (tests/legal.spec.ts checks that); this notice covers her practice.
+// Her document's header gave her address, phone and email: they're left
+// out on purpose, so the page publishes no private contact details.
+import Base from '../layouts/Base.astro';
+import { PRIVACY } from '../data/privacy';
+---
+
+<Base
+  title={PRIVACY.heading}
+  description="How Vanessa Romance Mental Health Counseling may use and disclose your health information, and your rights to that information."
+>
+  <article class="section">
+    <div class="container prose legal">
+      <header>
+        <h1>{PRIVACY.heading}</h1>
+        <p class="lead">{PRIVACY.summary}</p>
+        <p class="legal__dates">
+          <span>{PRIVACY.effective}</span>
+          <span>Last updated: {PRIVACY.updated}</span>
+        </p>
+      </header>
+
+      {
+        PRIVACY.sections.map((section, i) => (
+          <section aria-labelledby={`privacy-${i + 1}`}>
+            <h2 id={`privacy-${i + 1}`}>{section.heading}</h2>
+            {section.text.map((p) => (
+              <p>{p}</p>
+            ))}
+            {section.items.length > 0 && (
+              <ul class="legal__list">
+                {section.items.map((item) => (
+                  <li>
+                    {item.text}
+                    {item.subItems.length > 0 && (
+                      <ol type="a">
+                        {item.subItems.map((sub) => (
+                          <li>{sub}</li>
+                        ))}
+                      </ol>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+
+      <p class="legal__closing">{PRIVACY.closing}</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    margin-inline: auto;
+  }
+
+  .legal header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .legal h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  .legal section + section {
+    margin-top: var(--space-xl);
+  }
+
+  .legal h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+
+  .legal section > :last-child {
+    margin-bottom: 0;
+  }
+
+  .legal__dates {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .legal__list {
+    display: grid;
+    gap: var(--space-xs);
+    padding-left: 1.2em;
+  }
+
+  .legal__list li::marker {
+    color: var(--color-terracotta);
+  }
+
+  .legal__list ol {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-top: var(--space-xs);
+    padding-left: 1.5em;
+  }
+
+  .legal__closing {
+    margin-top: var(--space-xl);
+    font-weight: 600;
+  }
+</style>

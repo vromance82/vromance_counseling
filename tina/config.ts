@@ -398,6 +398,32 @@ const noSurprisesAct = page('noSurprisesAct', 'No Surprises Act', 'no-surprises-
   ]),
 ]);
 
+const privacy = page('privacy', 'Privacy Policy', 'privacy', [
+  line('heading', 'Heading'),
+  box('summary', 'Summary under the heading'),
+  line('effective', 'Effective date', { description: 'e.g. "This notice went into effect on January 1, 2025".' }),
+  line('updated', 'Last updated', { description: 'Shown after "Last updated:", e.g. "January 2025".' }),
+  listOf(
+    'sections',
+    'Sections',
+    [
+      line('heading', 'Heading'),
+      { ...paragraphs('text', 'Introduction', 'Optional. Shown above the points.'), required: false } as TinaField,
+      listOf(
+        'items',
+        'Points',
+        [
+          box('text', 'Text'),
+          bullets('subItems', 'Lettered list', 'Optional. Shown as a, b, c… under this point.'),
+        ],
+        (i) => i.text?.slice(0, 60),
+      ),
+    ],
+    (i) => i.heading,
+  ),
+  box('closing', 'Closing text', { description: 'Shown in bold at the end of the page.' }),
+]);
+
 const contact = page('contact', 'Contact', 'contact', [
   line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
@@ -433,6 +459,7 @@ export default defineConfig({
       community,
       trauma,
       noSurprisesAct,
+      privacy,
       contact,
       settings,
     ],
