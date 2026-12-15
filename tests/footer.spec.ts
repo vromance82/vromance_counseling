@@ -65,6 +65,21 @@ test.describe('the Made by Doable credit', () => {
     expect((await credit(page).boundingBox())!.height).toBeGreaterThanOrEqual(24);
   });
 
+  test('is small but still accessible (#51)', async ({ page }) => {
+    await page.goto('/');
+    const { height, fontSize, mark } = await credit(page).evaluate((a) => ({
+      height: a.getBoundingClientRect().height,
+      fontSize: parseFloat(getComputedStyle(a).fontSize),
+      mark: a.querySelector('svg')!.getBoundingClientRect().height,
+    }));
+    // Smaller than before (36px tall, 22px mark)...
+    expect(height).toBeLessThan(36);
+    expect(mark).toBeLessThan(22);
+    // ...but never under the 24px tap target, and the text stays readable
+    expect(height).toBeGreaterThanOrEqual(24);
+    expect(fontSize).toBeGreaterThanOrEqual(12);
+  });
+
   test('opens hidoable.com in the same tab, without nofollow', async ({ page }) => {
     await page.goto('/');
     await expect(credit(page)).not.toHaveAttribute('target', /.+/);
