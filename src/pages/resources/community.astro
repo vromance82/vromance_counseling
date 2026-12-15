@@ -1,10 +1,10 @@
 ---
 // Community Supports (#17): local resources for New York and Delaware, in
-// four groups each, with the brief's disclaimer at the bottom. Phone and
+// four groups each, with the brief's note under the state buttons. Phone and
 // text options are tel: / sms: links.
 import Base from '../../layouts/Base.astro';
 import WaveDivider from '../../components/WaveDivider.astro';
-import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
+import { COMMUNITY_INTRO, NOTE, STATES } from '../../data/community';
 ---
 
 <Base
@@ -26,13 +26,18 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
           ))
         }
       </nav>
-      {/* The client's note sits under the state buttons (#51); the emergency
-          part is in its own box. */}
+      {/* The client's note sits under the state buttons (#51). The emergency
+          box below it is fixed in code, like the one on Contact, so an edit
+          to the note can never move or drop the 911 / 988 warning. */}
       <div class="prose community-note">
-        <p>{DISCLAIMER[0]}</p>
+        <p>{NOTE}</p>
       </div>
       <aside class="notice prose" aria-label="In an emergency">
-        {DISCLAIMER.slice(1).map((text) => <p>{text}</p>)}
+        <p>
+          If you are experiencing an immediate medical emergency or are in immediate danger, call
+          <a href="tel:911">911</a>. For mental health or suicide-related crisis support, call or text
+          <a href="tel:988">988</a>. This website and its contact form are not monitored for emergencies.
+        </p>
         <p>See <a href="/resources/crisis">Crisis Resources</a> for more support.</p>
       </aside>
     </div>

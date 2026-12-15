@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { DISCLAIMER, STATES } from '../src/data/community';
+import { NOTE, STATES } from '../src/data/community';
 import { contrastFailures } from './helpers';
 
 const PATH = '/resources/community';
@@ -67,10 +67,14 @@ test('the note sits under the state buttons, with the emergency text in its own 
   const buttons = page.getByRole('navigation', { name: 'Choose a state' });
   const note = page.locator('.community-note');
   const emergency = page.getByRole('complementary', { name: 'In an emergency' });
-  await expect(note).toContainText(DISCLAIMER[0]);
+  await expect(note).toHaveText(NOTE);
   await expect(note).not.toContainText('911');
-  for (const text of DISCLAIMER.slice(1)) await expect(emergency).toContainText(text);
+  // The emergency box is fixed in code, so a note edit can't move or drop it
+  await expect(emergency).toContainText('call 911');
+  await expect(emergency).toContainText('call or text 988');
   await expect(emergency).toContainText('not monitored for emergencies');
+  await expect(emergency.getByRole('link', { name: '911' })).toHaveAttribute('href', 'tel:911');
+  await expect(emergency.getByRole('link', { name: '988' })).toHaveAttribute('href', 'tel:988');
   await expect(emergency).toHaveCSS('text-align', 'center');
 
   // Order on the page: buttons, then the note, then the emergency box, then the states

@@ -341,7 +341,9 @@ const community = page('community', 'Community Supports', 'community', [
   group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
   stateFields('New York'),
   stateFields('Delaware'),
-  paragraphs('disclaimer', 'Note under the state buttons'),
+  box('note', 'Note under the state buttons', {
+    description: 'One paragraph. The emergency box below it (911 and 988) stays fixed, so it can never be removed by accident.',
+  }),
 ]);
 
 const trauma = page('trauma', 'Trauma', 'trauma', [

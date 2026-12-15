@@ -2,7 +2,7 @@
 // TinaCMS). The client's copy from the brief, with link fixes (checked
 // 2026-12-02, see #17).
 import data from '../../content/pages/community.json' with { type: 'json' };
-import { href, link, list, load, paragraphs, text, z } from './schema';
+import { href, link, list, load, text, z } from './schema';
 
 export type ResourceAction = { label: string; href: string };
 export type Resource = {
@@ -42,7 +42,7 @@ const page = load(
     intro: z.object({ heading: text, lead: text }),
     newYork: state,
     delaware: state,
-    disclaimer: text,
+    note: text,
   }),
   data,
 );
@@ -65,4 +65,5 @@ export const STATES: StateResources[] = [
   { id: 'delaware', name: page.delaware.name, groups: clean(page.delaware) },
 ];
 
-export const DISCLAIMER = paragraphs(page.disclaimer);
+/** The note under the state buttons (the emergency box below it is fixed in code) */
+export const NOTE = page.note;
