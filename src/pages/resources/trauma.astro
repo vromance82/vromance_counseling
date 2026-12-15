@@ -27,7 +27,7 @@ import { TRAUMA } from '../../data/trauma';
       {
         TRAUMA.sections.map((section) => (
           <section id={section.id} aria-labelledby={`${section.id}-title`}>
-            <h2 id={`${section.id}-title`}>{section.heading}</h2>
+            <h2 class="heading-serif" id={`${section.id}-title`}>{section.heading}</h2>
             {section.blocks.map((block) =>
               typeof block === 'string' ? (
                 <p>{block}</p>
