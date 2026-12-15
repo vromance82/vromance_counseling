@@ -19,7 +19,8 @@ const home = load(
     }),
     telehealth: z.object({ heading: text, text }),
     quote: z.object({ text, author: text }),
-    ready: z.object({ heading: text, text, photo, photoAlt: text }),
+    // The text under the title is optional: the client removed it (#51).
+    ready: z.object({ heading: text, text: z.string().trim().optional(), photo, photoAlt: text }),
   }),
   data,
 );

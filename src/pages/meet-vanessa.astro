@@ -73,7 +73,7 @@ import { ABOUT } from '../data/about';
       <div class="panel--sage about-cta">
         <div>
           <h2 id="ready-title">{ABOUT.cta.heading}</h2>
-          <p class="lead">{ABOUT.cta.text}</p>
+          {ABOUT.cta.text && <p class="lead">{ABOUT.cta.text}</p>}
         </div>
         <div class="about-cta__actions">
           <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>

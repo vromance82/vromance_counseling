@@ -197,3 +197,16 @@ test('the script font is self-hosted and preloaded', async ({ page }) => {
   await expect(preload).toHaveCount(1);
   expect(await preload.getAttribute('href')).toMatch(/^\//);
 });
+
+// Walkthrough follow-up (#51): the "Ready to Begin?" boxes have only the
+// heading and the buttons, no text under the heading.
+for (const path of ['/', '/meet-vanessa', ...AREAS_OF_SUPPORT.map((a) => `/areas-of-support/${a.slug}`)]) {
+  test(`${path}: "Ready to Begin?" has no text under the heading`, async ({ page }) => {
+    await page.goto(path);
+    const heading = page.locator('#ready-title');
+    await expect(heading).toHaveText('Ready to Begin?');
+    const box = heading.locator('xpath=..');
+    await expect(box.locator('p')).toHaveCount(0);
+    await expect(box.locator('xpath=..').getByRole('link', { name: 'Schedule an Appointment' })).toBeVisible();
+  });
+}

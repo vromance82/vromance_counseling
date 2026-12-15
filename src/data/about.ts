@@ -18,7 +18,8 @@ const about = load(
       text,
     }),
     funFact: z.object({ heading: text, text }),
-    cta: z.object({ heading: text, text }),
+    // The text under the title is optional: the client removed it (#51).
+    cta: z.object({ heading: text, text: z.string().trim().optional() }),
   }),
   data,
 );
