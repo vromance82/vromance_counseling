@@ -113,7 +113,7 @@ test.describe('speed budget', () => {
 test('unknown pages return the 404 page', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('Page not found');
+  await expect(page.locator('h1')).toHaveText('Page Not Found');
 });
 
 test('skip link moves focus to the main content', async ({ page }) => {
@@ -140,6 +140,42 @@ test.describe('landmarks', () => {
           .map((el) => el.outerHTML.slice(0, 80)),
       );
       expect(stray).toEqual([]);
+    });
+  }
+});
+
+// Walkthrough requests (#51): the menu says "Getting Started / FAQ", and
+// page titles sit on one line in the heading font on a desktop screen.
+test('the menu links to Getting Started / FAQ', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Getting Started / FAQ', exact: true }),
+  ).toHaveAttribute('href', '/getting-started');
+});
+
+test.describe('page titles on desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const path of pages.filter((p) => p !== '/' && p !== '/contact')) {
+    test(`${path}: one line, heading font, inside the page`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const h1 = page.locator('main h1');
+      const { lines, font, left, right } = await h1.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return {
+          lines: Math.round(r.height / parseFloat(cs.lineHeight)),
+          font: cs.fontFamily,
+          left: r.left,
+          right: r.right,
+        };
+      });
+      expect(lines).toBe(1);
+      expect(font).toContain('Playfair Display');
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(1280);
     });
   }
 });

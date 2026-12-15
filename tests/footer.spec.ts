@@ -20,7 +20,7 @@ test.describe('content', () => {
   test('shows the practice name, telehealth licences and copyright year', async ({ page }) => {
     await page.goto('/');
     await expect(footer(page)).toContainText(SITE.name);
-    await expect(footer(page)).toContainText('Telehealth only');
+    await expect(footer(page)).toContainText('Telehealth Only');
     await expect(footer(page)).toContainText('New York (LMHC)');
     await expect(footer(page)).toContainText('Delaware (LPCMH)');
     await expect(footer(page)).toContainText(`© ${new Date().getFullYear()} ${SITE.name}`);

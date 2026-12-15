@@ -1,13 +1,10 @@
 {
-  "eyebrow": "Contact",
-  "heading": "Get in touch",
-  "lead": "Have a question, or ready to get started? Send me a secure message or book an appointment online.",
   "message": {
-    "heading": "Send a message",
+    "heading": "Send a Message",
     "text": "Ask a question or tell me a little about what you’re looking for. Messages go securely to me through SimplePractice."
   },
   "schedule": {
-    "heading": "Schedule an appointment",
+    "heading": "Schedule an Appointment",
     "text": "Choose a time for a telehealth session in my secure client portal."
   },
   "psychologyToday": {

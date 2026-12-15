@@ -53,11 +53,31 @@ test('website links are clean https links to the right places', async ({ page })
   expect(hrefs).toContain('https://www.nyscadv.org/');
 });
 
-test('ends with the disclaimer and the emergency note', async ({ page }) => {
+test('the heading is "Key Community Supports", with no label above it (#51)', async ({ page }) => {
   await page.goto(PATH);
-  const notice = page.locator('.notice');
-  for (const text of DISCLAIMER) await expect(notice).toContainText(text);
-  await expect(notice).toContainText('not monitored for emergencies');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Key Community Supports');
+  await expect(page.locator('.community-intro .eyebrow')).toHaveCount(0);
+  for (const el of await page.locator('.community-intro, section.state').all()) {
+    await expect(el).toHaveCSS('text-align', 'center');
+  }
+});
+
+test('the note sits under the state buttons, with the emergency text in its own box (#51)', async ({ page }) => {
+  await page.goto(PATH);
+  const buttons = page.getByRole('navigation', { name: 'Choose a state' });
+  const note = page.locator('.community-note');
+  const emergency = page.getByRole('complementary', { name: 'In an emergency' });
+  await expect(note).toContainText(DISCLAIMER[0]);
+  await expect(note).not.toContainText('911');
+  for (const text of DISCLAIMER.slice(1)) await expect(emergency).toContainText(text);
+  await expect(emergency).toContainText('not monitored for emergencies');
+  await expect(emergency).toHaveCSS('text-align', 'center');
+
+  // Order on the page: buttons, then the note, then the emergency box, then the states
+  const top = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!.y;
+  expect(await top(note)).toBeGreaterThan(await top(buttons));
+  expect(await top(emergency)).toBeGreaterThan(await top(note));
+  expect(await top(page.locator('section#new-york'))).toBeGreaterThan(await top(emergency));
 });
 
 for (const [name, size] of [

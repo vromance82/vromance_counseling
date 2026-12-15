@@ -144,6 +144,23 @@ h4 {
   font-size: var(--step-1);
 }
 
+/* Page titles stay on one line on wider screens (client request, #51).
+   They may run wider than the reading column under them, but never wider
+   than the page; a title too long even for that still wraps. Pages with a
+   centered column center the title over it (.page-title--center). */
+@media (min-width: 64rem) {
+  main h1 {
+    width: max-content;
+    max-width: min(var(--width-content), 100vw - 2 * var(--gutter));
+  }
+
+  main h1.page-title--center {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
 p,
 ul,
 ol {

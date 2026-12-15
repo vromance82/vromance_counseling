@@ -118,8 +118,13 @@ const photo = (description: string): TinaField[] => [
   }),
 ];
 
-const callToAction = (description?: string) =>
-  group('cta', 'Closing box', [line('heading', 'Heading'), box('text', 'Text')], description);
+const callToAction = (description?: string, { headingRequired = true } = {}) =>
+  group(
+    'cta',
+    'Closing box',
+    [line('heading', 'Heading', headingRequired ? {} : { required: false, description: 'Optional.' }), box('text', 'Text')],
+    description,
+  );
 
 /** One form per file: Vanessa can edit a page, never create or delete one. */
 const page = (name: string, label: string, file: string, fields: TinaField[], path = 'content/pages'): Collection => ({
@@ -163,7 +168,7 @@ const settings = page(
     href('scheduleUrl', 'Schedule an Appointment link'),
     href('contactWidgetUrl', 'Send a message form'),
     href('psychologyTodayUrl', 'Psychology Today profile'),
-    line('telehealth', 'Telehealth line', { description: 'Shown in the footer and on Contact, e.g. "Telehealth only".' }),
+    line('telehealth', 'Telehealth line', { description: 'Shown in the footer and on Contact, e.g. "Telehealth Only".' }),
     listOf('licenses', 'Licenses', [line('state', 'State'), line('license', 'License')], (i) =>
       [i.state, i.license].filter(Boolean).join(': '),
     ),
@@ -328,10 +333,10 @@ const stateFields = (label: string): TinaField =>
   ]);
 
 const community = page('community', 'Community Supports', 'community', [
-  group('intro', 'Top of the page', [line('eyebrow', 'Small label above the heading'), line('heading', 'Heading'), box('lead', 'Introduction')]),
+  group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
   stateFields('New York'),
   stateFields('Delaware'),
-  paragraphs('disclaimer', 'Note at the bottom'),
+  paragraphs('disclaimer', 'Note under the state buttons'),
 ]);
 
 const trauma = page('trauma', 'Trauma', 'trauma', [
@@ -376,7 +381,7 @@ const trauma = page('trauma', 'Trauma', 'trauma', [
   ),
   box('closingLine', 'Closing line', { description: 'Shown set apart at the end of the last section.' }),
   group('resources', 'Helpful resources', [line('heading', 'Heading'), listOf('links', 'Links', linkFields(), (i) => i.label)]),
-  callToAction(),
+  callToAction(undefined, { headingRequired: false }),
 ]);
 
 const noSurprisesAct = page('noSurprisesAct', 'No Surprises Act', 'no-surprises-act', [
@@ -425,14 +430,11 @@ const privacy = page('privacy', 'Privacy Policy', 'privacy', [
 ]);
 
 const contact = page('contact', 'Contact', 'contact', [
-  line('eyebrow', 'Small label above the heading'),
-  line('heading', 'Heading'),
-  box('lead', 'Introduction'),
   group('message', '"Send a message" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('schedule', '"Schedule an appointment" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('psychologyToday', 'Psychology Today card', [line('heading', 'Heading'), box('text', 'Text')]),
   box('practiceText', 'Telehealth text', {
-    description: 'Shown under "Telehealth only". The emergency notice below it stays fixed.',
+    description: 'Shown under "Telehealth Only". The emergency notice below it stays fixed.',
   }),
 ]);
 

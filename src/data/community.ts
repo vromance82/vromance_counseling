@@ -39,7 +39,7 @@ const state = z.object({
 const page = load(
   'pages/community.json',
   z.object({
-    intro: z.object({ eyebrow: text, heading: text, lead: text }),
+    intro: z.object({ heading: text, lead: text }),
     newYork: state,
     delaware: state,
     disclaimer: text,

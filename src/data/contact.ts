@@ -8,9 +8,6 @@ const card = z.object({ heading: text, text });
 export const CONTACT = load(
   'pages/contact.json',
   z.object({
-    eyebrow: text,
-    heading: text,
-    lead: text,
     message: card,
     schedule: card,
     psychologyToday: card,

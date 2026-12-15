@@ -28,7 +28,8 @@ const page = load(
     sections: list(z.object({ heading: text, blocks: list(block) })),
     closingLine: text,
     resources: z.object({ heading: text, links: list(link) }),
-    cta: z.object({ heading: text, text }),
+    // The heading is optional: the client dropped it in the walkthrough (#51).
+    cta: z.object({ heading: z.string().trim().optional(), text }),
   }),
   data,
 );

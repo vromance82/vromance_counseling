@@ -116,6 +116,14 @@ import { ABOUT } from '../data/about';
     margin-bottom: var(--space-m);
   }
 
+  /* The title shares the row with the photo, so it stays inside its column;
+     the column below is sized so it fits on one line from 1280px (#51). */
+  @media (min-width: 64rem) {
+    main .about-hero h1 {
+      max-width: 100%;
+    }
+  }
+
   .about-hero p:last-child {
     margin-bottom: 0;
   }
@@ -131,6 +139,13 @@ import { ABOUT } from '../data/about';
     .about-hero__inner {
       grid-template-columns: 24rem 1fr;
       gap: var(--space-2xl);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .about-hero__inner {
+      grid-template-columns: 22rem 1fr;
+      gap: var(--space-xl);
     }
   }
 

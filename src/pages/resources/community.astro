@@ -14,8 +14,7 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
   <section class="section community-intro">
     <div class="container">
       <header class="prose">
-        <span class="eyebrow">{COMMUNITY_INTRO.eyebrow}</span>
-        <h1>{COMMUNITY_INTRO.heading}</h1>
+        <h1 class="page-title--center">{COMMUNITY_INTRO.heading}</h1>
         <p class="lead">{COMMUNITY_INTRO.lead}</p>
       </header>
       <nav class="state-jump" aria-label="Choose a state">
@@ -27,9 +26,15 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
           ))
         }
       </nav>
-      <p class="small muted community-intro__crisis">
-        In crisis now? Call or text 988, or see <a href="/resources/crisis">Crisis Resources</a>.
-      </p>
+      {/* The client's note sits under the state buttons (#51); the emergency
+          part is in its own box. */}
+      <div class="prose community-note">
+        <p>{DISCLAIMER[0]}</p>
+      </div>
+      <aside class="notice prose" aria-label="In an emergency">
+        {DISCLAIMER.slice(1).map((text) => <p>{text}</p>)}
+        <p>See <a href="/resources/crisis">Crisis Resources</a> for more support.</p>
+      </aside>
     </div>
   </section>
 
@@ -81,17 +86,19 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
     ))
   }
 
-  {/* Two states: Delaware (cream) is last, so the page ends on cream for the footer wave */}
-  <section class="section disclaimer-section" aria-label="Please note">
-    <div class="container">
-      <aside class="notice prose">
-        {DISCLAIMER.map((text, i) => <p class:list={{ notice__emergency: i === 1 }}>{text}</p>)}
-      </aside>
-    </div>
-  </section>
 </Base>
 
 <style>
+  /* The whole page is centered (#51) */
+  .community-intro,
+  .state {
+    text-align: center;
+  }
+
+  .community-intro .prose {
+    margin-inline: auto;
+  }
+
   .community-intro h1 {
     margin-bottom: var(--space-m);
   }
@@ -99,12 +106,17 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
   .state-jump {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-s);
     margin-top: var(--space-l);
   }
 
-  .community-intro__crisis {
-    margin: var(--space-m) 0 0;
+  .community-note {
+    margin-top: var(--space-l);
+  }
+
+  .community-note p {
+    margin: 0;
   }
 
   /* States and groups */
@@ -128,7 +140,9 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
 
   .resources {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    /* Fixed-width cards, centered, so a group with one card sits in the middle */
+    grid-template-columns: repeat(auto-fit, min(100%, 22rem));
+    justify-content: center;
     gap: var(--space-m);
     margin: 0;
     padding: 0;
@@ -138,6 +152,7 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
   .resource {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: var(--space-s);
     background: var(--color-white);
   }
@@ -167,23 +182,17 @@ import { COMMUNITY_INTRO, DISCLAIMER, STATES } from '../../data/community';
   /* Website link sits at the bottom of every card */
   .resource__link {
     margin-top: auto;
-    align-self: flex-start;
+    align-self: center;
     padding-block: var(--space-3xs);
   }
 
-  /* Disclaimer */
-  .disclaimer-section {
-    padding-top: 0;
-  }
-
+  /* Emergency box: centered, in its own box */
   .notice {
+    margin-top: var(--space-l);
     padding: var(--space-m) var(--space-l);
     background: var(--color-surface);
-    border-left: 4px solid var(--color-terracotta-strong);
-    border-radius: var(--radius-s);
-  }
-
-  .notice__emergency {
+    border: 2px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-m);
     font-weight: 600;
   }
 

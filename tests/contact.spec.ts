@@ -8,8 +8,8 @@ const main = (page: import('@playwright/test').Page) => page.locator('#main');
 test('offers a message, scheduling and the Psychology Today profile', async ({ page }) => {
   await page.goto(PATH);
   await expect(main(page).getByRole('heading', { level: 2 })).toContainText([
-    'Send a message',
-    'Schedule an appointment',
+    'Send a Message',
+    'Schedule an Appointment',
     'Psychology Today',
   ]);
   await expect(main(page).getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
@@ -22,6 +22,18 @@ test('offers a message, scheduling and the Psychology Today profile', async ({ p
   await expect(profile).toHaveAttribute('target', '_blank');
 });
 
+test('shows only the cards: no visible heading or intro, content centered (#51)', async ({ page }) => {
+  await page.goto(PATH);
+  const h1 = main(page).getByRole('heading', { level: 1 });
+  await expect(h1).toHaveText('Contact');
+  await expect(h1).toHaveClass(/visually-hidden/);
+  await expect(main(page).locator('.eyebrow, .lead')).toHaveCount(0);
+  await expect(main(page)).not.toContainText('Get in touch');
+  for (const el of await main(page).locator('.contact-option, .practice, .notice').all()) {
+    await expect(el).toHaveCSS('text-align', 'center');
+  }
+});
+
 test('the Send a message button opens the booking pop-up', async ({ page }) => {
   await page.goto(PATH);
   await main(page).getByRole('link', { name: 'Send a message' }).click();
@@ -31,7 +43,7 @@ test('the Send a message button opens the booking pop-up', async ({ page }) => {
 
 test('says telehealth only, licensed in New York and Delaware', async ({ page }) => {
   await page.goto(PATH);
-  await expect(main(page)).toContainText('Telehealth only');
+  await expect(main(page)).toContainText('Telehealth Only');
   const states = page.getByRole('list', { name: 'Licensed in' });
   await expect(states).toContainText('New York');
   await expect(states).toContainText('LMHC');

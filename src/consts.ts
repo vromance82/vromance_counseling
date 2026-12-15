@@ -54,7 +54,7 @@ export const NAV: NavItem[] = [
     children: AREAS_OF_SUPPORT.map((a) => ({ label: a.title, href: `/areas-of-support/${a.slug}` })),
   },
   { label: 'Services', panel: 'services' },
-  { label: 'Getting Started', href: '/getting-started' },
+  { label: 'Getting Started / FAQ', href: '/getting-started' },
   {
     label: 'Resources',
     children: [

@@ -53,7 +53,11 @@ test('helpful resources are clean links to the right sites', async ({ page }) =>
 test('ends with a gentle Schedule / Send a message block', async ({ page }) => {
   await page.goto(PATH);
   const cta = page.locator('.trauma-cta');
-  await expect(cta).toContainText(TRAUMA.cta.heading);
+  // The client dropped the heading and the first sentence (#51)
+  await expect(cta.getByRole('heading')).toHaveCount(0);
+  await expect(cta).not.toContainText('When you feel ready');
+  await expect(cta).not.toContainText('We can move at your pace');
+  await expect(cta).toContainText(/^\s*If you’d like to talk about whether trauma-informed therapy is right for you/);
   await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
   await expect(cta.getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
 });
