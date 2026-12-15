@@ -210,3 +210,25 @@ for (const path of ['/', '/meet-vanessa', ...AREAS_OF_SUPPORT.map((a) => `/areas
     await expect(box.locator('xpath=..').getByRole('link', { name: 'Schedule an Appointment' })).toBeVisible();
   });
 }
+
+// The client wants no small label above any page title (#51). The "Fun
+// Fact" card heading on Meet Vanessa uses the same style but stays: it's a
+// heading of its own, not a label above the page title.
+for (const path of pages) {
+  test(`${path}: no small label above the page title`, async ({ page }) => {
+    await page.goto(path);
+    const before = await page.locator('main h1').evaluate((h1) => {
+      const labels: string[] = [];
+      for (let el = h1.previousElementSibling; el; el = el.previousElementSibling) {
+        if (el.classList.contains('eyebrow')) labels.push(el.textContent ?? '');
+      }
+      return labels;
+    });
+    expect(before).toEqual([]);
+  });
+}
+
+test('Meet Vanessa keeps its "Fun Fact" card heading', async ({ page }) => {
+  await page.goto('/meet-vanessa');
+  await expect(page.getByRole('heading', { level: 2, name: 'Fun Fact' })).toBeVisible();
+});

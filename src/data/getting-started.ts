@@ -18,7 +18,7 @@ const block = z.discriminatedUnion('_template', [
 const page = load(
   'pages/getting-started.json',
   z.object({
-    intro: z.object({ eyebrow: text, heading: text, lead: text }),
+    intro: z.object({ heading: text, lead: text }),
     therapy: z.object({ heading: text, text, features: bulletList() }),
     faqHeading: text,
     faqs: list(z.object({ question: text, answer: list(block) })),

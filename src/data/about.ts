@@ -6,7 +6,6 @@ import { list, load, paragraphs, photo, text, z } from './schema';
 const about = load(
   'pages/meet-vanessa.json',
   z.object({
-    eyebrow: text,
     heading: text,
     photo,
     photoAlt: text,
@@ -25,7 +24,6 @@ const about = load(
 );
 
 export const ABOUT = {
-  eyebrow: about.eyebrow,
   heading: about.heading,
   photo: about.photo,
   photoAlt: about.photoAlt,

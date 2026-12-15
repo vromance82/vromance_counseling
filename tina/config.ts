@@ -222,7 +222,6 @@ const home = page('home', 'Home', 'home', [
 ]);
 
 const meetVanessa = page('meetVanessa', 'Meet Vanessa', 'meet-vanessa', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   ...photo('Your photo at the top of the page.'),
   paragraphs('intro', 'Introduction', 'Shown beside the photo. The first paragraph is larger.'),
@@ -266,7 +265,7 @@ const areasShared = page(
 );
 
 const gettingStarted = page('gettingStarted', 'Getting Started', 'getting-started', [
-  group('intro', 'Top of the page', [line('eyebrow', 'Small label above the heading'), line('heading', 'Heading'), box('lead', 'Introduction')]),
+  group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
   group('therapy', 'Individual therapy', [line('heading', 'Heading'), box('text', 'Text'), bullets('features', 'Bullet points')]),
   line('faqHeading', 'Questions heading'),
   listOf(
@@ -302,7 +301,6 @@ const gettingStarted = page('gettingStarted', 'Getting Started', 'getting-starte
 ]);
 
 const crisis = page('crisis', 'Crisis Resources', 'crisis', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   box('lead', 'Introduction'),
   listOf(
