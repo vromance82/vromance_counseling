@@ -340,7 +340,6 @@ const community = page('community', 'Community Supports', 'community', [
 ]);
 
 const trauma = page('trauma', 'Trauma', 'trauma', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   box('subtitle', 'Subtitle'),
   paragraphs('intro', 'Introduction'),

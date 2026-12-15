@@ -15,7 +15,6 @@ import { TRAUMA } from '../../data/trauma';
 >
   <section class="section trauma-intro">
     <div class="container prose">
-      <span class="eyebrow">{TRAUMA.eyebrow}</span>
       <h1 class="page-title--center">{TRAUMA.heading}</h1>
       <p class="lead trauma-intro__subtitle">{TRAUMA.subtitle}</p>
       {TRAUMA.intro.map((text) => <p>{text}</p>)}
@@ -99,9 +98,8 @@ import { TRAUMA } from '../../data/trauma';
     margin-bottom: var(--space-s);
   }
 
-  /* The one-line title is centered over the column, so its label and
-     subtitle are too (#51) */
-  .trauma-intro .eyebrow,
+  /* The one-line title is centered over the column, so its subtitle is
+     too (#51) */
   .trauma-intro__subtitle {
     text-align: center;
   }

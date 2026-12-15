@@ -8,6 +8,8 @@ const PATH = '/resources/trauma';
 test('shows the heading, subtitle, intro and all four sections in order', async ({ page }) => {
   await page.goto(PATH);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TRAUMA.heading);
+  // No "Resources" label above the title (#51)
+  await expect(page.locator('.trauma-intro .eyebrow')).toHaveCount(0);
   const main = page.locator('#main');
   await expect(main).toContainText(TRAUMA.subtitle);
   for (const text of TRAUMA.intro) await expect(main).toContainText(text);

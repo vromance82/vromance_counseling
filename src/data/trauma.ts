@@ -21,7 +21,6 @@ const block = z.discriminatedUnion('_template', [
 const page = load(
   'pages/trauma.json',
   z.object({
-    eyebrow: text,
     heading: text,
     subtitle: text,
     intro: text,
@@ -43,7 +42,6 @@ const slugify = (value: string) =>
     .replace(/^-|-$/g, '');
 
 export const TRAUMA = {
-  eyebrow: page.eyebrow,
   heading: page.heading,
   subtitle: page.subtitle,
   intro: paragraphs(page.intro),
