@@ -1,15 +1,19 @@
 // Makes the hero video files and poster from a source clip (#11).
 //
-//   npm run hero-video -- path/to/source.mp4
+//   npm run hero-video -- path/to/source.mp4 [start-in-seconds]
 //
-// Needs ffmpeg (with libx264 and libsvtav1) on the PATH. The source clip
-// isn't committed: keep it with the client's assets. Current source:
-// Pexels video 20592385 (https://www.pexels.com/video/20592385/), Pexels
-// licence (free to use and edit, no credit needed).
+// Needs ffmpeg and ffprobe (with libx264 and libsvtav1) on the PATH. The
+// source clip isn't committed: keep it with the client's assets. Current
+// source, with start 17: Pexels video 12613696
+// (https://www.pexels.com/video/12613696/), 2560x1440 file, Pexels
+// licence (free to use and edit, no credit needed). A stand-in (#53):
+// Vanessa's Canva clip was too short and panned, so its loop visibly
+// jumped; she is sending a longer export to replace it.
 //
 // What it makes:
-// - an 11-second seamless loop: the last 1.5 s cross-fade into the first
-//   1.5 s, so the jump back to the start can't be seen;
+// - an 11-second seamless loop from the start time: the last 1.5 s
+//   cross-fade into the 1.5 s just before it, so the jump back to the
+//   start can't be seen;
 // - 1080p for desktop and 720p for phones, each as AV1 WebM plus H.264 MP4
 //   for browsers without AV1, no audio, at fixed bitrates so the files
 //   stay inside the size budget in tests/hero.spec.ts. Phones get 720p,
@@ -31,14 +35,24 @@ if (!source) {
   process.exit(1);
 }
 
-const START = 1.5; // where the loop starts in the source, in seconds
+// The loop is LENGTH seconds of the clip from START. Its last FADE seconds
+// cross-fade into the FADE seconds just before START, which lead straight
+// into the loop's first frame, so the jump back can't be seen.
+const START = Number(process.argv[3] ?? 1.5); // where the loop starts in the source, in seconds
 const LENGTH = 11;
 const FADE = 1.5;
 const FPS = 24;
+const clipLength = Number(
+  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source]).toString(),
+);
+if (START < FADE || START + LENGTH > clipLength) {
+  console.error(`The clip (${clipLength} s) needs ${LENGTH} s after the start and ${FADE} s before it.`);
+  process.exit(1);
+}
 
 const loop =
   `[0:v]trim=${START}:${START + LENGTH},setpts=PTS-STARTPTS,fps=${FPS}[main];` +
-  `[0:v]trim=0:${START},setpts=PTS-STARTPTS,fps=${FPS}[head];` +
+  `[0:v]trim=${START - FADE}:${START},setpts=PTS-STARTPTS,fps=${FPS}[head];` +
   `[main][head]xfade=transition=fade:duration=${FADE}:offset=${LENGTH - FADE},format=yuv420p`;
 
 const versions = [
