@@ -20,10 +20,10 @@ const waitForPlaying = (page: Page) => expect(hero(page)).toHaveClass(/is-playin
 test.describe('content', () => {
   test('shows the headline, subtitle and Schedule button', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your story. Your voice. Your becoming.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your Story. Your Voice. Your Becoming.');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(hero(page)).toContainText(
-      'Healing the relationships that shaped you, so they no longer have to define you',
+      'Honoring what shaped you, healing what hurt you, and reclaiming who you are.',
     );
     const button = hero(page).getByRole('link', { name: 'Schedule an Appointment' });
     await expect(button).toHaveAttribute('href', SITE.scheduleUrl);
@@ -36,6 +36,24 @@ test.describe('content', () => {
       await page.goto('/');
       const lines = await page.locator('.hero__title span').evaluateAll((spans) => spans.map((s) => s.getClientRects().length));
       expect(lines, `${width}px`).toEqual([1, 1, 1]);
+    }
+  });
+
+  // The client asked for one line on desktop (#53).
+  test('the headline is one line on desktop and fits the screen', async ({ page }) => {
+    for (const width of [1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const title = page.locator('.hero__title');
+      const { height, lineHeight, right } = await title.evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        lineHeight: parseFloat(getComputedStyle(el).lineHeight),
+        right: el.getBoundingClientRect().right,
+      }));
+      expect(height, `${width}px`).toBeLessThan(lineHeight * 1.5);
+      expect(right, `${width}px`).toBeLessThanOrEqual(width);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
     }
   });
 

@@ -28,7 +28,7 @@ test('the fun fact is a named aside, with no unfinished sentence', async ({ page
   await page.goto(PATH);
   const aside = page.getByRole('complementary', { name: ABOUT.funFact.heading });
   await expect(aside).toContainText('Brooklyn');
-  await expect(aside).toContainText('four-legged creatures—on the flip side');
+  await expect(aside).toContainText('our conversations are legendary!!!😀');
   for (const text of ABOUT.funFact.paragraphs) expect(text).not.toMatch(/—\s*$/);
 });
 

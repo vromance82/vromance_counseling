@@ -14,10 +14,16 @@ const main = (page: Page) => page.locator('main');
 const ready = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: READY.heading }) });
 
 test.describe('sections', () => {
+  // The cards come straight after the hero, then the intro (#53).
   test('come in order below the hero', async ({ page }) => {
     await page.goto('/');
     const headings = await main(page).locator('h2').allTextContents();
-    expect(headings.map((h) => h.trim())).toEqual([INTRO.heading, SIGNS.heading, TELEHEALTH.heading, READY.heading]);
+    expect(headings.map((h) => h.trim())).toEqual([SIGNS.heading, INTRO.heading, TELEHEALTH.heading, READY.heading]);
+  });
+
+  test('the cards and the intro have no periods at the end (#53)', () => {
+    for (const point of SIGNS.cards.flatMap((c) => c.points)) expect(point).not.toMatch(/\.$/);
+    for (const text of INTRO.paragraphs) expect(text).not.toMatch(/[^.]\.$/);
   });
 
   test('the intro shows the client’s three paragraphs', async ({ page }) => {
@@ -40,14 +46,22 @@ test.describe('sections', () => {
     }
   });
 
-  test('telehealth lists both states and licences', async ({ page }) => {
+  test('telehealth lists its points and both states and licences', async ({ page }) => {
     await page.goto('/');
     const states = page.getByRole('list', { name: 'Licensed in' });
     for (const state of TELEHEALTH.states) {
       await expect(states.getByText(state.name)).toBeVisible();
       await expect(states.getByText(state.license, { exact: true })).toBeVisible();
     }
-    for (const text of TELEHEALTH.paragraphs) await expect(main(page).getByText(text)).toBeVisible();
+    await expect(main(page).locator('.telehealth__points li')).toHaveText(TELEHEALTH.points.map((p) => p.text));
+  });
+
+  test('"Insurance Accepted" links to the questions on Getting Started', async ({ page }) => {
+    await page.goto('/');
+    await expect(main(page).getByRole('link', { name: 'Insurance Accepted (see FAQ’s)' })).toHaveAttribute(
+      'href',
+      '/getting-started#faq',
+    );
   });
 
   test('the quote is credited to Jim Rohn', async ({ page }) => {

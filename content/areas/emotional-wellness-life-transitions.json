@@ -1,22 +1,22 @@
 {
   "description": "Telehealth therapy for adults facing anxiety, depression, grief and loss, emotional overwhelm, or big changes in life.",
-  "intro": "Life brings experiences that can leave us feeling overwhelmed, disconnected, or uncertain about what comes next. Therapy provides support as you navigate emotional challenges, process significant changes, and develop a better understanding of your emotions and needs throughout different seasons of life.",
+  "intro": "Embracing uncertainty, nurturing emotional well-being, and discovering new possibilities",
   "items": [
     {
       "title": "Anxiety & Depression",
-      "text": "Understanding emotional distress, recurring worries, low mood, and the ways these experiences affect everyday life."
+      "text": "Understanding emotional distress, recurring worries, low mood, and the ways these experiences affect everyday life"
     },
     {
       "title": "Grief & Loss",
-      "text": "Making space for the emotional impact of loss, including the loss of relationships, life expectations, identity, and significant life changes."
+      "text": "Making space for the emotional impact of loss, including the loss of relationships, life expectations, identity, and significant life changes"
     },
     {
       "title": "Emotional Regulation",
-      "text": "Developing awareness of emotional responses and exploring ways to navigate difficult feelings with greater understanding and intention."
+      "text": "Developing awareness of emotional responses and exploring ways to navigate difficult feelings with greater understanding and intention"
     },
     {
-      "title": "Life Transitions & Adjustment",
-      "text": "Navigating changes in relationships, career, family roles, adulthood, and other significant life experiences."
+      "title": "Adjustment",
+      "text": "Navigating changes in relationships, career, family roles, adulthood, and other significant life experiences"
     },
     {
       "title": "Feeling Disconnected or Overwhelmed",

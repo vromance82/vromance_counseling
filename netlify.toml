@@ -35,6 +35,13 @@
   to = "/no-surprises-act"
   status = 301
 
+# "Parental & Childhood Wounds" was renamed "Parental & Caregiver Wounds"
+# (#53). Keep old links working.
+[[redirects]]
+  from = "/areas-of-support/parental-childhood-wounds"
+  to = "/areas-of-support/parental-caregiver-wounds"
+  status = 301
+
 # Old WordPress pages (from its sitemap), so search results and bookmarks
 # land on the new pages after the domain moves (#21). Netlify matches these
 # with or without the trailing slash. The old /contact/ needs no redirect:

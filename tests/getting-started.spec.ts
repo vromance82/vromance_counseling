@@ -6,11 +6,13 @@ import { contrastFailures } from './helpers';
 const PATH = '/getting-started';
 const items = (page: import('@playwright/test').Page) => page.locator('#faq details');
 
-test('the Individual Therapy card shows its text, features and Schedule link', async ({ page }) => {
+test('the Individual Therapy card shows its points and Schedule link', async ({ page }) => {
   await page.goto(PATH);
   const card = page.getByRole('article', { name: INDIVIDUAL_THERAPY.heading });
-  await expect(card).toContainText(INDIVIDUAL_THERAPY.text);
-  for (const feature of INDIVIDUAL_THERAPY.features) await expect(card).toContainText(feature);
+  if (INDIVIDUAL_THERAPY.text) await expect(card).toContainText(INDIVIDUAL_THERAPY.text);
+  // The client's update (#53) is three points and no text above them.
+  await expect(card.locator('li')).toHaveText(INDIVIDUAL_THERAPY.features);
+  expect(INDIVIDUAL_THERAPY.features).toHaveLength(3);
   await expect(card.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
 });
 

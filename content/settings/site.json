@@ -5,7 +5,7 @@
   "scheduleUrl": "https://vanessa-romance.clientsecure.me",
   "contactWidgetUrl": "https://vanessa-romance.clientsecure.me/contact-widget",
   "psychologyTodayUrl": "https://www.psychologytoday.com/profile/1451497",
-  "telehealth": "Telehealth Only",
+  "footerTagline": "Virtual Therapy for Adults in NYS & DE",
   "licenses": [
     {
       "state": "New York",
@@ -18,7 +18,7 @@
   ],
   "services": {
     "heading": "Populations Served",
-    "intro": "Adults (18+) seeking support with:",
+    "intro": "Adults (18+) across diverse backgrounds, identities, and stages of life seeking support with:",
     "items": [
       "Healing from difficult childhood experiences",
       "Navigating family and relationship dynamics",

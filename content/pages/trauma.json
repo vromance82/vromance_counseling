@@ -1,44 +1,44 @@
 {
   "heading": "Understanding Trauma and Its Impact",
-  "subtitle": "Making sense of your experiences, reconnecting with yourself, and creating space for healing.",
-  "intro": "Trauma is not defined solely by what happened to you, but also by how those experiences affected you. It can develop following a single overwhelming experience, repeated exposure to distress, or ongoing experiences that leave you feeling unsafe, unheard, or emotionally unsupported.\n\nSometimes, the impact of trauma is easy to recognize. Other times, it shows up in less obvious ways, influencing how you see yourself, navigate relationships, respond to conflict, or make sense of your emotions.\n\nYou may find yourself struggling with patterns you don’t fully understand, feeling disconnected from yourself, or responding to situations in ways that don’t seem to reflect who you want to be. These experiences may be connected to what you have learned to do to cope, adapt, or get through difficult circumstances.\n\nUnderstanding these patterns is not about blaming yourself. It’s about developing a deeper understanding of your experiences and making room for something different.",
+  "subtitle": "Moving beyond survival and toward a deeper connection with yourself.",
+  "intro": "Trauma is not defined solely by what happened to you, but also by how those experiences affected you. It can develop following a single overwhelming experience, repeated exposure to distress, or ongoing experiences that leave you feeling unsafe, unheard, or emotionally unsupported.\n\nSometimes, the impact of trauma is easy to recognize. Other times, it shows up in less obvious ways, influencing how you see yourself, navigate relationships, respond to conflict, or make sense of your emotions.\n\nYou may find yourself struggling with patterns you don’t fully understand, feeling disconnected from yourself, or responding to situations in ways that don’t seem to reflect who you want to be. These experiences may be connected to what you have learned to do to cope, adapt, or get through difficult circumstances.",
   "sections": [
     {
       "heading": "How Can Trauma Show Up in Everyday Life?",
       "blocks": [
         {
-          "text": "Trauma can affect people in different ways. Its impact may extend beyond memories of difficult experiences and influence how you experience yourself, others, and the world around you.",
+          "text": "Trauma does not always show up as a vivid memory, flashback, or an obvious emotional response. Sometimes, it appears subtly in how we think, feel, behave, connect with others, and navigate everyday experiences. The impact of trauma can extend beyond the original experience, influencing our sense of safety, identity, self-worth, and ability to trust ourselves and others.",
           "_template": "paragraph"
         },
         {
-          "intro": "You might notice:",
+          "text": "Many of the patterns we develop are protective responses that once helped us navigate difficult, unpredictable, or emotionally unsafe environments. Although these responses may have served a purpose in the past, they can become challenging to navigate in adulthood.",
+          "_template": "paragraph"
+        },
+        {
+          "intro": "Trauma can manifest in various aspects of everyday life, influencing how you experience emotions, navigate relationships, perceive yourself, and respond to stress. You may recognize some of the following patterns:",
           "items": [
             {
-              "term": "Emotional experiences",
-              "text": "Anxiety, irritability, shame, guilt, emotional overwhelm, or difficulty identifying and expressing feelings."
+              "term": "Emotional Experiences",
+              "text": "Experiencing anxiety, irritability, shame, guilt, emotional overwhelm, numbness, or difficulty identifying, expressing, and regulating emotions"
             },
             {
-              "term": "Relationships",
-              "text": "Difficulty trusting others, fear of rejection or abandonment, people-pleasing, or struggling to establish boundaries."
+              "term": "Relationships & Interpersonal Dynamics",
+              "text": "Difficulty trusting others, fear of rejection or abandonment, people-pleasing, discomfort with vulnerability, or challenges establishing and maintaining healthy boundaries"
             },
             {
-              "term": "Sense of self",
-              "text": "Self-doubt, harsh self-criticism, feeling unworthy, or questioning your needs and identity."
+              "term": "Self-Worth & Identity",
+              "text": "Experiencing self-doubt, harsh self-criticism, feelings of inadequacy, difficulty trusting your own judgment, or feeling disconnected from your needs, values, and sense of self"
             },
             {
-              "term": "Coping patterns",
-              "text": "Avoidance, shutting down, overthinking, perfectionism, or feeling responsible for everyone else’s emotions."
+              "term": "Behavioral & Protective Patterns",
+              "text": "Engaging in avoidance, emotional withdrawal, overthinking, perfectionism, excessive independence, or prioritizing the needs and emotions of others at the expense of your own"
             },
             {
-              "term": "Physical responses",
-              "text": "Feeling constantly on edge, tension, difficulty relaxing, sleep disturbances, or feeling emotionally and physically exhausted."
+              "term": "Physical & Nervous System Responses",
+              "text": "Feeling constantly on edge, experiencing muscle tension, difficulty relaxing, heightened sensitivity to perceived threats, sleep disturbances, or emotional and physical exhaustion"
             }
           ],
           "_template": "list"
-        },
-        {
-          "text": "These responses may have developed as ways of navigating experiences that felt overwhelming or unpredictable. They do not define who you are.",
-          "_template": "paragraph"
         }
       ]
     },
@@ -46,40 +46,36 @@
       "heading": "Understanding the Connection Between Past Experiences and Present Patterns",
       "blocks": [
         {
-          "text": "Sometimes, the ways we learned to cope earlier in life continue to influence how we navigate adulthood.",
+          "text": "When trauma occurs during childhood, particularly within relationships with parents, caregivers, or significant attachment figures, its impact can carry into adulthood. You may have learned to suppress your emotions, minimize your needs, take on responsibilities beyond your developmental years, or adapt yourself to maintain connection and emotional safety.",
           "_template": "paragraph"
         },
         {
-          "text": "Experiences such as childhood emotional neglect, inconsistent caregiving, family conflict, emotionally unavailable relationships, or unmet emotional needs can shape our understanding of safety, connection, trust, and self-worth.",
+          "text": "What once helped you navigate your childhood environment may now influence how you experience relationships, manage responsibilities, respond to conflict, and view yourself as an adult.",
           "_template": "paragraph"
         },
         {
           "intro": "You may have learned to:",
           "items": [
             {
-              "text": "Put other people’s needs before your own."
+              "text": "Put other people’s needs before your own"
             },
             {
-              "text": "Stay quiet to avoid conflict or disappointment."
+              "text": "Stay quiet to avoid conflict or disappointment"
             },
             {
-              "text": "Become highly independent because relying on others didn’t feel safe."
+              "text": "Become highly independent because relying on others didn’t feel safe"
             },
             {
-              "text": "Seek reassurance or validation to feel secure."
+              "text": "Seek reassurance or validation to feel secure"
             },
             {
-              "text": "Minimize your emotions or convince yourself that your needs aren’t important."
+              "text": "Minimize your emotions or convince yourself that your needs aren’t important"
             }
           ],
           "_template": "list"
         },
         {
           "text": "While these patterns may have served a purpose at one point in your life, they may no longer align with the relationships or life you want to create.",
-          "_template": "paragraph"
-        },
-        {
-          "text": "Healing involves understanding where these patterns came from, recognizing how they show up today, and exploring new ways of responding that feel more aligned with who you are becoming.",
           "_template": "paragraph"
         }
       ]
@@ -88,41 +84,41 @@
       "heading": "What Does Trauma-Informed Therapy Look Like?",
       "blocks": [
         {
-          "text": "Trauma-informed therapy creates space for you to explore your experiences without feeling pressured to revisit everything before you are ready.",
+          "text": "Trauma-informed therapy creates space for you to explore your experiences without feeling pressured to remember or revisit everything before you are ready.",
           "_template": "paragraph"
         },
         {
-          "text": "Our work begins with understanding you as a whole person—not simply focusing on what happened to you or the challenges you are experiencing.",
+          "text": "My work with you begins with understanding you as a whole person, not simply focusing on what happened to you or the challenges you are experiencing.",
           "_template": "paragraph"
         },
         {
-          "intro": "Together, we may explore:",
+          "intro": "Together, we will explore:",
           "items": [
             {
               "term": "Building awareness",
-              "text": "Recognizing emotional responses, behaviors, and patterns that may be connected to past experiences."
+              "text": "Recognizing emotional responses, behaviors, and patterns that may be connected to past experiences"
             },
             {
               "term": "Understanding your parts",
-              "text": "Exploring the different parts of yourself that may hold fear, self-doubt, anger, or protective responses with curiosity and compassion."
+              "text": "Exploring the different parts of yourself that may hold fear, self-doubt, anger, or protective responses with curiosity and compassion"
             },
             {
               "term": "Reconnecting with your voice",
-              "text": "Identifying your needs, values, and emotions while strengthening your ability to communicate them."
+              "text": "Identifying your needs, values, and emotions while strengthening your ability to communicate them"
             },
             {
               "term": "Creating healthier boundaries",
-              "text": "Learning to honor your needs without feeling responsible for managing everyone else’s feelings."
+              "text": "Learning to honor your needs without feeling responsible for managing everyone else’s feelings"
             },
             {
               "term": "Rewriting your narrative",
-              "text": "Exploring the beliefs and stories you have developed about yourself and creating space for a more empowering understanding of who you are."
+              "text": "Exploring the beliefs and stories you have developed about yourself and creating space for a more empowering understanding of who you are"
             }
           ],
           "_template": "list"
         },
         {
-          "text": "Therapy is collaborative, and you remain an active participant in your healing. We move at a pace that respects your experiences, readiness, and sense of safety.",
+          "text": "Therapy is collaborative, and you remain an active participant in your journey. I will move at a pace that respects your experiences, readiness, and sense of safety.",
           "_template": "paragraph"
         }
       ]
@@ -145,7 +141,7 @@
       ]
     }
   ],
-  "closingLine": "You deserve to feel heard, connected, and empowered to create a life that reflects who you are—not just what you’ve experienced.",
+  "closingLine": "You deserve to reconnect with yourself, reclaim your voice, and create a life that feels authentically yours.",
   "resources": {
     "heading": "Helpful Resources",
     "links": [

@@ -52,7 +52,7 @@ test.describe('desktop menu', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'true');
 
     await page.keyboard.press('Tab');
-    await expect(nav(page).getByRole('link', { name: 'Parental & Childhood Wounds' })).toBeFocused();
+    await expect(nav(page).getByRole('link', { name: 'Parental & Caregiver Wounds' })).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(button).toHaveAttribute('aria-expanded', 'false');

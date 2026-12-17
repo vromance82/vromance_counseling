@@ -88,3 +88,40 @@ for (const [name, size] of [
     });
   });
 }
+
+// Client edits round 2 (#53)
+test.describe('layout on desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the text starts at the left of the page, in line with the logo', async ({ page }) => {
+    await page.goto(PATH);
+    const logo = (await page.locator('header a[href="/"]').first().boundingBox())!;
+    for (const sel of ['.trauma-intro .prose', '.trauma-article']) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(Math.abs(box.x - logo.x), sel).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('the closing line is centered on the page and larger than the text', async ({ page }) => {
+    await page.goto(PATH);
+    const line = page.locator('.closing-line');
+    const { center, align, size, body } = await line.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const p = document.querySelector('.trauma-article p')!;
+      return {
+        center: r.left + r.width / 2,
+        align: getComputedStyle(el).textAlign,
+        size: parseFloat(getComputedStyle(el).fontSize),
+        body: parseFloat(getComputedStyle(p).fontSize),
+      };
+    });
+    expect(Math.abs(center - 640)).toBeLessThanOrEqual(10);
+    expect(align).toBe('center');
+    expect(size).toBeGreaterThan(body * 1.5);
+  });
+});
+
+test('the intro no longer has the "Understanding these patterns" paragraph', async ({ page }) => {
+  await page.goto(PATH);
+  await expect(page.locator('#main')).not.toContainText('Understanding these patterns is not about blaming yourself');
+});

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { AREAS_OF_SUPPORT, SITE } from '../src/consts';
 import { AREAS, AREAS_HEADING } from '../src/data/areas';
@@ -9,14 +10,14 @@ for (const area of AREAS_OF_SUPPORT) {
   const content = AREAS[area.slug];
 
   test.describe(area.title, () => {
-    test('shows its heading, intro and five areas to explore', async ({ page }) => {
+    test('shows its heading, intro and the areas to explore', async ({ page }) => {
       await page.goto(path(area.slug));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(area.title);
-      await expect(page.locator('#main')).toContainText(content.intro);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.heading ?? area.title);
+      for (const text of content.intro) await expect(page.locator('#main')).toContainText(text);
       await expect(page.getByRole('heading', { level: 2, name: AREAS_HEADING })).toBeVisible();
 
       const items = page.locator('.area-item');
-      await expect(items).toHaveCount(5);
+      await expect(items).toHaveCount(content.items.length);
       for (const [i, item] of content.items.entries()) {
         await expect(items.nth(i).getByRole('heading', { level: 3 })).toHaveText(item.title);
         await expect(items.nth(i)).toContainText(item.text);
@@ -48,10 +49,53 @@ for (const area of AREAS_OF_SUPPORT) {
 
 test('the copy has no leftover quote marks or labels from the brief', () => {
   for (const content of Object.values(AREAS)) {
-    for (const text of [content.intro, ...content.items.flatMap((i) => [i.title, i.text])]) {
+    for (const text of [...content.intro, ...content.items.flatMap((i) => [i.title, i.text])]) {
       expect(text).not.toMatch(/^[“”"]|[“”"]$|Content\s*:/);
     }
   }
+});
+
+// Client edits round 2 (#53)
+test('"Areas we may explore" cards end without a period', () => {
+  for (const content of Object.values(AREAS)) {
+    for (const item of content.items) expect(item.text).not.toMatch(/\.$/);
+  }
+});
+
+test('Parental & Caregiver Wounds asks its question, with examples, two sections and a quote', async ({ page }) => {
+  await page.goto(path('parental-caregiver-wounds'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Are Parental & Caregiver Wounds?');
+  await expect(page.getByRole('heading', { level: 2 })).toContainText([
+    'Examples of Parental & Caregiver Wounds',
+    'How These Wounds Can Show Up in Adulthood',
+    'What Does Healing Look Like?',
+    AREAS_HEADING,
+  ]);
+  const examples = page.locator('.area-section__list li');
+  await expect(examples).toHaveCount(8);
+  await expect(examples.first().locator('strong')).toHaveText('Childhood emotional neglect:');
+  await expect(page.locator('.area-quote')).toHaveText(
+    '“Healing is possible regardless of whether the relationship with your parent or caregiver continues, changes, or no longer exists.”',
+  );
+  await expect(page.locator('.area-item h3')).toHaveText([
+    'Mother and Father Wounds',
+    'Childhood Unmet Emotional Needs',
+    'Difficult Family Dynamics',
+    'Childhood Trauma & Unresolved Experiences',
+  ]);
+});
+
+test('the other areas have no extra sections or quote', async ({ page }) => {
+  await page.goto(path('self-worth-identity'));
+  await expect(page.locator('.area-section')).toHaveCount(0);
+  await expect(page.locator('.area-quote')).toHaveCount(0);
+});
+
+test('the old Parental & Childhood Wounds address redirects to the new one', () => {
+  const toml = readFileSync('netlify.toml', 'utf8');
+  expect(toml).toMatch(
+    /\[\[redirects\]\]\s+from = "\/areas-of-support\/parental-childhood-wounds"\s+to = "\/areas-of-support\/parental-caregiver-wounds"\s+status = 301/,
+  );
 });
 
 for (const [name, size] of [

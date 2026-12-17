@@ -270,6 +270,14 @@ blockquote {
   margin-inline: auto;
 }
 
+/* A narrow column (e.g. .container.prose) that starts at the left edge of
+   the content area, in line with the logo, instead of the page's middle
+   (client request, #53). */
+.container.align-start {
+  margin-left: calc((100% - min(100% - 2 * var(--gutter), var(--width-content))) / 2);
+  margin-right: auto;
+}
+
 .stack > * + * {
   margin-top: var(--space-m);
 }

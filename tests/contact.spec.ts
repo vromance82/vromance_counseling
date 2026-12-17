@@ -41,14 +41,12 @@ test('the Send a message button opens the booking pop-up', async ({ page }) => {
   await expect(page).toHaveURL(/\/contact$/);
 });
 
-test('says telehealth only, licensed in New York and Delaware', async ({ page }) => {
+// The client removed the "Telehealth Only" section under the cards (#53).
+test('has no "Telehealth Only" section, only the cards and the emergency notice', async ({ page }) => {
   await page.goto(PATH);
-  await expect(main(page)).toContainText('Telehealth Only');
-  const states = page.getByRole('list', { name: 'Licensed in' });
-  await expect(states).toContainText('New York');
-  await expect(states).toContainText('LMHC');
-  await expect(states).toContainText('Delaware');
-  await expect(states).toContainText('LPCMH');
+  await expect(main(page)).not.toContainText('Telehealth Only');
+  await expect(page.getByRole('list', { name: 'Licensed in' })).toHaveCount(0);
+  await expect(main(page).locator('section')).toHaveCount(2);
 });
 
 test('says it is not monitored for emergencies, with 911 and 988 links', async ({ page }) => {

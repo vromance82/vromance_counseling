@@ -36,15 +36,8 @@ const practiceSchema = {
     subtitle={HERO.subtitle}
   />
 
-  <section class="section intro" aria-labelledby="intro-title">
-    <div class="container prose center stack">
-      <h2 id="intro-title">{INTRO.heading}</h2>
-      {INTRO.paragraphs.map((text) => <p>{text}</p>)}
-    </div>
-  </section>
-
-  <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
-  <section class="section section--surface signs" aria-labelledby="signs-title">
+  {/* Order from the client (#53): the cards right after the hero, then the intro. */}
+  <section class="section signs" aria-labelledby="signs-title">
     <div class="container">
       <h2 id="signs-title" class="center">{SIGNS.heading}</h2>
       <ul class="signs__cards">
@@ -67,12 +60,26 @@ const practiceSchema = {
     </div>
   </section>
 
+  <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
+  <section class="section section--surface intro" aria-labelledby="intro-title">
+    <div class="container prose center stack">
+      <h2 id="intro-title">{INTRO.heading}</h2>
+      {INTRO.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </section>
+
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
   <section class="section telehealth" aria-labelledby="telehealth-title">
     <div class="container telehealth__inner">
       <div class="stack">
         <h2 id="telehealth-title">{TELEHEALTH.heading}</h2>
-        {TELEHEALTH.paragraphs.map((text) => <p>{text}</p>)}
+        <ul class="telehealth__points">
+          {
+            TELEHEALTH.points.map((point) => (
+              <li>{point.href ? <a href={point.href}>{point.text}</a> : point.text}</li>
+            ))
+          }
+        </ul>
       </div>
       <ul class="telehealth__states" aria-label="Licensed in">
         {
@@ -188,6 +195,18 @@ const practiceSchema = {
   }
 
   /* Telehealth */
+  .telehealth__points {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: var(--step-1);
+  }
+
+  .telehealth__points li::marker {
+    color: var(--color-terracotta);
+  }
+
   .telehealth__inner {
     display: grid;
     gap: var(--space-l);

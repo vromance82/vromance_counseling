@@ -19,7 +19,8 @@ const page = load(
   'pages/getting-started.json',
   z.object({
     intro: z.object({ heading: text, lead: text }),
-    therapy: z.object({ heading: text, text, features: bulletList() }),
+    // The text above the points is optional: the client's update has points only (#53).
+    therapy: z.object({ heading: text, text: z.string().trim().optional(), features: bulletList() }),
     faqHeading: text,
     faqs: list(z.object({ question: text, answer: list(block) })),
   }),

@@ -2,14 +2,13 @@
 // Contact (#19): the ways to reach Vanessa, all through tools she already
 // uses. "Send a message" opens her SimplePractice form in the booking
 // pop-up (#7), Schedule goes to her client portal, and her Psychology
-// Today profile is linked. Plus the practice details and the emergency
-// notice from the brief. No email or phone is published: the brief gives
+// Today profile is linked. Plus the emergency notice from the brief (the
+// "Telehealth Only" section was removed at the client's request, #53). No email or phone is published: the brief gives
 // none for the public site.
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
-import WaveDivider from '../components/WaveDivider.astro';
 import PsychologyTodaySeal from '../components/PsychologyTodaySeal.astro';
-import { PRACTICE, SITE } from '../consts';
+import { SITE } from '../consts';
 import { CONTACT } from '../data/contact';
 ---
 
@@ -46,28 +45,7 @@ import { CONTACT } from '../data/contact';
     </div>
   </section>
 
-  <WaveDivider from="var(--bg)" to="var(--color-surface)" />
-  <section class="section section--surface" aria-labelledby="practice-title">
-    <div class="container practice center">
-      <div>
-        <h2 id="practice-title">{PRACTICE.telehealth}</h2>
-        <p>{CONTACT.practiceText}</p>
-      </div>
-      <ul class="practice__states" aria-label="Licensed in">
-        {
-          PRACTICE.licenses.map((l) => (
-            <li>
-              <span class="practice__state">{l.state}</span>
-              <span class="practice__license">{l.license}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
-  <section class="section" aria-label="Emergencies">
+  <section class="section contact-emergency" aria-label="Emergencies">
     <div class="container">
       <aside class="notice prose center" aria-labelledby="emergency-title">
         <p id="emergency-title" class="notice__title">This website and its contact form are not monitored for emergencies.</p>
@@ -110,52 +88,11 @@ import { CONTACT } from '../data/contact';
     margin: 0;
   }
 
-  /* Telehealth and licences */
-  .practice {
-    display: grid;
-    gap: var(--space-l);
-    align-items: center;
+  /* Emergency notice, straight under the cards */
+  .contact-emergency {
+    padding-top: 0;
   }
 
-  .practice p {
-    max-width: var(--width-prose);
-    margin: 0 auto;
-  }
-
-  .practice__states {
-    display: grid;
-    gap: var(--space-s);
-    width: min(100%, 28rem);
-    margin: 0 auto;
-    padding: 0;
-    list-style: none;
-  }
-
-  .practice__states li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding: var(--space-m) var(--space-l);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-l);
-    background: var(--color-white);
-  }
-
-  .practice__state {
-    font-family: var(--font-heading);
-    font-size: var(--step-2);
-  }
-
-  .practice__license {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--color-sage-strong);
-  }
-
-
-  /* Emergency notice */
   /* Everything on Contact is centered (#51), so the notice is a full box */
   .notice {
     padding: var(--space-m) var(--space-l);

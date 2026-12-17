@@ -148,3 +148,19 @@ for (const [name, size] of [
     }
   });
 }
+
+// The client asked for both legal pages on the left of the page, not
+// centered (#53).
+test.describe('layout on desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const path of ['/privacy', '/no-surprises-act']) {
+    test(`${path}: the text starts at the left of the page, in line with the logo`, async ({ page }) => {
+      await page.goto(path);
+      const logo = (await page.locator('header a[href="/"]').first().boundingBox())!;
+      const column = (await page.locator('.legal').boundingBox())!;
+      expect(Math.abs(column.x - logo.x)).toBeLessThanOrEqual(2);
+      expect(column.x + column.width).toBeLessThan(900);
+    });
+  }
+});

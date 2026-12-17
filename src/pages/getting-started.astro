@@ -37,7 +37,7 @@ const faqSchema = {
 
       <article class="card therapy-card" aria-labelledby="therapy-title">
         <h2 id="therapy-title">{INDIVIDUAL_THERAPY.heading}</h2>
-        <p>{INDIVIDUAL_THERAPY.text}</p>
+        {INDIVIDUAL_THERAPY.text && <p>{INDIVIDUAL_THERAPY.text}</p>}
         <ul class="therapy-card__features">
           {INDIVIDUAL_THERAPY.features.map((feature) => <li>{feature}</li>)}
         </ul>

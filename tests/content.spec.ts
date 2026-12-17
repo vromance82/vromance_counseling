@@ -65,7 +65,6 @@ test.describe('pages render the content files', () => {
       const option = page.locator('.contact-option', { has: page.getByRole('heading', { name: card.heading }) });
       await expect(option).toContainText(card.text);
     }
-    await expect(page.getByText(CONTACT.practiceText)).toBeVisible();
   });
 
   test('crisis: page intro', async ({ page }) => {
