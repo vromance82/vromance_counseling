@@ -21,14 +21,14 @@ const block = z.discriminatedUnion('_template', [
 const page = load(
   'pages/trauma.json',
   z.object({
-    eyebrow: text,
     heading: text,
     subtitle: text,
     intro: text,
     sections: list(z.object({ heading: text, blocks: list(block) })),
     closingLine: text,
     resources: z.object({ heading: text, links: list(link) }),
-    cta: z.object({ heading: text, text }),
+    // The heading is optional: the client dropped it in the walkthrough (#51).
+    cta: z.object({ heading: z.string().trim().optional(), text }),
   }),
   data,
 );
@@ -42,7 +42,6 @@ const slugify = (value: string) =>
     .replace(/^-|-$/g, '');
 
 export const TRAUMA = {
-  eyebrow: page.eyebrow,
   heading: page.heading,
   subtitle: page.subtitle,
   intro: paragraphs(page.intro),

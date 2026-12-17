@@ -15,8 +15,7 @@ import { TRAUMA } from '../../data/trauma';
 >
   <section class="section trauma-intro">
     <div class="container prose">
-      <span class="eyebrow">{TRAUMA.eyebrow}</span>
-      <h1>{TRAUMA.heading}</h1>
+      <h1 class="page-title--center">{TRAUMA.heading}</h1>
       <p class="lead trauma-intro__subtitle">{TRAUMA.subtitle}</p>
       {TRAUMA.intro.map((text) => <p>{text}</p>)}
     </div>
@@ -28,7 +27,7 @@ import { TRAUMA } from '../../data/trauma';
       {
         TRAUMA.sections.map((section) => (
           <section id={section.id} aria-labelledby={`${section.id}-title`}>
-            <h2 id={`${section.id}-title`}>{section.heading}</h2>
+            <h2 class="heading-serif" id={`${section.id}-title`}>{section.heading}</h2>
             {section.blocks.map((block) =>
               typeof block === 'string' ? (
                 <p>{block}</p>
@@ -73,7 +72,7 @@ import { TRAUMA } from '../../data/trauma';
 
       <div class="panel--sage trauma-cta">
         <div>
-          <h2>{TRAUMA.cta.heading}</h2>
+          {TRAUMA.cta.heading && <h2>{TRAUMA.cta.heading}</h2>}
           <p class="lead">{TRAUMA.cta.text}</p>
         </div>
         <div class="trauma-cta__actions">
@@ -97,6 +96,12 @@ import { TRAUMA } from '../../data/trauma';
 <style>
   .trauma-intro h1 {
     margin-bottom: var(--space-s);
+  }
+
+  /* The one-line title is centered over the column, so its subtitle is
+     too (#51) */
+  .trauma-intro__subtitle {
+    text-align: center;
   }
 
   .trauma-intro__subtitle {

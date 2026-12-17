@@ -22,7 +22,6 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     {/* Left-aligned with the cards below; the text keeps a readable width */}
     <header class="container">
       <div class="prose">
-        <span class="eyebrow">Areas of Support</span>
         <h1>{area.title}</h1>
         <p class="lead">{content.intro}</p>
       </div>
@@ -52,7 +51,7 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
       <div class="panel--sage area-cta">
         <div>
           <h2 id="ready-title">{AREAS_CTA.heading}</h2>
-          <p class="lead">{AREAS_CTA.text}</p>
+          {AREAS_CTA.text && <p class="lead">{AREAS_CTA.text}</p>}
         </div>
         <div class="area-cta__actions">
           <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
@@ -61,7 +60,7 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
       </div>
 
       <nav class="other-areas" aria-labelledby="other-areas-title">
-        <h2 id="other-areas-title" class="other-areas__title">Other areas of support</h2>
+        <h2 id="other-areas-title" class="other-areas__title heading-serif">Other Areas of Support</h2>
         <ul>
           {
             others.map((other) => (

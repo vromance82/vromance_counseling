@@ -37,7 +37,8 @@ export const AREAS = Object.fromEntries(
 
 const page = load(
   'pages/areas-of-support.json',
-  z.object({ heading: text, cta: z.object({ heading: text, text }) }),
+  // The box's text is optional: the client removed it (#51).
+  z.object({ heading: text, cta: z.object({ heading: text, text: z.string().trim().optional() }) }),
   shared,
 );
 

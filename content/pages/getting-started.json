@@ -1,7 +1,6 @@
 {
   "intro": {
-    "eyebrow": "Getting Started",
-    "heading": "What to expect",
+    "heading": "What to Expect",
     "lead": "Everything you need to know before your first session: how therapy works, fees and insurance, and how often we’ll meet."
   },
   "therapy": {
@@ -14,7 +13,7 @@
       "Self-exploration and personal development"
     ]
   },
-  "faqHeading": "Frequently asked questions",
+  "faqHeading": "Frequently Asked Questions",
   "faqs": [
     {
       "question": "Do you offer in-person appointments?",
@@ -51,21 +50,9 @@
             "United Health Care Medicare Advantage",
             "Optum",
             "Curative",
-            "Providence Health Plan"
-          ],
-          "_template": "list"
-        },
-        {
-          "label": "In New York:",
-          "items": [
+            "Providence Health Plan",
             "Highmark BCBS of Western New York",
-            "Highmark BlueShield of Northeastern NY"
-          ],
-          "_template": "list"
-        },
-        {
-          "label": "In Delaware:",
-          "items": [
+            "Highmark BlueShield of Northeastern NY",
             "Horizon Blue Cross and Blue Shield of New Jersey"
           ],
           "_template": "list"

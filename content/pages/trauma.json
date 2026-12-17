@@ -1,6 +1,5 @@
 {
-  "eyebrow": "Resources",
-  "heading": "Understanding Trauma & Its Impact",
+  "heading": "Understanding Trauma and Its Impact",
   "subtitle": "Making sense of your experiences, reconnecting with yourself, and creating space for healing.",
   "intro": "Trauma is not defined solely by what happened to you, but also by how those experiences affected you. It can develop following a single overwhelming experience, repeated exposure to distress, or ongoing experiences that leave you feeling unsafe, unheard, or emotionally unsupported.\n\nSometimes, the impact of trauma is easy to recognize. Other times, it shows up in less obvious ways, influencing how you see yourself, navigate relationships, respond to conflict, or make sense of your emotions.\n\nYou may find yourself struggling with patterns you don’t fully understand, feeling disconnected from yourself, or responding to situations in ways that don’t seem to reflect who you want to be. These experiences may be connected to what you have learned to do to cope, adapt, or get through difficult circumstances.\n\nUnderstanding these patterns is not about blaming yourself. It’s about developing a deeper understanding of your experiences and making room for something different.",
   "sections": [
@@ -148,7 +147,7 @@
   ],
   "closingLine": "You deserve to feel heard, connected, and empowered to create a life that reflects who you are—not just what you’ve experienced.",
   "resources": {
-    "heading": "Helpful resources",
+    "heading": "Helpful Resources",
     "links": [
       {
         "label": "SAMHSA – Understanding Trauma",
@@ -165,7 +164,6 @@
     ]
   },
   "cta": {
-    "heading": "When you feel ready",
-    "text": "We can move at your pace. If you’d like to talk about whether trauma-informed therapy is right for you, schedule an appointment or send me a message."
+    "text": "If you’d like to talk about whether trauma-informed therapy is right for you, schedule an appointment or send me a message."
   }
 }

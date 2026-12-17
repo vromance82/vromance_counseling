@@ -59,10 +59,8 @@ test.describe('pages render the content files', () => {
     await expect(photo).toHaveAttribute('src', /^\/_astro\//);
   });
 
-  test('contact: intro and cards', async ({ page }) => {
+  test('contact: cards', async ({ page }) => {
     await page.goto('/contact');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(CONTACT.heading);
-    await expect(page.locator('.lead').first()).toHaveText(CONTACT.lead);
     for (const card of [CONTACT.message, CONTACT.schedule, CONTACT.psychologyToday]) {
       const option = page.locator('.contact-option', { has: page.getByRole('heading', { name: card.heading }) });
       await expect(option).toContainText(card.text);

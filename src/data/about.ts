@@ -6,7 +6,6 @@ import { list, load, paragraphs, photo, text, z } from './schema';
 const about = load(
   'pages/meet-vanessa.json',
   z.object({
-    eyebrow: text,
     heading: text,
     photo,
     photoAlt: text,
@@ -18,13 +17,13 @@ const about = load(
       text,
     }),
     funFact: z.object({ heading: text, text }),
-    cta: z.object({ heading: text, text }),
+    // The text under the title is optional: the client removed it (#51).
+    cta: z.object({ heading: text, text: z.string().trim().optional() }),
   }),
   data,
 );
 
 export const ABOUT = {
-  eyebrow: about.eyebrow,
   heading: about.heading,
   photo: about.photo,
   photoAlt: about.photoAlt,

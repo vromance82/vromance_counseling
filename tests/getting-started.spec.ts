@@ -50,13 +50,16 @@ test('more than one answer can be open at once', async ({ page }) => {
   await expect(items(page).nth(1)).toHaveAttribute('open');
 });
 
-test('the insurance answer lists every plan, grouped by state', async ({ page }) => {
+test('the insurance answer lists every plan in one list for both states (#51)', async ({ page }) => {
   await page.goto(PATH);
   const insurance = items(page).filter({ hasText: 'Do you accept insurance?' });
   await insurance.locator('summary').click();
+  await expect(insurance.getByRole('list')).toHaveCount(1);
   for (const plan of ['Aetna', 'Providence Health Plan', 'Highmark BCBS of Western New York', 'Horizon Blue Cross']) {
     await expect(insurance.getByRole('listitem').filter({ hasText: plan })).toBeVisible();
   }
+  await expect(insurance).not.toContainText('In New York:');
+  await expect(insurance).not.toContainText('In Delaware:');
 });
 
 test('has FAQ structured data matching the questions on the page', async ({ page }) => {

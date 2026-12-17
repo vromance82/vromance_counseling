@@ -5,25 +5,30 @@ import { PAGE_PATHS } from '../src/consts';
 const pages = [...PAGE_PATHS, '/style-guide'];
 
 test.describe('fonts', () => {
-  test('only the heading font is preloaded', async ({ page }) => {
+  test('only the script and heading fonts are preloaded', async ({ page }) => {
     await page.goto('/');
     const preloads = page.locator('link[rel="preload"][as="font"]');
-    await expect(preloads).toHaveCount(1);
-    await expect(preloads).toHaveAttribute('href', /playfair-display-latin-wght-normal.*\.woff2$/);
-    await expect(preloads).toHaveAttribute('crossorigin', '');
+    await expect(preloads).toHaveCount(2);
+    await expect(preloads.nth(0)).toHaveAttribute('href', /great-vibes-latin-400-normal.*\.woff2$/);
+    await expect(preloads.nth(1)).toHaveAttribute('href', /playfair-display-latin-wght-normal.*\.woff2$/);
+    for (const link of await preloads.all()) await expect(link).toHaveAttribute('crossorigin', '');
   });
 
-  test('headings use Playfair Display and body text uses Inter', async ({ page }) => {
+  test('titles use Great Vibes, smaller headings Playfair Display, body text Inter', async ({ page }) => {
     await page.goto('/style-guide');
     await page.evaluate(() => document.fonts.ready);
     const fonts = await page.evaluate(() => ({
-      heading: getComputedStyle(document.querySelector('h1')!).fontFamily,
+      title: getComputedStyle(document.querySelector('h1')!).fontFamily,
+      heading: getComputedStyle(document.querySelector('h3')!).fontFamily,
       body: getComputedStyle(document.body).fontFamily,
+      scriptLoaded: document.fonts.check('400 40px "Great Vibes"'),
       playfairLoaded: document.fonts.check('500 40px "Playfair Display Variable"'),
       interLoaded: document.fonts.check('400 16px "Inter Variable"'),
     }));
+    expect(fonts.title).toMatch(/^"?Great Vibes/);
     expect(fonts.heading).toMatch(/^"?Playfair Display Variable/);
     expect(fonts.body).toMatch(/^"?Inter Variable/);
+    expect(fonts.scriptLoaded).toBe(true);
     expect(fonts.playfairLoaded).toBe(true);
     expect(fonts.interLoaded).toBe(true);
   });
@@ -37,7 +42,7 @@ test.describe('fonts', () => {
     expect([...fontHosts]).toEqual([new URL(page.url()).host]);
 
     const displays = await page.evaluate(() =>
-      [...document.fonts].filter((f) => /Variable/.test(f.family)).map((f) => f.display),
+      [...document.fonts].filter((f) => /Variable|^Great Vibes$/.test(f.family)).map((f) => f.display),
     );
     expect(displays.length).toBeGreaterThan(0);
     expect(new Set(displays)).toEqual(new Set(['swap']));

@@ -20,7 +20,7 @@ const { questions, moreInfo } = NSA;
       </header>
 
       <section aria-labelledby="rights-title">
-        <h2 id="rights-title">{NSA.rights.heading}</h2>
+        <h2 class="heading-serif" id="rights-title">{NSA.rights.heading}</h2>
         <p>{NSA.rights.text}</p>
         <ul class="legal__rights">
           {NSA.rights.items.map((text) => <li>{text}</li>)}
@@ -28,12 +28,12 @@ const { questions, moreInfo } = NSA;
       </section>
 
       <section aria-labelledby="dispute-title">
-        <h2 id="dispute-title">{NSA.dispute.heading}</h2>
+        <h2 class="heading-serif" id="dispute-title">{NSA.dispute.heading}</h2>
         {NSA.dispute.paragraphs.map((text) => <p>{text}</p>)}
       </section>
 
       <section aria-labelledby="questions-title">
-        <h2 id="questions-title">{questions.heading}</h2>
+        <h2 class="heading-serif" id="questions-title">{questions.heading}</h2>
         <p>{questions.intro}</p>
         <p class="legal__contact">
           <span>{questions.practice}</span>

@@ -19,11 +19,9 @@ import { CONTACT } from '../data/contact';
 >
   <section class="section contact-intro">
     <div class="container">
-      <header class="prose">
-        <span class="eyebrow">{CONTACT.eyebrow}</span>
-        <h1>{CONTACT.heading}</h1>
-        <p class="lead">{CONTACT.lead}</p>
-      </header>
+      {/* The client asked for the cards only, no visible heading (#51). The
+          page still needs an h1 for screen readers and search engines. */}
+      <h1 class="visually-hidden">Contact</h1>
 
       <ul class="contact-options">
         <li class="card contact-option">
@@ -50,7 +48,7 @@ import { CONTACT } from '../data/contact';
 
   <WaveDivider from="var(--bg)" to="var(--color-surface)" />
   <section class="section section--surface" aria-labelledby="practice-title">
-    <div class="container practice">
+    <div class="container practice center">
       <div>
         <h2 id="practice-title">{PRACTICE.telehealth}</h2>
         <p>{CONTACT.practiceText}</p>
@@ -71,7 +69,7 @@ import { CONTACT } from '../data/contact';
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
   <section class="section" aria-label="Emergencies">
     <div class="container">
-      <aside class="notice prose" aria-labelledby="emergency-title">
+      <aside class="notice prose center" aria-labelledby="emergency-title">
         <p id="emergency-title" class="notice__title">This website and its contact form are not monitored for emergencies.</p>
         <p>
           If you are in immediate danger, call <a href="tel:911">911</a>. For mental health or suicide-related crisis
@@ -84,15 +82,11 @@ import { CONTACT } from '../data/contact';
 </Base>
 
 <style>
-  .contact-intro h1 {
-    margin-bottom: var(--space-m);
-  }
-
   .contact-options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: var(--space-m);
-    margin: var(--space-xl) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -100,14 +94,15 @@ import { CONTACT } from '../data/contact';
   .contact-option {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-s);
+    text-align: center;
     background: var(--color-white);
   }
 
   .contact-option h2 {
     margin: 0;
-    font-size: var(--step-2);
+    font-size: var(--step-3);
   }
 
   .contact-option p {
@@ -124,13 +119,14 @@ import { CONTACT } from '../data/contact';
 
   .practice p {
     max-width: var(--width-prose);
-    margin: 0;
+    margin: 0 auto;
   }
 
   .practice__states {
     display: grid;
     gap: var(--space-s);
-    margin: 0;
+    width: min(100%, 28rem);
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
@@ -158,19 +154,14 @@ import { CONTACT } from '../data/contact';
     color: var(--color-sage-strong);
   }
 
-  @media (min-width: 48rem) {
-    .practice {
-      grid-template-columns: 3fr 2fr;
-      gap: var(--space-2xl);
-    }
-  }
 
   /* Emergency notice */
+  /* Everything on Contact is centered (#51), so the notice is a full box */
   .notice {
     padding: var(--space-m) var(--space-l);
     background: var(--color-surface);
-    border-left: 4px solid var(--color-terracotta-strong);
-    border-radius: var(--radius-s);
+    border: 2px solid var(--color-terracotta-strong);
+    border-radius: var(--radius-m);
   }
 
   .notice__title {

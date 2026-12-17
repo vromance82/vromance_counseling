@@ -39,6 +39,8 @@
   /* Type */
   --font-heading: 'Playfair Display Variable', 'Playfair Fallback', Georgia, serif;
   --font-body: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  /* The client's "fancy font" for page titles and major headings (#51) */
+  --font-script: 'Great Vibes', 'Great Vibes Fallback', cursive;
 
   /* Fluid type scale: phone size to desktop size */
   --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
@@ -128,12 +130,31 @@ h4 {
   text-wrap: balance;
 }
 
+/* Page titles and major headings are in the script (#51). A script reads
+   smaller than the serif at the same size, so these are a step larger.
+   Long headings in legal text and articles opt back into the serif with
+   .heading-serif or their own page styles. */
+h1,
+h2 {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
 h1 {
-  font-size: var(--step-4);
+  font-size: var(--step-5);
 }
 
 h2 {
-  font-size: var(--step-3);
+  font-size: calc(var(--step-3) * 1.3);
+}
+
+h2.heading-serif {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 h3 {
@@ -142,6 +163,23 @@ h3 {
 
 h4 {
   font-size: var(--step-1);
+}
+
+/* Page titles stay on one line on wider screens (client request, #51).
+   They may run wider than the reading column under them, but never wider
+   than the page; a title too long even for that still wraps. Pages with a
+   centered column center the title over it (.page-title--center). */
+@media (min-width: 64rem) {
+  main h1 {
+    width: max-content;
+    max-width: min(var(--width-content), 100vw - 2 * var(--gutter));
+  }
+
+  main h1.page-title--center {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }
 
 p,

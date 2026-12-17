@@ -118,8 +118,18 @@ const photo = (description: string): TinaField[] => [
   }),
 ];
 
-const callToAction = (description?: string) =>
-  group('cta', 'Closing box', [line('heading', 'Heading'), box('text', 'Text')], description);
+const optionalText = { required: false, description: 'Optional. Leave empty for no text under the heading.' };
+
+const callToAction = (description?: string, { headingRequired = true, textRequired = true } = {}) =>
+  group(
+    'cta',
+    'Closing box',
+    [
+      line('heading', 'Heading', headingRequired ? {} : { required: false, description: 'Optional.' }),
+      box('text', 'Text', textRequired ? {} : optionalText),
+    ],
+    description,
+  );
 
 /** One form per file: Vanessa can edit a page, never create or delete one. */
 const page = (name: string, label: string, file: string, fields: TinaField[], path = 'content/pages'): Collection => ({
@@ -163,7 +173,7 @@ const settings = page(
     href('scheduleUrl', 'Schedule an Appointment link'),
     href('contactWidgetUrl', 'Send a message form'),
     href('psychologyTodayUrl', 'Psychology Today profile'),
-    line('telehealth', 'Telehealth line', { description: 'Shown in the footer and on Contact, e.g. "Telehealth only".' }),
+    line('telehealth', 'Telehealth line', { description: 'Shown in the footer and on Contact, e.g. "Telehealth Only".' }),
     listOf('licenses', 'Licenses', [line('state', 'State'), line('license', 'License')], (i) =>
       [i.state, i.license].filter(Boolean).join(': '),
     ),
@@ -208,11 +218,10 @@ const home = page('home', 'Home', 'home', [
     paragraphs('text', 'Text', 'Your licenses are listed beside it, from "Practice details & links".'),
   ]),
   group('quote', 'Quote', [box('text', 'Quote', { description: 'Without quotation marks: the site adds them.' }), line('author', 'Author')]),
-  group('ready', '"Ready to begin?" box', [line('heading', 'Heading'), box('text', 'Text'), ...photo('Shown beside the text.')]),
+  group('ready', '"Ready to Begin?" box', [line('heading', 'Heading'), box('text', 'Text', optionalText), ...photo('Shown beside the heading.')]),
 ]);
 
 const meetVanessa = page('meetVanessa', 'Meet Vanessa', 'meet-vanessa', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   ...photo('Your photo at the top of the page.'),
   paragraphs('intro', 'Introduction', 'Shown beside the photo. The first paragraph is larger.'),
@@ -223,7 +232,7 @@ const meetVanessa = page('meetVanessa', 'Meet Vanessa', 'meet-vanessa', [
     paragraphs('text', 'Text'),
   ]),
   group('funFact', 'Fun fact', [line('heading', 'Heading'), paragraphs('text', 'Text')]),
-  callToAction(),
+  callToAction(undefined, { textRequired: false }),
 ]);
 
 const areas: Collection = {
@@ -252,11 +261,11 @@ const areasShared = page(
   'areasShared',
   'Areas of Support: shared text',
   'areas-of-support',
-  [line('heading', 'Heading above the list', { description: 'Used on all four pages.' }), callToAction('Used on all four pages.')],
+  [line('heading', 'Heading above the list', { description: 'Used on all four pages.' }), callToAction('Used on all four pages.', { textRequired: false })],
 );
 
 const gettingStarted = page('gettingStarted', 'Getting Started', 'getting-started', [
-  group('intro', 'Top of the page', [line('eyebrow', 'Small label above the heading'), line('heading', 'Heading'), box('lead', 'Introduction')]),
+  group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
   group('therapy', 'Individual therapy', [line('heading', 'Heading'), box('text', 'Text'), bullets('features', 'Bullet points')]),
   line('faqHeading', 'Questions heading'),
   listOf(
@@ -292,7 +301,6 @@ const gettingStarted = page('gettingStarted', 'Getting Started', 'getting-starte
 ]);
 
 const crisis = page('crisis', 'Crisis Resources', 'crisis', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   box('lead', 'Introduction'),
   listOf(
@@ -328,14 +336,15 @@ const stateFields = (label: string): TinaField =>
   ]);
 
 const community = page('community', 'Community Supports', 'community', [
-  group('intro', 'Top of the page', [line('eyebrow', 'Small label above the heading'), line('heading', 'Heading'), box('lead', 'Introduction')]),
+  group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
   stateFields('New York'),
   stateFields('Delaware'),
-  paragraphs('disclaimer', 'Note at the bottom'),
+  box('note', 'Note under the state buttons', {
+    description: 'One paragraph. The emergency box below it (911 and 988) stays fixed, so it can never be removed by accident.',
+  }),
 ]);
 
 const trauma = page('trauma', 'Trauma', 'trauma', [
-  line('eyebrow', 'Small label above the heading'),
   line('heading', 'Heading'),
   box('subtitle', 'Subtitle'),
   paragraphs('intro', 'Introduction'),
@@ -376,7 +385,7 @@ const trauma = page('trauma', 'Trauma', 'trauma', [
   ),
   box('closingLine', 'Closing line', { description: 'Shown set apart at the end of the last section.' }),
   group('resources', 'Helpful resources', [line('heading', 'Heading'), listOf('links', 'Links', linkFields(), (i) => i.label)]),
-  callToAction(),
+  callToAction(undefined, { headingRequired: false }),
 ]);
 
 const noSurprisesAct = page('noSurprisesAct', 'No Surprises Act', 'no-surprises-act', [
@@ -425,14 +434,11 @@ const privacy = page('privacy', 'Privacy Policy', 'privacy', [
 ]);
 
 const contact = page('contact', 'Contact', 'contact', [
-  line('eyebrow', 'Small label above the heading'),
-  line('heading', 'Heading'),
-  box('lead', 'Introduction'),
   group('message', '"Send a message" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('schedule', '"Schedule an appointment" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('psychologyToday', 'Psychology Today card', [line('heading', 'Heading'), box('text', 'Text')]),
   box('practiceText', 'Telehealth text', {
-    description: 'Shown under "Telehealth only". The emergency notice below it stays fixed.',
+    description: 'Shown under "Telehealth Only". The emergency notice below it stays fixed.',
   }),
 ]);
 

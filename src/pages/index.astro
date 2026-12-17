@@ -112,7 +112,7 @@ const practiceSchema = {
         />
         <div class="ready__text stack">
           <h2 id="ready-title">{READY.heading}</h2>
-          <p class="lead">{READY.text}</p>
+          {READY.text && <p class="lead">{READY.text}</p>}
           <div class="ready__actions">
             <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
             <Button

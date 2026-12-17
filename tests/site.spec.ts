@@ -113,7 +113,7 @@ test.describe('speed budget', () => {
 test('unknown pages return the 404 page', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('Page not found');
+  await expect(page.locator('h1')).toHaveText('Page Not Found');
 });
 
 test('skip link moves focus to the main content', async ({ page }) => {
@@ -142,4 +142,93 @@ test.describe('landmarks', () => {
       expect(stray).toEqual([]);
     });
   }
+});
+
+// Walkthrough requests (#51): the menu says "Getting Started / FAQ", and
+// page titles sit on one line in the Great Vibes script on a desktop screen.
+test('the menu links to Getting Started / FAQ', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Getting Started / FAQ', exact: true }),
+  ).toHaveAttribute('href', '/getting-started');
+});
+
+test.describe('page titles on desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const path of pages.filter((p) => p !== '/' && p !== '/contact')) {
+    test(`${path}: one line, script font, inside the page`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const h1 = page.locator('main h1');
+      const { lines, font, left, right } = await h1.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return {
+          lines: Math.round(r.height / parseFloat(cs.lineHeight)),
+          font: cs.fontFamily,
+          left: r.left,
+          right: r.right,
+        };
+      });
+      expect(lines).toBe(1);
+      expect(font).toContain('Great Vibes');
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(1280);
+    });
+  }
+});
+
+test('long legal and article headings stay in the serif; section headings use the script', async ({ page }) => {
+  const font = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
+  await page.goto('/privacy');
+  expect(await font('.legal h2')).toContain('Playfair Display');
+  await page.goto('/resources/trauma');
+  expect(await font('.trauma-article h2')).toContain('Playfair Display');
+  expect(await font('#resources-title')).toContain('Great Vibes');
+  await page.goto('/getting-started');
+  expect(await font('main h2')).toContain('Great Vibes');
+});
+
+test('the script font is self-hosted and preloaded', async ({ page }) => {
+  await page.goto('/');
+  const preload = page.locator('link[rel="preload"][as="font"][href*="great-vibes"]');
+  await expect(preload).toHaveCount(1);
+  expect(await preload.getAttribute('href')).toMatch(/^\//);
+});
+
+// Walkthrough follow-up (#51): the "Ready to Begin?" boxes have only the
+// heading and the buttons, no text under the heading.
+for (const path of ['/', '/meet-vanessa', ...AREAS_OF_SUPPORT.map((a) => `/areas-of-support/${a.slug}`)]) {
+  test(`${path}: "Ready to Begin?" has no text under the heading`, async ({ page }) => {
+    await page.goto(path);
+    const heading = page.locator('#ready-title');
+    await expect(heading).toHaveText('Ready to Begin?');
+    const box = heading.locator('xpath=..');
+    await expect(box.locator('p')).toHaveCount(0);
+    await expect(box.locator('xpath=..').getByRole('link', { name: 'Schedule an Appointment' })).toBeVisible();
+  });
+}
+
+// The client wants no small label above any page title (#51). The "Fun
+// Fact" card heading on Meet Vanessa uses the same style but stays: it's a
+// heading of its own, not a label above the page title.
+for (const path of pages) {
+  test(`${path}: no small label above the page title`, async ({ page }) => {
+    await page.goto(path);
+    const before = await page.locator('main h1').evaluate((h1) => {
+      const labels: string[] = [];
+      for (let el = h1.previousElementSibling; el; el = el.previousElementSibling) {
+        if (el.classList.contains('eyebrow')) labels.push(el.textContent ?? '');
+      }
+      return labels;
+    });
+    expect(before).toEqual([]);
+  });
+}
+
+test('Meet Vanessa keeps its "Fun Fact" card heading', async ({ page }) => {
+  await page.goto('/meet-vanessa');
+  await expect(page.getByRole('heading', { level: 2, name: 'Fun Fact' })).toBeVisible();
 });

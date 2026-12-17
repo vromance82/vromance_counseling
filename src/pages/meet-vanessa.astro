@@ -29,7 +29,6 @@ import { ABOUT } from '../data/about';
         class="about-hero__photo"
       />
       <div>
-        <span class="eyebrow">{ABOUT.eyebrow}</span>
         <h1>{ABOUT.heading}</h1>
         {ABOUT.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
       </div>
@@ -73,7 +72,7 @@ import { ABOUT } from '../data/about';
       <div class="panel--sage about-cta">
         <div>
           <h2 id="ready-title">{ABOUT.cta.heading}</h2>
-          <p class="lead">{ABOUT.cta.text}</p>
+          {ABOUT.cta.text && <p class="lead">{ABOUT.cta.text}</p>}
         </div>
         <div class="about-cta__actions">
           <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
@@ -116,6 +115,17 @@ import { ABOUT } from '../data/about';
     margin-bottom: var(--space-m);
   }
 
+  /* The title shares the row with the photo, so it stays inside its column
+     instead of taking the global one-line title width; the column below is
+     sized so it fits on one line from 1280px (#51). No `main` in this
+     selector: <main> comes from Base.astro, outside this page's scope. */
+  @media (min-width: 64rem) {
+    .about-hero h1 {
+      width: auto;
+      max-width: 100%;
+    }
+  }
+
   .about-hero p:last-child {
     margin-bottom: 0;
   }
@@ -131,6 +141,14 @@ import { ABOUT } from '../data/about';
     .about-hero__inner {
       grid-template-columns: 24rem 1fr;
       gap: var(--space-2xl);
+    }
+  }
+
+  /* Room for the script title on one line from 1280px (#51) */
+  @media (min-width: 64rem) {
+    .about-hero__inner {
+      grid-template-columns: 20rem 1fr;
+      gap: var(--space-l);
     }
   }
 

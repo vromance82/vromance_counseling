@@ -16,7 +16,6 @@ export type CrisisResource = {
 const crisis = load(
   'pages/crisis.json',
   z.object({
-    eyebrow: text,
     heading: text,
     lead: text,
     resources: list(z.object({ name: text, contact: text, support: text, actions: list(link) })),
@@ -24,6 +23,6 @@ const crisis = load(
   data,
 );
 
-export const CRISIS_INTRO = { eyebrow: crisis.eyebrow, heading: crisis.heading, lead: crisis.lead };
+export const CRISIS_INTRO = { heading: crisis.heading, lead: crisis.lead };
 
 export const CRISIS_RESOURCES: CrisisResource[] = crisis.resources;

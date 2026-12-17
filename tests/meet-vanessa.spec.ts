@@ -75,3 +75,16 @@ test('on desktop, the photo sits beside the heading', async ({ page }) => {
   const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   expect(heading.x).toBeGreaterThan(photo.x + photo.width);
 });
+
+// The title shares its row with the photo: on a small desktop it wraps
+// inside its text column instead of running past it (#51 review).
+test('the title stays inside its column on a small desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto('/meet-vanessa');
+  await page.evaluate(() => document.fonts.ready);
+  const { title, column } = await page.locator('.about-hero h1').evaluate((h1) => ({
+    title: h1.getBoundingClientRect().right,
+    column: h1.parentElement!.getBoundingClientRect().right,
+  }));
+  expect(title).toBeLessThanOrEqual(column + 0.5);
+});
