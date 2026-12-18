@@ -62,13 +62,9 @@ const practiceSchema = {
 
   <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
   <section class="section section--surface intro" aria-labelledby="intro-title">
-    {/* Vanessa's convention (#53): title and paragraphs the same width,
-        left-aligned. */}
-    <div class="container">
-      <div class="intro__text stack">
-        <h2 id="intro-title">{INTRO.heading}</h2>
-        {INTRO.paragraphs.map((text) => <p>{text}</p>)}
-      </div>
+    <div class="container prose center stack">
+      <h2 id="intro-title">{INTRO.heading}</h2>
+      {INTRO.paragraphs.map((text) => <p>{text}</p>)}
     </div>
   </section>
 
@@ -150,29 +146,22 @@ const practiceSchema = {
     margin-bottom: var(--space-m);
   }
 
-  /* The text block is as wide as the heading and no wider: the
-     paragraphs are left out of the width calculation (contain:
-     inline-size), then fill it, so their right edge is the heading's. */
-  .intro__text {
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .intro__text p {
-    contain: inline-size;
-  }
-
-  /* On desktop the heading is one line (client request, #53), as wide as
-     the page's content at most: its font shrinks just enough to fit. The
-     line is about 17.4 times as wide as the font size; 17.8 leaves a
-     little room. Container units measure the content width. */
+  /* The intro heading is one line on desktop (client request, #53): it
+     spans the page's full content width, centered over the text column,
+     and its font shrinks just enough to fit. The line is about 17.4 times
+     as wide as the font size; 17.8 leaves a little room. Container units
+     measure the section without the scrollbar. */
   @media (min-width: 64rem) {
-    .intro .container {
+    .intro {
       container-type: inline-size;
     }
 
     .intro h2 {
-      font-size: min(calc(var(--step-3) * 1.3), 100cqi / 17.8);
+      --heading-width: min(var(--width-content), 100cqi - 2 * var(--gutter));
+      width: var(--heading-width);
+      margin-inline: calc((100% - var(--heading-width)) / 2);
+      font-size: min(calc(var(--step-3) * 1.3), var(--heading-width) / 17.8);
+      text-align: center;
       white-space: nowrap;
     }
   }

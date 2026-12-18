@@ -171,26 +171,3 @@ test('the intro heading is one line on desktop and fits the page', async ({ page
     expect(box.textRight, `${width}px`).toBeLessThanOrEqual(box.page);
   }
 });
-
-// Vanessa's convention (#53): a title and its paragraphs are the same
-// width, left-aligned.
-for (const width of [375, 1024, 1280]) {
-  test(`at ${width}px the intro paragraphs are as wide as the heading, left-aligned`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    const edges = await page.locator('#intro-title, .intro__text p').evaluateAll((els) =>
-      els.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { left: Math.round(r.left), right: Math.round(r.right), align: getComputedStyle(el).textAlign };
-      }),
-    );
-    const [heading, ...paragraphs] = edges;
-    expect(paragraphs).toHaveLength(3);
-    for (const p of [heading, ...paragraphs]) {
-      expect(Math.abs(p.left - heading.left)).toBeLessThanOrEqual(1);
-      expect(Math.abs(p.right - heading.right)).toBeLessThanOrEqual(1);
-      expect(p.align).toMatch(/^(start|left)$/);
-    }
-  });
-}
