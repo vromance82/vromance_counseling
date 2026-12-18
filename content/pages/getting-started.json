@@ -65,7 +65,7 @@
       "question": "How much do you charge?",
       "answer": [
         {
-          "text": "My fee is $175 for a 60-minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).",
+          "text": "My fee is $175 for a 50-60 minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).",
           "_template": "paragraph"
         }
       ]

@@ -104,3 +104,13 @@ for (const [name, size] of [
     });
   });
 }
+
+// Vanessa's wording for the fee (#53).
+test('the fee answer gives the price, session length and payment options', async ({ page }) => {
+  await page.goto(PATH);
+  const fee = items(page).filter({ has: page.locator('summary', { hasText: 'How much do you charge?' }) });
+  await fee.locator('summary').click();
+  await expect(fee.locator('.faq__answer')).toHaveText(
+    'My fee is $175 for a 50-60 minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).',
+  );
+});
