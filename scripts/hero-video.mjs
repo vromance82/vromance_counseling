@@ -8,7 +8,8 @@
 // #53 and run with no start or length.
 //
 // What it makes:
-// - a seamless loop: by default all of the clip after its first second;
+// - a seamless loop: by default the clip after its first second, up to
+//   MAX_LENGTH (the bitrates below are set for that, to stay in budget);
 //   its last second cross-fades into that first second, which leads
 //   straight into the loop's first frame, so the jump back to the start
 //   can't be seen. A start and length pick a part of a longer clip;
@@ -37,12 +38,23 @@ if (!source) {
 // cross-fade into the FADE seconds just before START, which lead straight
 // into the loop's first frame, so the jump back can't be seen.
 const FADE = 1;
+const MAX_LENGTH = 11; // the bitrates below keep an 11 s loop inside the size budget
 const FPS = 24;
 const clipLength = Number(
   execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source]).toString(),
 );
 const START = Number(process.argv[3] ?? FADE); // where the loop starts in the source, in seconds
-const LENGTH = process.argv[4] ? Number(process.argv[4]) : Math.floor((clipLength - START) * 10) / 10;
+const LENGTH = process.argv[4]
+  ? Number(process.argv[4])
+  : Math.min(MAX_LENGTH, Math.floor((clipLength - START) * 10) / 10);
+if (![clipLength, START, LENGTH].every(Number.isFinite)) {
+  console.error('The clip length, start and length must all be numbers of seconds.');
+  process.exit(1);
+}
+if (LENGTH > MAX_LENGTH) {
+  console.error(`The loop can be at most ${MAX_LENGTH} s, or the files go over the size budget.`);
+  process.exit(1);
+}
 if (START < FADE || LENGTH <= 2 * FADE || START + LENGTH > clipLength) {
   console.error(`The clip (${clipLength} s) needs ${LENGTH} s after the start and ${FADE} s before it.`);
   process.exit(1);
