@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { contrastFailures } from './helpers';
-import { PAGE_PATHS } from '../src/consts';
+import { PAGE_PATHS, TITLE_CASE_MINOR_WORDS } from '../src/consts';
 
 const pages = [...PAGE_PATHS, '/style-guide'];
 
@@ -71,6 +71,45 @@ test.describe('components', () => {
     const waves = page.locator('.wave');
     expect(await waves.count()).toBeGreaterThan(0);
     for (const wave of await waves.all()) await expect(wave).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('the style guide shows the script font for page titles and major headings', async ({ page }) => {
+    await page.goto('/style-guide');
+    const fonts = await page
+      .locator('.type-scale dd')
+      .evaluateAll((els) => els.map((el) => [el.textContent!.trim(), getComputedStyle(el).fontFamily]));
+    const font = (text: string) => fonts.find(([t]) => t === text)?.[1];
+    expect(font('Meet Vanessa')).toMatch(/^"?Great Vibes/);
+    expect(font('Understanding the Wounds We Carry into Adulthood')).toMatch(/^"?Great Vibes/);
+    expect(font('How These Wounds Can Show Up in Adulthood')).toMatch(/^"?Playfair Display Variable/);
+    // Drawn at the size the Areas, privacy and trauma pages really use.
+    const sample = await page.getByText('How These Wounds Can Show Up in Adulthood', { exact: true }).evaluate((el) => getComputedStyle(el).fontSize);
+    await page.goto('/privacy');
+    expect(await page.locator('main h2.heading-serif').first().evaluate((el) => getComputedStyle(el).fontSize)).toBe(sample);
+  });
+
+  test('the style guide lists the title case rule and its joining words', async ({ page }) => {
+    await page.goto('/style-guide');
+    const rules = page.locator('.rules');
+    await expect(rules).toContainText('Title case for every title, heading, menu label and button');
+    await expect(rules).toContainText(TITLE_CASE_MINOR_WORDS.join(', '));
+  });
+
+  test('the style guide shows each spacing step at its real size', async ({ page }) => {
+    await page.goto('/style-guide');
+    const rows = await page.locator('.space-scale__row').evaluateAll((els) =>
+      els.map((el) => [el.querySelector('code')!.textContent, el.querySelector<HTMLElement>('.space-scale__bar')!.offsetWidth]),
+    );
+    expect(rows).toEqual([
+      ['--space-3xs', 4],
+      ['--space-2xs', 8],
+      ['--space-xs', 12],
+      ['--space-s', 16],
+      ['--space-m', 24],
+      ['--space-l', 32],
+      ['--space-xl', 48],
+      ['--space-2xl', 80],
+    ]);
   });
 
   test('the style guide is kept out of search results', async ({ page }) => {

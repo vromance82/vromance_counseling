@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { AREAS_OF_SUPPORT, PAGE_PATHS } from '../src/consts';
+import { AREAS_OF_SUPPORT, PAGE_PATHS, TITLE_CASE_MINOR_WORDS } from '../src/consts';
 
 // Every page the site promises: menu links, dropdown children and footer links.
 const pages = PAGE_PATHS;
@@ -259,7 +259,7 @@ test('Meet Vanessa keeps its "Fun Facts" card heading', async ({ page }) => {
 // Started", "Crisis Resources" (#53). Short joining words (and, of,
 // with…) stay lowercase, as in her own titles. FAQ questions are
 // sentences, so they aren't checked.
-const MINOR = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'is', 'of', 'on', 'or', 'the', 'to', 'with']);
+const MINOR = new Set(TITLE_CASE_MINOR_WORDS);
 const notTitleCase = (label: string) =>
   label
     .split(/\s+/)
@@ -268,7 +268,7 @@ const notTitleCase = (label: string) =>
 
 test('labels and titles are in title case on every page', async ({ page }) => {
   const found: string[] = [];
-  for (const path of pages) {
+  for (const path of [...pages, '/style-guide']) {
     await page.goto(path);
     const labels = await page
       .locator(
