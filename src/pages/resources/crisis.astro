@@ -10,7 +10,7 @@ import { CRISIS_INTRO, CRISIS_RESOURCES } from '../../data/crisis';
 >
   <section class="section">
     <div class="container stack">
-      <header class="prose">
+      <header class="prose crisis-intro">
         <h1>{CRISIS_INTRO.heading}</h1>
         <p class="lead">{CRISIS_INTRO.lead}</p>
       </header>
@@ -59,7 +59,7 @@ import { CRISIS_INTRO, CRISIS_RESOURCES } from '../../data/crisis';
         </tbody>
       </table>
 
-      <p class="small muted prose">
+      <p class="small muted prose crisis-note">
         Looking for ongoing support near you? See <a href="/resources/community">Community Supports</a> for New York
         and Delaware.
       </p>
@@ -68,6 +68,15 @@ import { CRISIS_INTRO, CRISIS_RESOURCES } from '../../data/crisis';
 </Base>
 
 <style>
+  /* On desktop, a little wider than the reading column, so the subtitle
+     and the closing note each read as one line (#60). */
+  @media (min-width: 64rem) {
+    .crisis-intro,
+    .crisis-note {
+      max-width: 46rem;
+    }
+  }
+
   .notice {
     max-width: var(--width-prose);
     padding: var(--space-m) var(--space-l);

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { CRISIS_RESOURCES } from '../src/data/crisis';
+import { lineCount } from './helpers';
 
 const PATH = '/resources/crisis';
 
@@ -75,4 +76,17 @@ test.describe('Crisis Resources page', () => {
       for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
     });
   });
+});
+
+test('on desktop, the subtitle and the closing note each read as one line (#60)', async ({ page }) => {
+  for (const width of [1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PATH);
+    const lead = page.locator('main header .lead');
+    const note = page.locator('.crisis-note');
+    await expect(lead).toContainText('These services');
+    await expect(note).toContainText('Looking for ongoing support');
+    expect(await lineCount(lead), `subtitle at ${width}px`).toBe(1);
+    expect(await lineCount(note), `note at ${width}px`).toBe(1);
+  }
 });
