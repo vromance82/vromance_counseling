@@ -271,7 +271,7 @@ test('labels and titles are in title case on every page', async ({ page }) => {
     await page.goto(path);
     const labels = await page
       .locator(
-        'main h1, main h2, main h3, nav a, nav button, .crisis-strip a, a.button, .message-button, footer h2, footer h3',
+        'main h1, main h2, main h3, nav a, nav button, .crisis-strip a, .crisis-strip__inner > span:first-child, a.button, .message-button, footer h2, footer h3',
       )
       .evaluateAll((els) =>
         els.map((el) => {
