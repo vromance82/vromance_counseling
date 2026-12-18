@@ -1,6 +1,6 @@
 ---
 // Contact (#19): the ways to reach Vanessa, all through tools she already
-// uses. "Send a message" opens her SimplePractice form in the booking
+// uses. "Send a Message" opens her SimplePractice form in the booking
 // pop-up (#7), Schedule goes to her client portal, and her Psychology
 // Today profile is linked. Plus the emergency notice from the brief (the
 // "Telehealth Only" section was removed at the client's request, #53). No email or phone is published: the brief gives
@@ -26,7 +26,7 @@ import { CONTACT } from '../data/contact';
         <li class="card contact-option">
           <h2>{CONTACT.message.heading}</h2>
           <p>{CONTACT.message.text}</p>
-          <Button href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>Send a message</Button>
+          <Button href={SITE.contactWidgetUrl} target="_blank" rel="noopener" data-booking-open>Send a Message</Button>
         </li>
         <li class="card contact-option">
           <h2>{CONTACT.schedule.heading}</h2>
@@ -38,7 +38,7 @@ import { CONTACT } from '../data/contact';
           <p>{CONTACT.psychologyToday.text}</p>
           <PsychologyTodaySeal />
           <Button variant="secondary" href={SITE.psychologyTodayUrl} target="_blank" rel="noopener">
-            View my profile<span class="visually-hidden"> (opens in a new tab)</span>
+            View My Profile<span class="visually-hidden"> (opens in a new tab)</span>
           </Button>
         </li>
       </ul>

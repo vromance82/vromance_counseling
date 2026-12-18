@@ -45,11 +45,11 @@ test('the headshot loads straight away as AVIF or WebP, sized for the screen', a
   );
 });
 
-test('ends with Schedule and Send a message', async ({ page }) => {
+test('ends with Schedule and Send a Message', async ({ page }) => {
   await page.goto(PATH);
   const cta = page.locator('.about-cta');
   await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
-  await expect(cta.getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+  await expect(cta.getByRole('link', { name: 'Send a Message' })).toHaveAttribute('data-booking-open');
 });
 
 for (const [name, size] of [

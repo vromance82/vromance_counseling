@@ -73,29 +73,29 @@ test.describe('sections', () => {
 });
 
 test.describe('Ready to begin?', () => {
-  test('has the Schedule and Send a message buttons', async ({ page }) => {
+  test('has the Schedule and Send a Message buttons', async ({ page }) => {
     await page.goto('/');
     const schedule = ready(page).getByRole('link', { name: 'Schedule an Appointment' });
     await expect(schedule).toHaveAttribute('href', SITE.scheduleUrl);
-    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    const message = ready(page).getByRole('link', { name: 'Send a Message' });
     await expect(message).toHaveAttribute('href', SITE.contactWidgetUrl);
     for (const button of [schedule, message]) {
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   });
 
-  test('Send a message opens the pop-up in place', async ({ page }) => {
+  test('Send a Message opens the pop-up in place', async ({ page }) => {
     await page.goto('/');
-    await ready(page).getByRole('link', { name: 'Send a message' }).click();
-    await expect(page.getByRole('dialog', { name: 'Send a message' })).toBeVisible();
+    await ready(page).getByRole('link', { name: 'Send a Message' }).click();
+    await expect(page.getByRole('dialog', { name: 'Send a Message' })).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('without JavaScript, Send a message opens the form in a new tab', async ({ browser }) => {
+  test('without JavaScript, Send a Message opens the form in a new tab', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    const message = ready(page).getByRole('link', { name: 'Send a Message' });
     await expect(message).toHaveAttribute('target', '_blank');
     await expect(message).toHaveAttribute('rel', /noopener/);
     await context.close();

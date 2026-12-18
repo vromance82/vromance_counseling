@@ -1,5 +1,5 @@
 ---
-// "Send a message" button and pop-up (#7), on every page.
+// "Send a Message" button and pop-up (#7), on every page.
 //
 // The pop-up shows Vanessa's SimplePractice contact form in an iframe.
 // Messages go straight to her SimplePractice account: this site never
@@ -21,18 +21,18 @@ const url = SITE.contactWidgetUrl;
 
 {/* In a landmark of its own, so screen reader users moving by landmark
     find it like the rest of the page (#22). */}
-<aside aria-label="Send a message">
+<aside aria-label="Send a Message">
   <a class="message-button" href={url} target="_blank" rel="noopener" data-booking-open>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M4 5h16v11H8l-4 4z" />
     </svg>
-    Send a message
+    Send a Message
   </a>
 </aside>
 
 {/* No visible title: SimplePractice's form shows its own "Send Message"
     heading. The dialog is still named for screen readers. */}
-<dialog class="booking-dialog" aria-label="Send a message" data-booking-dialog data-widget-url={url}>
+<dialog class="booking-dialog" aria-label="Send a Message" data-booking-dialog data-widget-url={url}>
   <div class="booking-dialog__header">
     <button class="booking-dialog__close" type="button" data-booking-close>
       <span class="visually-hidden">Close</span>
@@ -75,7 +75,7 @@ const url = SITE.contactWidgetUrl;
 
     // Clicking the dimmed area outside the pop-up closes it, but only a
     // deliberate single click that also started there. This ignores:
-    // - the second click of a double-click on "Send a message" (it lands on
+    // - the second click of a double-click on "Send a Message" (it lands on
     //   the backdrop just after the first click opened the pop-up), and
     // - a drag that starts inside the form and ends outside it.
     let pressedBackdrop = false;

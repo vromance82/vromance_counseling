@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-// The floating button (Home also has a Send a message button in its closing panel).
+// The floating button (Home also has a Send a Message button in its closing panel).
 const messageButton = (page: Page) =>
-  page.getByRole('link', { name: 'Send a message' }).and(page.locator('.message-button'));
-const dialog = (page: Page) => page.getByRole('dialog', { name: 'Send a message' });
+  page.getByRole('link', { name: 'Send a Message' }).and(page.locator('.message-button'));
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Send a Message' });
 
 test.describe('on every page', () => {
   for (const path of PAGE_PATHS) {
-    test(`${path} has the Schedule button and the Send a message button`, async ({ page }) => {
+    test(`${path} has the Schedule button and the Send a Message button`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('header').getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute(
         'href',
@@ -28,7 +28,7 @@ test.describe('on every page', () => {
   }
 });
 
-test.describe('the Send a message pop-up', () => {
+test.describe('the Send a Message pop-up', () => {
   test('nothing from SimplePractice loads until the button is clicked', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (req) => {
@@ -76,7 +76,7 @@ test.describe('the Send a message pop-up', () => {
     await expect(dialog(page)).toBeHidden();
   });
 
-  test('double-clicking Send a message leaves the pop-up open', async ({ page }) => {
+  test('double-clicking Send a Message leaves the pop-up open', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     await messageButton(page).dblclick();
@@ -202,7 +202,7 @@ test.describe('placement', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('Send a message is a plain link that opens the form in a new tab', async ({ page }) => {
+  test('Send a Message is a plain link that opens the form in a new tab', async ({ page }) => {
     await page.goto('/');
     await expect(messageButton(page)).toHaveAttribute('href', SITE.contactWidgetUrl);
     await expect(messageButton(page)).toHaveAttribute('target', '_blank');

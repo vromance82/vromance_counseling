@@ -52,7 +52,7 @@ test('helpful resources are clean links to the right sites', async ({ page }) =>
   expect(hrefs.some((h) => h.includes('mentalhealth.org'))).toBe(false);
 });
 
-test('ends with a gentle Schedule / Send a message block', async ({ page }) => {
+test('ends with a gentle Schedule / Send a Message block', async ({ page }) => {
   await page.goto(PATH);
   const cta = page.locator('.trauma-cta');
   // The client dropped the heading and the first sentence (#51)
@@ -61,7 +61,7 @@ test('ends with a gentle Schedule / Send a message block', async ({ page }) => {
   await expect(cta).not.toContainText('We can move at your pace');
   await expect(cta).toContainText(/^\s*If you’d like to talk about whether trauma-informed therapy is right for you/);
   await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
-  await expect(cta.getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+  await expect(cta.getByRole('link', { name: 'Send a Message' })).toHaveAttribute('data-booking-open');
 });
 
 test('the article keeps a readable line length on desktop', async ({ page }) => {

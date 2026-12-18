@@ -12,12 +12,12 @@ test('offers a message, scheduling and the Psychology Today profile', async ({ p
     'Schedule an Appointment',
     'Psychology Today',
   ]);
-  await expect(main(page).getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+  await expect(main(page).getByRole('link', { name: 'Send a Message' })).toHaveAttribute('data-booking-open');
   await expect(main(page).getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute(
     'href',
     SITE.scheduleUrl,
   );
-  const profile = main(page).getByRole('link', { name: /View my profile/ });
+  const profile = main(page).getByRole('link', { name: /View My Profile/ });
   await expect(profile).toHaveAttribute('href', SITE.psychologyTodayUrl);
   await expect(profile).toHaveAttribute('target', '_blank');
 });
@@ -34,10 +34,10 @@ test('shows only the cards: no visible heading or intro, content centered (#51)'
   }
 });
 
-test('the Send a message button opens the booking pop-up', async ({ page }) => {
+test('the Send a Message button opens the booking pop-up', async ({ page }) => {
   await page.goto(PATH);
-  await main(page).getByRole('link', { name: 'Send a message' }).click();
-  await expect(page.getByRole('dialog', { name: 'Send a message' })).toBeVisible();
+  await main(page).getByRole('link', { name: 'Send a Message' }).click();
+  await expect(page.getByRole('dialog', { name: 'Send a Message' })).toBeVisible();
   await expect(page).toHaveURL(/\/contact$/);
 });
 

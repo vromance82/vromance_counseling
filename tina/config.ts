@@ -171,7 +171,7 @@ const settings = page(
       description: 'One sentence about the practice, shown in search results and when the site is shared.',
     }),
     href('scheduleUrl', 'Schedule an Appointment link'),
-    href('contactWidgetUrl', 'Send a message form'),
+    href('contactWidgetUrl', 'Send a Message form'),
     href('psychologyTodayUrl', 'Psychology Today profile'),
     line('footerTagline', 'Footer line under the logo', { description: 'e.g. "Virtual Therapy for Adults in NYS & DE".' }),
     listOf('licenses', 'Licenses', [line('state', 'State'), line('license', 'License')], (i) =>
@@ -480,7 +480,7 @@ const privacy = page('privacy', 'Privacy Policy', 'privacy', [
 ]);
 
 const contact = page('contact', 'Contact', 'contact', [
-  group('message', '"Send a message" card', [line('heading', 'Heading'), box('text', 'Text')]),
+  group('message', '"Send a Message" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('schedule', '"Schedule an appointment" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group(
     'psychologyToday',

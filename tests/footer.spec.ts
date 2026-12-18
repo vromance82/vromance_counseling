@@ -126,7 +126,7 @@ for (const [name, size] of [
       expect(Math.round(gap)).toBeLessThanOrEqual(0);
     });
 
-    test('the floating Send a message button never covers the credit', async ({ page }) => {
+    test('the floating Send a Message button never covers the credit', async ({ page }) => {
       await page.goto('/meet-vanessa');
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       const button = (await page.locator('a.message-button').boundingBox())!;

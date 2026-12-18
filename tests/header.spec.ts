@@ -92,7 +92,7 @@ test.describe('desktop menu', () => {
     const schedule = panel.getByRole('link', { name: 'Schedule an Appointment' });
     await expect(schedule).toHaveAttribute('href', SITE.scheduleUrl);
     expect((await schedule.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(panel.getByRole('link', { name: 'What to expect' })).toHaveAttribute('href', '/getting-started');
+    await expect(panel.getByRole('link', { name: 'What to Expect' })).toHaveAttribute('href', '/getting-started');
   });
 
   test('open dropdowns stay inside the window and pass contrast', async ({ page }) => {

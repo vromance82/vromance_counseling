@@ -253,3 +253,34 @@ test('Meet Vanessa keeps its "Fun Fact" card heading', async ({ page }) => {
   await page.goto('/meet-vanessa');
   await expect(page.getByRole('heading', { level: 2, name: 'Fun Fact' })).toBeVisible();
 });
+
+// Vanessa wants every label and title in title case, e.g. "Getting
+// Started", "Crisis Resources" (#53). Short joining words (and, of,
+// with…) stay lowercase, as in her own titles. FAQ questions are
+// sentences, so they aren't checked.
+const MINOR = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'is', 'of', 'on', 'or', 'the', 'to', 'with']);
+const notTitleCase = (label: string) =>
+  label
+    .split(/\s+/)
+    .filter((w) => /^[“"(]?[a-z]/.test(w))
+    .some((w) => !MINOR.has(w.replace(/[^a-z]/gi, '').toLowerCase()) || w === label.split(/\s+/)[0]);
+
+test('labels and titles are in title case on every page', async ({ page }) => {
+  const found: string[] = [];
+  for (const path of pages) {
+    await page.goto(path);
+    const labels = await page
+      .locator(
+        'main h1, main h2, main h3, nav a, nav button, .crisis-strip a, a.button, .message-button, footer h2, footer h3',
+      )
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const copy = el.cloneNode(true) as HTMLElement;
+          copy.querySelectorAll('.visually-hidden, [aria-hidden="true"]').forEach((n) => n.remove());
+          return copy.textContent!.replace(/\s+/g, ' ').trim();
+        }),
+      );
+    for (const label of labels) if (label && notTitleCase(label)) found.push(`${path}: ${label}`);
+  }
+  expect([...new Set(found)]).toEqual([]);
+});

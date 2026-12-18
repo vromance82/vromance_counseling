@@ -9,10 +9,10 @@ test.describe('on every page', () => {
     test(`${path} shows the crisis strip with call, text and resources links`, async ({ page }) => {
       await page.goto(path);
       await expect(strip(page)).toBeVisible();
-      await expect(strip(page)).toHaveText(/In crisis\?\s*Call or text 988/, { useInnerText: true });
+      await expect(strip(page)).toHaveText(/In crisis\?\s*Call or Text 988/, { useInnerText: true });
       await expect(strip(page).getByRole('link', { name: 'Call 988' })).toHaveAttribute('href', 'tel:988');
-      await expect(strip(page).getByRole('link', { name: 'text 988' })).toHaveAttribute('href', 'sms:988');
-      await expect(strip(page).getByRole('link', { name: 'Crisis resources' })).toHaveAttribute(
+      await expect(strip(page).getByRole('link', { name: 'Text 988' })).toHaveAttribute('href', 'sms:988');
+      await expect(strip(page).getByRole('link', { name: 'Crisis Resources' })).toHaveAttribute(
         'href',
         '/resources/crisis',
       );
@@ -50,7 +50,7 @@ for (const [name, size] of [
       expect(box.height).toBeLessThanOrEqual(name === 'desktop' ? 36 : 64);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
-      const failures = (await contrastFailures(page)).filter((f) => /In crisis|Call|text 988|Crisis resources/.test(f));
+      const failures = (await contrastFailures(page)).filter((f) => /In crisis|Call|Text 988|Crisis Resources/.test(f));
       expect(failures).toEqual([]);
     });
 
