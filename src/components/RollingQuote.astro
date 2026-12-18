@@ -140,6 +140,7 @@ const { text, author } = Astro.props;
 
   /* The moving line fades in and out at the edges of the page */
   .rolling-quote__window {
+    container-type: inline-size;
     overflow: hidden;
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   }
@@ -155,8 +156,11 @@ const { text, author } = Astro.props;
     animation-play-state: running;
   }
 
+  /* Each copy is at least as wide as the window, so on very wide screens
+     the next copy is already in view when the first slides away. */
   .rolling-quote__item {
     flex: none;
+    min-width: 100cqi;
     margin: 0;
     padding-inline-end: var(--space-3xl);
     white-space: nowrap;

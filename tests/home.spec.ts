@@ -244,6 +244,18 @@ test.describe('final walkthrough (#60)', () => {
       await expect(page.getByRole('button', { name: /moving quote/ })).toBeHidden();
     });
 
+    test('leaves no gap in the loop on very wide screens', async ({ page }) => {
+      for (const width of [1280, 2560, 3840]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        const [windowWidth, copyWidth] = await rolling(page).evaluate((el) => [
+          el.querySelector('.rolling-quote__window')!.getBoundingClientRect().width,
+          el.querySelector('.rolling-quote__item')!.getBoundingClientRect().width,
+        ]);
+        expect(copyWidth, `at ${width}px`).toBeGreaterThanOrEqual(windowWidth - 1);
+      }
+    });
+
     test('only the Home quote rolls', async ({ page }) => {
       await page.goto('/areas-of-support/parental-caregiver-wounds');
       await expect(page.locator('[data-rolling-quote]')).toHaveCount(0);
