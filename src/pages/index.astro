@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Button from '../components/Button.astro';
 import WaveDivider from '../components/WaveDivider.astro';
+import RollingQuote from '../components/RollingQuote.astro';
 import { uploadedImage } from '../lib/images';
 import { PRACTICE, SITE } from '../consts';
 import { HERO, INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../data/home';
@@ -71,8 +72,15 @@ const practiceSchema = {
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
   <section class="section telehealth" aria-labelledby="telehealth-title">
     <div class="container telehealth__inner">
-      <div class="stack">
-        <h2 id="telehealth-title">{TELEHEALTH.heading}</h2>
+      <div class="stack telehealth__text">
+        <h2 id="telehealth-title">
+          {
+            /* "New York & Delaware" never breaks across lines (#60) */
+            TELEHEALTH.heading
+              .split(/(New York & Delaware)/)
+              .map((part) => (part === 'New York & Delaware' ? <span class="nowrap">{part}</span> : part))
+          }
+        </h2>
         <ul class="telehealth__points">
           {
             TELEHEALTH.points.map((point) => (
@@ -96,12 +104,7 @@ const practiceSchema = {
 
   <WaveDivider from="var(--bg)" to="var(--color-surface)" />
   <section class="section section--surface" aria-label="Quote">
-    <figure class="container prose center quote-block">
-      <blockquote class="quote">
-        <p>“{QUOTE.text}”</p>
-      </blockquote>
-      <figcaption>{QUOTE.author}</figcaption>
-    </figure>
+    <RollingQuote text={QUOTE.text} author={QUOTE.author} />
   </section>
 
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
@@ -113,7 +116,7 @@ const practiceSchema = {
           alt={READY.photoAlt}
           formats={['avif', 'webp']}
           widths={[320, 480, 640, 960]}
-          sizes="22rem"
+          sizes="18rem"
           quality={70}
           class="ready__photo"
         />
@@ -144,6 +147,21 @@ const practiceSchema = {
   .signs h2,
   .telehealth h2 {
     margin-bottom: var(--space-m);
+  }
+
+  /* "New York & Delaware" stays on one line (#60). On narrow phones the
+     heading shrinks just enough for it to fit: the phrase is about 8.05
+     times as wide as the font size; 8.3 leaves a little room. */
+  .telehealth__text {
+    container-type: inline-size;
+  }
+
+  .telehealth h2 {
+    font-size: min(calc(var(--step-3) * 1.3), 100cqi / 8.3);
+  }
+
+  .telehealth h2 .nowrap {
+    white-space: nowrap;
   }
 
   /* The intro heading is one line on desktop (client request, #53): it
@@ -271,41 +289,24 @@ const practiceSchema = {
     }
   }
 
-  /* Quote */
-  .quote-block {
-    margin-block: 0;
-  }
-
-  .quote-block blockquote {
-    margin: 0 0 var(--space-s);
-  }
-
-  .quote-block blockquote p {
-    margin: 0;
-  }
-
-  .quote-block figcaption {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-sage-strong);
-  }
-
-  .quote-block figcaption::before {
-    content: '— ';
-  }
-
-  /* Ready to begin? */
+  /* Ready to begin? Narrower than the page and centered, with the heading
+     and buttons centered in their column (#60). */
   .ready {
     display: grid;
+    justify-items: center;
     gap: var(--space-l);
     align-items: center;
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .ready__text {
+    text-align: center;
   }
 
   .ready :global(.ready__photo) {
     width: 100%;
-    max-width: 22rem;
+    max-width: 18rem;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -320,6 +321,7 @@ const practiceSchema = {
   .ready__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-s);
     padding-top: var(--space-2xs);
   }
@@ -337,8 +339,8 @@ const practiceSchema = {
   /* Side by side only once the text column has room (not on tablets). */
   @media (min-width: 60rem) {
     .ready {
-      grid-template-columns: minmax(14rem, 22rem) 1fr;
-      gap: var(--space-2xl);
+      grid-template-columns: minmax(14rem, 18rem) 1fr;
+      gap: var(--space-xl);
     }
   }
 </style>

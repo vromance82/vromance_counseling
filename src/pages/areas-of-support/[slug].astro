@@ -16,14 +16,17 @@ export function getStaticPaths() {
 const { area } = Astro.props;
 const content = AREAS[area.slug];
 const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
+// These two pages have a centered title and intro (#60); the others stay
+// left-aligned with the cards below.
+const centered = ['self-worth-identity', 'relationships-boundaries'].includes(area.slug);
 ---
 
 <Base title={area.title} description={content.description}>
   <section class="section area-intro">
     {/* Left-aligned with the cards below; the text keeps a readable width */}
     <div class="container">
-      <header class="prose">
-        <h1>{content.heading ?? area.title}</h1>
+      <header class:list={['prose', { 'area-intro--center': centered }]}>
+        <h1 class:list={{ 'page-title--center': centered }}>{content.heading ?? area.title}</h1>
         {content.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
       </header>
 
@@ -75,12 +78,12 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
   <section class="section" aria-labelledby="ready-title">
     <div class="container stack">
-      <div class="panel--sage area-cta">
+      <div class="panel--sage cta-card">
         <div>
           <h2 id="ready-title">{AREAS_CTA.heading}</h2>
           {AREAS_CTA.text && <p class="lead">{AREAS_CTA.text}</p>}
         </div>
-        <div class="area-cta__actions">
+        <div class="cta-card__actions">
           <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
           <Button variant="secondary" class="button--on-sage" href="/getting-started">Getting Started</Button>
         </div>
@@ -117,6 +120,11 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     margin-bottom: 0;
   }
 
+  .area-intro--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
   .area-section {
     margin-top: var(--space-xl);
   }
@@ -151,14 +159,19 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     color: var(--color-terracotta);
   }
 
+  /* Smaller than other quotes and spread across the page, so it reads in
+     two lines on desktop (#60). Balanced (below), so the lines are even. */
   .area-quote {
-    max-width: 44rem;
+    max-width: var(--width-content);
     margin: var(--space-xl) auto 0;
+    font-size: var(--step-2);
     text-align: center;
   }
 
+  /* On the paragraph itself: the global p rule would otherwise override it */
   .area-quote p {
     margin: 0;
+    text-wrap: balance;
   }
 
   /* Five cards: three then two on wide screens, two columns on tablets,
@@ -188,49 +201,6 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     height: 2px;
     margin-bottom: var(--space-s);
     background: var(--color-terracotta);
-  }
-
-  /* Closing block */
-  .area-cta {
-    display: grid;
-    gap: var(--space-l);
-    align-items: center;
-  }
-
-  .area-cta h2 {
-    margin-bottom: var(--space-s);
-  }
-
-  .area-cta .lead {
-    max-width: 38rem;
-    margin-bottom: 0;
-  }
-
-  .area-cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-  }
-
-  .area-cta :global(.button--on-sage) {
-    border-color: var(--color-cream);
-    color: var(--color-cream);
-  }
-
-  .area-cta :global(.button--on-sage:hover) {
-    background: var(--color-cream);
-    color: var(--color-brown);
-  }
-
-  @media (min-width: 60rem) {
-    .area-cta {
-      grid-template-columns: 1fr auto;
-      gap: var(--space-2xl);
-    }
-
-    .area-cta__actions {
-      flex-direction: column;
-    }
   }
 
   /* Other areas */

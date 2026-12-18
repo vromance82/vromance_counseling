@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** Every visible piece of text that fails WCAG AA against its background. */
 export async function contrastFailures(page: Page) {
@@ -51,5 +51,21 @@ export async function contrastFailures(page: Page) {
       }
     }
     return failures;
+  });
+}
+
+/** How many lines of text an element (or the first match) takes up. */
+export async function lineCount(locator: Locator) {
+  return locator.first().evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    // Pieces of one line can sit a pixel or two apart (bold or nowrap
+    // spans), so tops closer than a quarter of the font size count as one.
+    const near = parseFloat(getComputedStyle(el).fontSize) / 4;
+    const tops = [...range.getClientRects()]
+      .filter((r) => r.width > 0)
+      .map((r) => r.top)
+      .sort((a, b) => a - b);
+    return tops.filter((top, i) => i === 0 || top - tops[i - 1] > near).length;
   });
 }

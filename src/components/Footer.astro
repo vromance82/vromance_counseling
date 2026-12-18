@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
           src={logo}
           formats={['avif', 'webp']}
           fallbackFormat="webp"
-          height={88}
+          height={64}
           densities={[1, 2]}
           quality={80}
           alt={`${SITE.shortName} home`}
@@ -123,15 +123,28 @@ const year = new Date().getFullYear();
     border-radius: 50%;
   }
 
+  /* In scale with the rest of the footer (#60) */
   .site-footer__logo :global(img) {
     width: auto;
-    height: 5.5rem;
+    height: 4rem;
   }
 
   .site-footer__tagline,
   .site-footer__practice {
     margin: 0;
     color: var(--text-muted);
+  }
+
+  /* The practice name fits on one line (#60): a touch smaller than the
+     footer text, and never wrapped on screens wide enough for it. */
+  .site-footer__practice {
+    font-size: 0.8125rem;
+  }
+
+  @media (min-width: 24rem) {
+    .site-footer__practice {
+      white-space: nowrap;
+    }
   }
 
   .site-footer__practice strong {
@@ -219,9 +232,10 @@ const year = new Date().getFullYear();
     flex: none;
   }
 
+  /* The brand column is wide enough for the practice name on one line */
   @media (min-width: 48rem) {
     .site-footer__inner {
-      grid-template-columns: minmax(16rem, 1fr) 2fr;
+      grid-template-columns: minmax(20rem, 1fr) 2fr;
     }
   }
 

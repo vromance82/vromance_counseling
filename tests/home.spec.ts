@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { PAGE_PATHS, SITE } from '../src/consts';
 import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../src/data/home';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 // Never load the real SimplePractice form from tests.
 test.beforeEach(async ({ page }) => {
@@ -56,9 +56,9 @@ test.describe('sections', () => {
     await expect(main(page).locator('.telehealth__points li')).toHaveText(TELEHEALTH.points.map((p) => p.text));
   });
 
-  test('"Insurance Accepted" links to the questions on Getting Started', async ({ page }) => {
+  test('"Insurances Accepted" links to the questions on Getting Started (#60)', async ({ page }) => {
     await page.goto('/');
-    await expect(main(page).getByRole('link', { name: 'Insurance Accepted (see FAQ’s)' })).toHaveAttribute(
+    await expect(main(page).getByRole('link', { name: 'Insurances Accepted (see FAQ’s)' })).toHaveAttribute(
       'href',
       '/getting-started#faq',
     );
@@ -170,4 +170,122 @@ test('the intro heading is one line on desktop and fits the page', async ({ page
     expect(box.textLeft, `${width}px`).toBeGreaterThanOrEqual(0);
     expect(box.textRight, `${width}px`).toBeLessThanOrEqual(box.page);
   }
+});
+
+test.describe('final walkthrough (#60)', () => {
+  test('"New York & Delaware" stays on one line in the telehealth heading', async ({ page }) => {
+    for (const width of [320, 375, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      await expect(page.locator('#telehealth-title')).toContainText('New York & Delaware');
+      expect(await lineCount(page.locator('#telehealth-title .nowrap')), `at ${width}px`).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('the "Let\u2019s Do This!" card is narrower, centered, with its heading centered', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const card = ready(page).locator('.ready');
+    const box = (await card.boundingBox())!;
+    const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(box.width).toBeLessThanOrEqual(832);
+    expect(Math.abs(box.x + box.width / 2 - pageWidth / 2)).toBeLessThanOrEqual(1);
+    await expect(card.locator('h2')).toHaveCSS('text-align', 'center');
+  });
+
+  test.describe('the quote rolls', () => {
+    const rolling = (page: Page) => page.locator('[data-rolling-quote]');
+    const offset = (page: Page) =>
+      rolling(page)
+        .locator('.rolling-quote__track')
+        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+    test('from left to right while it is on screen', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+      const before = await offset(page);
+      await page.waitForTimeout(600);
+      expect(await offset(page)).toBeGreaterThan(before);
+    });
+
+    test('stops when it scrolls off screen', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(rolling(page)).not.toHaveClass(/is-running/);
+    });
+
+    test('the pause button stops and restarts it', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      const pause = page.getByRole('button', { name: 'Pause the moving quote' });
+      await pause.click();
+      await expect(rolling(page)).not.toHaveClass(/is-running/);
+      const play = page.getByRole('button', { name: 'Play the moving quote' });
+      await expect(play).toHaveAttribute('aria-pressed', 'true');
+      await play.click();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+    });
+
+    test('screen readers get the quote once, as plain text', async ({ page }) => {
+      await page.goto('/');
+      await expect(rolling(page).locator('.rolling-quote__window')).toHaveAttribute('aria-hidden', 'true');
+      await expect(rolling(page).locator('blockquote')).toHaveCount(1);
+    });
+
+    test('with reduced motion, the quote stays still', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await expect(rolling(page).locator('.rolling-quote__window')).toBeHidden();
+      await expect(rolling(page).locator('blockquote')).toBeVisible();
+      await expect(page.getByRole('button', { name: /moving quote/ })).toBeHidden();
+    });
+
+    test('leaves no gap in the loop on very wide screens', async ({ page }) => {
+      for (const width of [1280, 2560, 3840]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        const [windowWidth, copyWidth] = await rolling(page).evaluate((el) => [
+          el.querySelector('.rolling-quote__window')!.getBoundingClientRect().width,
+          el.querySelector('.rolling-quote__item')!.getBoundingClientRect().width,
+        ]);
+        expect(copyWidth, `at ${width}px`).toBeGreaterThanOrEqual(windowWidth - 1);
+      }
+    });
+
+    test('the window is always covered where the loop restarts, even with a short quote', async ({ page }) => {
+      for (const width of [1280, 3840]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        for (const short of [false, true]) {
+          const gaps = await rolling(page).evaluate((el, short) => {
+            if (short) {
+              for (const item of el.querySelectorAll('.rolling-quote__item')) item.textContent = '“Short.”';
+            }
+            const win = el.querySelector('.rolling-quote__window')!.getBoundingClientRect();
+            const track = el.querySelector<HTMLElement>('.rolling-quote__track')!;
+            const [first, second] = el.querySelectorAll('.rolling-quote__item');
+            track.style.animation = 'none';
+            // The two ends of the loop: the start (shifted left by one copy)
+            // and the end (back at 0), which look the same when it restarts.
+            return ['translateX(-50%)', 'translateX(0)'].map((transform) => {
+              track.style.transform = transform;
+              const covering = transform === 'translateX(0)' ? first : second;
+              const box = covering.getBoundingClientRect();
+              return Math.max(0, box.left - win.left) + Math.max(0, win.right - box.right);
+            });
+          }, short);
+          expect(gaps, `at ${width}px${short ? ', short quote' : ''}`).toEqual([0, 0]);
+        }
+      }
+    });
+
+    test('only the Home quote rolls', async ({ page }) => {
+      await page.goto('/areas-of-support/parental-caregiver-wounds');
+      await expect(page.locator('[data-rolling-quote]')).toHaveCount(0);
+    });
+  });
 });

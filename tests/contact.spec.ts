@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { SITE } from '../src/consts';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 const PATH = '/contact';
 const main = (page: import('@playwright/test').Page) => page.locator('#main');
@@ -81,4 +81,14 @@ test('on desktop, the three options sit side by side', async ({ page }) => {
     .locator('.contact-option')
     .evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
+});
+
+test('the warning has no full stop and reads as one line from tablet width (#60)', async ({ page }) => {
+  for (const width of [768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PATH);
+    const title = page.locator('.notice__title');
+    await expect(title).toHaveText('This website and its contact form are not monitored for emergencies');
+    expect(await lineCount(title), `at ${width}px`).toBe(1);
+  }
 });

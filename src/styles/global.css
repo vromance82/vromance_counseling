@@ -408,6 +408,44 @@ blockquote {
   color: var(--color-sage-strong);
 }
 
+/* "Let's Do This!" closing card on Meet Vanessa and the Areas pages (#60):
+   centered and only as wide as it needs to be, so there's no large empty
+   green area beside the heading. */
+.cta-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-m);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-block: var(--space-l);
+  text-align: center;
+}
+
+.cta-card h2 {
+  margin: 0;
+}
+
+.cta-card .lead {
+  margin: 0;
+}
+
+.cta-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+.cta-card .button--on-sage {
+  border-color: var(--color-cream);
+  color: var(--color-cream);
+}
+
+.cta-card .button--on-sage:hover {
+  background: var(--color-cream);
+  color: var(--color-brown);
+}
+
 .rounded {
   border-radius: var(--radius-l);
   overflow: hidden;

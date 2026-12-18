@@ -53,9 +53,9 @@ test('website links are clean https links to the right places', async ({ page })
   expect(hrefs).toContain('https://www.nyscadv.org/');
 });
 
-test('the heading is "Key Community Supports", with no label above it (#51)', async ({ page }) => {
+test('the heading is "Community Supports", with no label above it (#51, #60)', async ({ page }) => {
   await page.goto(PATH);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Key Community Supports');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Community Supports');
   await expect(page.locator('.community-intro .eyebrow')).toHaveCount(0);
   for (const el of await page.locator('.community-intro, section.state').all()) {
     await expect(el).toHaveCSS('text-align', 'center');
