@@ -154,7 +154,7 @@ const paragraphBlock: Template = {
 // ---------- Collections ----------
 
 const AREAS = [
-  { value: 'parental-childhood-wounds', label: 'Parental & Childhood Wounds' },
+  { value: 'parental-caregiver-wounds', label: 'Parental & Caregiver Wounds' },
   { value: 'self-worth-identity', label: 'Self-Worth & Identity' },
   { value: 'relationships-boundaries', label: 'Relationships & Boundaries' },
   { value: 'emotional-wellness-life-transitions', label: 'Emotional Wellness & Life Transitions' },
@@ -171,9 +171,9 @@ const settings = page(
       description: 'One sentence about the practice, shown in search results and when the site is shared.',
     }),
     href('scheduleUrl', 'Schedule an Appointment link'),
-    href('contactWidgetUrl', 'Send a message form'),
+    href('contactWidgetUrl', 'Send a Message form'),
     href('psychologyTodayUrl', 'Psychology Today profile'),
-    line('telehealth', 'Telehealth line', { description: 'Shown in the footer and on Contact, e.g. "Telehealth Only".' }),
+    line('footerTagline', 'Footer line under the logo', { description: 'e.g. "Virtual Therapy for Adults in NYS & DE".' }),
     listOf('licenses', 'Licenses', [line('state', 'State'), line('license', 'License')], (i) =>
       [i.state, i.license].filter(Boolean).join(': '),
     ),
@@ -189,7 +189,7 @@ const settings = page(
 
 const home = page('home', 'Home', 'home', [
   group('hero', 'Top of the page', [
-    line('title', 'Headline', { description: 'Each sentence starts a new line on large screens.' }),
+    line('title', 'Headline', { description: 'One line on computers; each sentence starts a new line on phones.' }),
     box('subtitle', 'Subtitle'),
   ], 'The video behind the headline is changed by Doable, not here.'),
   group('intro', 'Introduction', [line('heading', 'Heading'), paragraphs('text', 'Text')]),
@@ -213,12 +213,29 @@ const home = page('home', 'Home', 'home', [
       (i) => i.title,
     ),
   ]),
-  group('telehealth', 'Telehealth', [
-    line('heading', 'Heading'),
-    paragraphs('text', 'Text', 'Your licenses are listed beside it, from "Practice details & links".'),
-  ]),
+  group(
+    'telehealth',
+    'Telehealth',
+    [
+      line('heading', 'Heading'),
+      listOf(
+        'points',
+        'Bullet points',
+        [
+          line('text', 'Text'),
+          {
+            ...href('href', 'Link'),
+            required: false,
+            description: `Optional: makes the point a link, e.g. /getting-started#faq for the questions. ${LINK_HELP}`,
+          } as TinaField,
+        ],
+        (i) => i.text,
+      ),
+    ],
+    'Your licenses are listed beside it, from "Practice details & links".',
+  ),
   group('quote', 'Quote', [box('text', 'Quote', { description: 'Without quotation marks: the site adds them.' }), line('author', 'Author')]),
-  group('ready', '"Ready to Begin?" box', [line('heading', 'Heading'), box('text', 'Text', optionalText), ...photo('Shown beside the heading.')]),
+  group('ready', 'Closing box', [line('heading', 'Heading'), box('text', 'Text', optionalText), ...photo('Shown beside the heading.')]),
 ]);
 
 const meetVanessa = page('meetVanessa', 'Meet Vanessa', 'meet-vanessa', [
@@ -252,7 +269,32 @@ const areas: Collection = {
           value && value.trim().length > 160 ? `${value.trim().length} characters: please shorten to 160.` : undefined,
       },
     } as TinaField,
-    box('intro', 'Introduction'),
+    line('heading', 'Page title', {
+      required: false,
+      description: 'Optional, e.g. "What Are Parental & Caregiver Wounds?". Empty: the page\'s name from the menu.',
+    }),
+    paragraphs('intro', 'Introduction', 'The first paragraph is larger.'),
+    listOf(
+      'sections',
+      'Sections',
+      [
+        line('heading', 'Heading'),
+        { ...paragraphs('text', 'Text', 'Optional.'), required: false } as TinaField,
+        listOf(
+          'items',
+          'List',
+          [
+            line('term', 'Bold start', { required: false, description: 'Optional, e.g. "Parentification". Shown in bold before the text.' }),
+            box('text', 'Text'),
+          ],
+          (i) => i.term || i.text?.slice(0, 60),
+          'Optional.',
+        ),
+      ],
+      (i) => i.heading,
+      'Optional: shown between the introduction and "Areas we may explore".',
+    ),
+    box('quote', 'Quote', { required: false, description: 'Optional. Without quotation marks: the site adds them.' }),
     listOf('items', 'Areas we may explore', [line('title', 'Title'), box('text', 'Text')], (i) => i.title),
   ],
 };
@@ -266,7 +308,11 @@ const areasShared = page(
 
 const gettingStarted = page('gettingStarted', 'Getting Started', 'getting-started', [
   group('intro', 'Top of the page', [line('heading', 'Heading'), box('lead', 'Introduction')]),
-  group('therapy', 'Individual therapy', [line('heading', 'Heading'), box('text', 'Text'), bullets('features', 'Bullet points')]),
+  group('therapy', 'Individual therapy', [
+    line('heading', 'Heading'),
+    box('text', 'Text', { required: false, description: 'Optional. Shown above the bullet points.' }),
+    bullets('features', 'Bullet points'),
+  ]),
   line('faqHeading', 'Questions heading'),
   listOf(
     'faqs',
@@ -434,12 +480,14 @@ const privacy = page('privacy', 'Privacy Policy', 'privacy', [
 ]);
 
 const contact = page('contact', 'Contact', 'contact', [
-  group('message', '"Send a message" card', [line('heading', 'Heading'), box('text', 'Text')]),
+  group('message', '"Send a Message" card', [line('heading', 'Heading'), box('text', 'Text')]),
   group('schedule', '"Schedule an appointment" card', [line('heading', 'Heading'), box('text', 'Text')]),
-  group('psychologyToday', 'Psychology Today card', [line('heading', 'Heading'), box('text', 'Text')]),
-  box('practiceText', 'Telehealth text', {
-    description: 'Shown under "Telehealth Only". The emergency notice below it stays fixed.',
-  }),
+  group(
+    'psychologyToday',
+    'Psychology Today card',
+    [line('heading', 'Heading'), box('text', 'Text')],
+    'The emergency notice under the cards stays fixed.',
+  ),
 ]);
 
 export default defineConfig({

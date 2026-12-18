@@ -1,7 +1,7 @@
 // Meet Vanessa page, from content/pages/meet-vanessa.json (edited in
 // TinaCMS). The client's words from the brief (she reviews them in #24).
 import data from '../../content/pages/meet-vanessa.json' with { type: 'json' };
-import { list, load, paragraphs, photo, text, z } from './schema';
+import { list, load, optionalText, paragraphs, photo, text, z } from './schema';
 
 const about = load(
   'pages/meet-vanessa.json',
@@ -18,7 +18,7 @@ const about = load(
     }),
     funFact: z.object({ heading: text, text }),
     // The text under the title is optional: the client removed it (#51).
-    cta: z.object({ heading: text, text: z.string().trim().optional() }),
+    cta: z.object({ heading: text, text: optionalText }),
   }),
   data,
 );

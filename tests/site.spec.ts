@@ -144,14 +144,35 @@ test.describe('landmarks', () => {
   }
 });
 
-// Walkthrough requests (#51): the menu says "Getting Started / FAQ", and
-// page titles sit on one line in the Great Vibes script on a desktop screen.
-test('the menu links to Getting Started / FAQ', async ({ page }) => {
+// Menu labels from the client (#51, #53), and page titles on one line in
+// the Great Vibes script on a desktop screen.
+test('the menu links to Getting Started/FAQ’s and What is Trauma?', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Getting Started / FAQ', exact: true }),
-  ).toHaveAttribute('href', '/getting-started');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.getByRole('link', { name: 'Getting Started/FAQ’s', exact: true })).toHaveAttribute(
+    'href',
+    '/getting-started',
+  );
+  await nav.getByRole('button', { name: 'Resources' }).click();
+  await expect(nav.getByRole('link', { name: 'What is Trauma?', exact: true })).toHaveAttribute(
+    'href',
+    '/resources/trauma',
+  );
+});
+
+test('the menu fits on one line from 1024px', async ({ page }) => {
+  for (const width of [1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const tops = await page
+      .getByRole('navigation', { name: 'Main' })
+      .locator(':scope > ul > li')
+      .evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `${width}px`).toBe(1);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
+  }
 });
 
 test.describe('page titles on desktop', () => {
@@ -198,13 +219,13 @@ test('the script font is self-hosted and preloaded', async ({ page }) => {
   expect(await preload.getAttribute('href')).toMatch(/^\//);
 });
 
-// Walkthrough follow-up (#51): the "Ready to Begin?" boxes have only the
-// heading and the buttons, no text under the heading.
+// The closing boxes say "Let’s Do This!" (#53), with only the heading and
+// the buttons, no text under the heading (#51).
 for (const path of ['/', '/meet-vanessa', ...AREAS_OF_SUPPORT.map((a) => `/areas-of-support/${a.slug}`)]) {
-  test(`${path}: "Ready to Begin?" has no text under the heading`, async ({ page }) => {
+  test(`${path}: "Let’s Do This!" has no text under the heading`, async ({ page }) => {
     await page.goto(path);
     const heading = page.locator('#ready-title');
-    await expect(heading).toHaveText('Ready to Begin?');
+    await expect(heading).toHaveText('Let’s Do This!');
     const box = heading.locator('xpath=..');
     await expect(box.locator('p')).toHaveCount(0);
     await expect(box.locator('xpath=..').getByRole('link', { name: 'Schedule an Appointment' })).toBeVisible();
@@ -231,4 +252,35 @@ for (const path of pages) {
 test('Meet Vanessa keeps its "Fun Fact" card heading', async ({ page }) => {
   await page.goto('/meet-vanessa');
   await expect(page.getByRole('heading', { level: 2, name: 'Fun Fact' })).toBeVisible();
+});
+
+// Vanessa wants every label and title in title case, e.g. "Getting
+// Started", "Crisis Resources" (#53). Short joining words (and, of,
+// with…) stay lowercase, as in her own titles. FAQ questions are
+// sentences, so they aren't checked.
+const MINOR = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'is', 'of', 'on', 'or', 'the', 'to', 'with']);
+const notTitleCase = (label: string) =>
+  label
+    .split(/\s+/)
+    .filter((w) => /^[“"(]?[a-z]/.test(w))
+    .some((w) => !MINOR.has(w.replace(/[^a-z]/gi, '').toLowerCase()) || w === label.split(/\s+/)[0]);
+
+test('labels and titles are in title case on every page', async ({ page }) => {
+  const found: string[] = [];
+  for (const path of pages) {
+    await page.goto(path);
+    const labels = await page
+      .locator(
+        'main h1, main h2, main h3, nav a, nav button, .crisis-strip a, .crisis-strip__inner > span:first-child, a.button, .message-button, footer h2, footer h3',
+      )
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const copy = el.cloneNode(true) as HTMLElement;
+          copy.querySelectorAll('.visually-hidden, [aria-hidden="true"]').forEach((n) => n.remove());
+          return copy.textContent!.replace(/\s+/g, ' ').trim();
+        }),
+      );
+    for (const label of labels) if (label && notTitleCase(label)) found.push(`${path}: ${label}`);
+  }
+  expect([...new Set(found)]).toEqual([]);
 });

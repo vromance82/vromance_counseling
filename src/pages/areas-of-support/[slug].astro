@@ -1,6 +1,7 @@
 ---
-// Areas of Support (#14): one template for the four pages. Intro, the five
-// "Areas we may explore", a closing block pointing to Getting Started and
+// Areas of Support (#14): one template for the four pages. Intro, any extra
+// sections and a quote (Parental & Caregiver Wounds has them, #53), the
+// "Areas we may explore" cards, a closing block pointing to Getting Started and
 // the Schedule link, then links to the other three areas.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
@@ -20,12 +21,38 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
 <Base title={area.title} description={content.description}>
   <section class="section area-intro">
     {/* Left-aligned with the cards below; the text keeps a readable width */}
-    <header class="container">
-      <div class="prose">
-        <h1>{area.title}</h1>
-        <p class="lead">{content.intro}</p>
-      </div>
-    </header>
+    <div class="container">
+      <header class="prose">
+        <h1>{content.heading ?? area.title}</h1>
+        {content.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
+      </header>
+
+      {
+        content.sections.map((section) => (
+          <section class="prose area-section">
+            <h2 class="heading-serif">{section.heading}</h2>
+            {section.paragraphs.map((text) => <p>{text}</p>)}
+            {section.items.length > 0 && (
+              <ul class="area-section__list">
+                {section.items.map((item) => (
+                  <li>
+                    {item.term && <strong>{item.term}:</strong>} {item.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+
+      {
+        content.quote && (
+          <blockquote class="quote area-quote">
+            <p>“{content.quote}”</p>
+          </blockquote>
+        )
+      }
+    </div>
   </section>
 
   <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
@@ -86,7 +113,51 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     margin-bottom: var(--space-m);
   }
 
-  .area-intro .lead {
+  .area-intro header > :last-child {
+    margin-bottom: 0;
+  }
+
+  .area-section {
+    margin-top: var(--space-xl);
+  }
+
+  .area-section h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+
+  /* On desktop a section heading stays on one line (client request, #53):
+     like the page titles, it may run wider than the text column under it,
+     but never wider than the page; a heading too long even for that still
+     wraps. */
+  @media (min-width: 64rem) {
+    .area-section h2 {
+      width: max-content;
+      max-width: min(var(--width-content), 100vw - 2 * var(--gutter));
+    }
+  }
+
+  .area-section > :last-child {
+    margin-bottom: 0;
+  }
+
+  .area-section__list {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-left: 1.2em;
+  }
+
+  .area-section__list li::marker {
+    color: var(--color-terracotta);
+  }
+
+  .area-quote {
+    max-width: 44rem;
+    margin: var(--space-xl) auto 0;
+    text-align: center;
+  }
+
+  .area-quote p {
     margin: 0;
   }
 

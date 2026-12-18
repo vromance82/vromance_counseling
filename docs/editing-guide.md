@@ -8,9 +8,10 @@ yourself, without any code.
 1. Go to **vanessaromancecounseling.com/admin**.
 2. Log in with your TinaCloud email and password.
 3. Open the menu (the **☰** button, top left). It lists every part of your
-   site: Home, Meet Vanessa, Areas of Support, Getting Started, Crisis
-   Resources, Community Supports, Trauma, No Surprises Act, Privacy Policy,
-   Contact, and **Practice details & links**.
+   site: Home, Meet Vanessa, Areas of Support pages, Areas of Support: shared
+   text, Getting Started, Crisis Resources, Community Supports, Trauma, No
+   Surprises Act, Privacy Policy, Contact, and **Practice details & links**
+   (including the line under your logo in the footer).
 
 ## Change some text
 
@@ -31,11 +32,18 @@ your site to see it.
   call, use `tel:` and the number with the country code, e.g.
   `tel:+15855550123`. For a text message, use `sms:`, e.g. `sms:988`.
 - Required fields can't be left empty: the editor will tell you if one is.
+  Fields marked **Optional** can be cleared: the page then leaves them out.
+- **Areas of Support pages** each have an optional **Page title** (if empty,
+  the page uses its name, e.g. "Self-Worth & Identity"), optional
+  **Sections** (a heading, text and a list, with an optional bold term on
+  each point) and an optional **Quote**.
+- **Home, Telehealth:** each bullet point can be a link. Leave **Link**
+  empty for plain text.
 
 ## Change a photo
 
-1. Open the section with the photo (Home: **"Ready to begin?" box**, or the
-   top of **Meet Vanessa**).
+1. Open the section with the photo (Home: the **Closing box** at the bottom
+   of the page, or the top of **Meet Vanessa**).
 2. Click the photo, then **Upload** to add a new one, or pick one you've
    uploaded before.
 3. Update the **Photo description**: a few words describing the photo for

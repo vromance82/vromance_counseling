@@ -14,8 +14,8 @@ import { TRAUMA } from '../../data/trauma';
   description="How trauma can show up in everyday life, how past experiences shape present patterns, and what trauma-informed therapy looks like."
 >
   <section class="section trauma-intro">
-    <div class="container prose">
-      <h1 class="page-title--center">{TRAUMA.heading}</h1>
+    <div class="container prose align-start">
+      <h1>{TRAUMA.heading}</h1>
       <p class="lead trauma-intro__subtitle">{TRAUMA.subtitle}</p>
       {TRAUMA.intro.map((text) => <p>{text}</p>)}
     </div>
@@ -23,7 +23,7 @@ import { TRAUMA } from '../../data/trauma';
 
   <WaveDivider from="var(--bg)" to="var(--color-surface)" variant="layered" />
   <div class="section section--surface">
-    <article class="container prose trauma-article">
+    <article class="container prose trauma-article align-start">
       {
         TRAUMA.sections.map((section) => (
           <section id={section.id} aria-labelledby={`${section.id}-title`}>
@@ -48,8 +48,9 @@ import { TRAUMA } from '../../data/trauma';
           </section>
         ))
       }
-      <p class="closing-line">{TRAUMA.closingLine}</p>
     </article>
+    {/* Set apart: centered on the page, larger (#53) */}
+    <p class="container closing-line">{TRAUMA.closingLine}</p>
   </div>
 
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
@@ -85,7 +86,7 @@ import { TRAUMA } from '../../data/trauma';
             rel="noopener"
             data-booking-open
           >
-            Send a message
+            Send a Message
           </Button>
         </div>
       </div>
@@ -96,12 +97,6 @@ import { TRAUMA } from '../../data/trauma';
 <style>
   .trauma-intro h1 {
     margin-bottom: var(--space-s);
-  }
-
-  /* The one-line title is centered over the column, so its subtitle is
-     too (#51) */
-  .trauma-intro__subtitle {
-    text-align: center;
   }
 
   .trauma-intro__subtitle {
@@ -117,7 +112,6 @@ import { TRAUMA } from '../../data/trauma';
 
   /* Long-form rhythm: roomy lines, clear breaks between sections */
   .trauma-article {
-    margin-inline: auto;
     line-height: 1.75;
   }
 
@@ -175,9 +169,11 @@ import { TRAUMA } from '../../data/trauma';
   }
 
   .closing-line {
-    margin: var(--space-2xl) 0 0;
+    max-width: 46rem;
+    margin: var(--space-2xl) auto 0;
     font-family: var(--font-heading);
-    font-size: var(--step-2);
+    font-size: var(--step-3);
+    text-align: center;
     font-style: italic;
     line-height: 1.35;
     text-wrap: balance;
@@ -186,7 +182,6 @@ import { TRAUMA } from '../../data/trauma';
   /* Resources and CTA. Resources line up with the article above. */
   .trauma-resources {
     width: 100%;
-    margin-inline: auto;
   }
 
   .trauma-resources ul {

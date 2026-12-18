@@ -11,7 +11,6 @@ export const CONTACT = load(
     message: card,
     schedule: card,
     psychologyToday: card,
-    practiceText: text,
   }),
   data,
 );

@@ -17,12 +17,12 @@ test.describe('on every page', () => {
 });
 
 test.describe('content', () => {
-  test('shows the practice name, telehealth licences and copyright year', async ({ page }) => {
+  // Under the logo and the practice name (#53): her line, no telehealth line.
+  test('shows the tagline, the practice name and copyright year', async ({ page }) => {
     await page.goto('/');
-    await expect(footer(page)).toContainText(SITE.name);
-    await expect(footer(page)).toContainText('Telehealth Only');
-    await expect(footer(page)).toContainText('New York (LMHC)');
-    await expect(footer(page)).toContainText('Delaware (LPCMH)');
+    await expect(footer(page).locator('.site-footer__tagline')).toHaveText('Virtual Therapy for Adults in NYS & DE');
+    await expect(footer(page).locator('.site-footer__practice')).toHaveText(SITE.name);
+    await expect(footer(page)).not.toContainText('Telehealth Only');
     await expect(footer(page)).toContainText(`© ${new Date().getFullYear()} ${SITE.name}`);
   });
 
@@ -126,7 +126,7 @@ for (const [name, size] of [
       expect(Math.round(gap)).toBeLessThanOrEqual(0);
     });
 
-    test('the floating Send a message button never covers the credit', async ({ page }) => {
+    test('the floating Send a Message button never covers the credit', async ({ page }) => {
       await page.goto('/meet-vanessa');
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       const button = (await page.locator('a.message-button').boundingBox())!;

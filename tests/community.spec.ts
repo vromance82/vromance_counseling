@@ -11,10 +11,10 @@ test('each state has its four groups and every resource from the brief', async (
     const section = page.locator(`section#${state.id}`);
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(state.name);
     await expect(section.getByRole('heading', { level: 3 })).toHaveText([
-      'Community support & basic needs',
-      'Mental health & substance use',
-      'Domestic violence & sexual assault',
-      'Additional support',
+      'Community Support',
+      'Mental Health & Substance Use',
+      'Domestic Violence & Sexual Assault',
+      'Additional Support',
     ]);
     const names = state.groups.flatMap((g) => g.resources.map((r) => r.name));
     await expect(section.getByRole('heading', { level: 4 })).toHaveText(names);

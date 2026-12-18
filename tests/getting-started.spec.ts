@@ -6,11 +6,13 @@ import { contrastFailures } from './helpers';
 const PATH = '/getting-started';
 const items = (page: import('@playwright/test').Page) => page.locator('#faq details');
 
-test('the Individual Therapy card shows its text, features and Schedule link', async ({ page }) => {
+test('the Individual Therapy card shows its points and Schedule link', async ({ page }) => {
   await page.goto(PATH);
   const card = page.getByRole('article', { name: INDIVIDUAL_THERAPY.heading });
-  await expect(card).toContainText(INDIVIDUAL_THERAPY.text);
-  for (const feature of INDIVIDUAL_THERAPY.features) await expect(card).toContainText(feature);
+  if (INDIVIDUAL_THERAPY.text) await expect(card).toContainText(INDIVIDUAL_THERAPY.text);
+  // The client's update (#53) is three points and no text above them.
+  await expect(card.locator('li')).toHaveText(INDIVIDUAL_THERAPY.features);
+  expect(INDIVIDUAL_THERAPY.features).toHaveLength(3);
   await expect(card.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
 });
 
@@ -73,7 +75,7 @@ test('has FAQ structured data matching the questions on the page', async ({ page
 
 test('offers a message link for other questions', async ({ page }) => {
   await page.goto(PATH);
-  await expect(page.locator('.faq__more').getByRole('link', { name: 'Send a message' })).toHaveAttribute(
+  await expect(page.locator('.faq__more').getByRole('link', { name: 'Send a Message' })).toHaveAttribute(
     'data-booking-open',
   );
 });
@@ -102,3 +104,13 @@ for (const [name, size] of [
     });
   });
 }
+
+// Vanessa's wording for the fee (#53).
+test('the fee answer gives the price, session length and payment options', async ({ page }) => {
+  await page.goto(PATH);
+  const fee = items(page).filter({ has: page.locator('summary', { hasText: 'How much do you charge?' }) });
+  await fee.locator('summary').click();
+  await expect(fee.locator('.faq__answer')).toHaveText(
+    'My fee is $175 for a 50-60 minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).',
+  );
+});

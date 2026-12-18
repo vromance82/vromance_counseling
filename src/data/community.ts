@@ -2,7 +2,7 @@
 // TinaCMS). The client's copy from the brief, with link fixes (checked
 // 2026-12-02, see #17).
 import data from '../../content/pages/community.json' with { type: 'json' };
-import { href, link, list, load, text, z } from './schema';
+import { href, link, list, load, optionalText, text, z } from './schema';
 
 export type ResourceAction = { label: string; href: string };
 export type Resource = {
@@ -23,7 +23,7 @@ export type StateResources = {
 
 const resource = z.object({
   name: text,
-  description: z.string().trim().optional(),
+  description: optionalText,
   contacts: list(z.object({ label: text, href })),
   // The editor can leave an empty object behind when the link is cleared.
   link: z.preprocess(

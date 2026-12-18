@@ -52,7 +52,7 @@ test('helpful resources are clean links to the right sites', async ({ page }) =>
   expect(hrefs.some((h) => h.includes('mentalhealth.org'))).toBe(false);
 });
 
-test('ends with a gentle Schedule / Send a message block', async ({ page }) => {
+test('ends with a gentle Schedule / Send a Message block', async ({ page }) => {
   await page.goto(PATH);
   const cta = page.locator('.trauma-cta');
   // The client dropped the heading and the first sentence (#51)
@@ -61,7 +61,7 @@ test('ends with a gentle Schedule / Send a message block', async ({ page }) => {
   await expect(cta).not.toContainText('We can move at your pace');
   await expect(cta).toContainText(/^\s*If you’d like to talk about whether trauma-informed therapy is right for you/);
   await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
-  await expect(cta.getByRole('link', { name: 'Send a message' })).toHaveAttribute('data-booking-open');
+  await expect(cta.getByRole('link', { name: 'Send a Message' })).toHaveAttribute('data-booking-open');
 });
 
 test('the article keeps a readable line length on desktop', async ({ page }) => {
@@ -88,3 +88,40 @@ for (const [name, size] of [
     });
   });
 }
+
+// Client edits round 2 (#53)
+test.describe('layout on desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the text starts at the left of the page, in line with the logo', async ({ page }) => {
+    await page.goto(PATH);
+    const logo = (await page.locator('header a[href="/"]').first().boundingBox())!;
+    for (const sel of ['.trauma-intro .prose', '.trauma-article']) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(Math.abs(box.x - logo.x), sel).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('the closing line is centered on the page and larger than the text', async ({ page }) => {
+    await page.goto(PATH);
+    const line = page.locator('.closing-line');
+    const { center, align, size, body } = await line.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const p = document.querySelector('.trauma-article p')!;
+      return {
+        center: r.left + r.width / 2,
+        align: getComputedStyle(el).textAlign,
+        size: parseFloat(getComputedStyle(el).fontSize),
+        body: parseFloat(getComputedStyle(p).fontSize),
+      };
+    });
+    expect(Math.abs(center - 640)).toBeLessThanOrEqual(10);
+    expect(align).toBe('center');
+    expect(size).toBeGreaterThan(body * 1.5);
+  });
+});
+
+test('the intro no longer has the "Understanding these patterns" paragraph', async ({ page }) => {
+  await page.goto(PATH);
+  await expect(page.locator('#main')).not.toContainText('Understanding these patterns is not about blaming yourself');
+});

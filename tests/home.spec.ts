@@ -14,10 +14,16 @@ const main = (page: Page) => page.locator('main');
 const ready = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: READY.heading }) });
 
 test.describe('sections', () => {
+  // The cards come straight after the hero, then the intro (#53).
   test('come in order below the hero', async ({ page }) => {
     await page.goto('/');
     const headings = await main(page).locator('h2').allTextContents();
-    expect(headings.map((h) => h.trim())).toEqual([INTRO.heading, SIGNS.heading, TELEHEALTH.heading, READY.heading]);
+    expect(headings.map((h) => h.trim())).toEqual([SIGNS.heading, INTRO.heading, TELEHEALTH.heading, READY.heading]);
+  });
+
+  test('the cards and the intro have no periods at the end (#53)', () => {
+    for (const point of SIGNS.cards.flatMap((c) => c.points)) expect(point).not.toMatch(/\.$/);
+    for (const text of INTRO.paragraphs) expect(text).not.toMatch(/[^.]\.$/);
   });
 
   test('the intro shows the client’s three paragraphs', async ({ page }) => {
@@ -40,14 +46,22 @@ test.describe('sections', () => {
     }
   });
 
-  test('telehealth lists both states and licences', async ({ page }) => {
+  test('telehealth lists its points and both states and licences', async ({ page }) => {
     await page.goto('/');
     const states = page.getByRole('list', { name: 'Licensed in' });
     for (const state of TELEHEALTH.states) {
       await expect(states.getByText(state.name)).toBeVisible();
       await expect(states.getByText(state.license, { exact: true })).toBeVisible();
     }
-    for (const text of TELEHEALTH.paragraphs) await expect(main(page).getByText(text)).toBeVisible();
+    await expect(main(page).locator('.telehealth__points li')).toHaveText(TELEHEALTH.points.map((p) => p.text));
+  });
+
+  test('"Insurance Accepted" links to the questions on Getting Started', async ({ page }) => {
+    await page.goto('/');
+    await expect(main(page).getByRole('link', { name: 'Insurance Accepted (see FAQ’s)' })).toHaveAttribute(
+      'href',
+      '/getting-started#faq',
+    );
   });
 
   test('the quote is credited to Jim Rohn', async ({ page }) => {
@@ -59,29 +73,29 @@ test.describe('sections', () => {
 });
 
 test.describe('Ready to begin?', () => {
-  test('has the Schedule and Send a message buttons', async ({ page }) => {
+  test('has the Schedule and Send a Message buttons', async ({ page }) => {
     await page.goto('/');
     const schedule = ready(page).getByRole('link', { name: 'Schedule an Appointment' });
     await expect(schedule).toHaveAttribute('href', SITE.scheduleUrl);
-    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    const message = ready(page).getByRole('link', { name: 'Send a Message' });
     await expect(message).toHaveAttribute('href', SITE.contactWidgetUrl);
     for (const button of [schedule, message]) {
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   });
 
-  test('Send a message opens the pop-up in place', async ({ page }) => {
+  test('Send a Message opens the pop-up in place', async ({ page }) => {
     await page.goto('/');
-    await ready(page).getByRole('link', { name: 'Send a message' }).click();
-    await expect(page.getByRole('dialog', { name: 'Send a message' })).toBeVisible();
+    await ready(page).getByRole('link', { name: 'Send a Message' }).click();
+    await expect(page.getByRole('dialog', { name: 'Send a Message' })).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('without JavaScript, Send a message opens the form in a new tab', async ({ browser }) => {
+  test('without JavaScript, Send a Message opens the form in a new tab', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    const message = ready(page).getByRole('link', { name: 'Send a message' });
+    const message = ready(page).getByRole('link', { name: 'Send a Message' });
     await expect(message).toHaveAttribute('target', '_blank');
     await expect(message).toHaveAttribute('rel', /noopener/);
     await context.close();
@@ -132,3 +146,28 @@ for (const [name, size] of [
     });
   });
 }
+
+// "Understanding the Wounds We Carry into Adulthood" is one line on desktop,
+// shrinking to fit when needed, and never cut off (#53).
+test('the intro heading is one line on desktop and fits the page', async ({ page }) => {
+  for (const width of [1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const h2 = page.locator('#intro-title');
+    const box = await h2.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return {
+        lines: Math.round(r.height / parseFloat(getComputedStyle(el).lineHeight)),
+        textLeft: range.getBoundingClientRect().left,
+        textRight: range.getBoundingClientRect().right,
+        page: document.documentElement.clientWidth,
+      };
+    });
+    expect(box.lines, `${width}px`).toBe(1);
+    expect(box.textLeft, `${width}px`).toBeGreaterThanOrEqual(0);
+    expect(box.textRight, `${width}px`).toBeLessThanOrEqual(box.page);
+  }
+});

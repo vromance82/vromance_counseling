@@ -53,7 +53,7 @@ const sources = {
   </div>
 
   <div class="hero__content container">
-    {/* Lines break between sentences, never inside "Your story." */}
+    {/* On smaller screens lines break between sentences, never inside "Your Story." */}
     <h1 id="hero-title" class="hero__title">
       {
         title
@@ -225,6 +225,15 @@ const sources = {
 
   .hero__title span {
     white-space: nowrap;
+  }
+
+  /* On desktop the whole headline sits on one line (#53), sized to fit. */
+  @media (min-width: 64rem) {
+    .hero__title {
+      max-width: none;
+      white-space: nowrap;
+      font-size: min(var(--step-5), 5.4vw);
+    }
   }
 
   .hero__subtitle {

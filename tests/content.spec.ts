@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { bulletList, href, paragraphs, photo } from '../src/data/schema';
+import { bulletList, href, optionalHref, optionalText, paragraphs, photo } from '../src/data/schema';
 import { PRACTICE } from '../src/consts';
 import { HERO, READY } from '../src/data/home';
 import { ABOUT } from '../src/data/about';
@@ -65,7 +65,6 @@ test.describe('pages render the content files', () => {
       const option = page.locator('.contact-option', { has: page.getByRole('heading', { name: card.heading }) });
       await expect(option).toContainText(card.text);
     }
-    await expect(page.getByText(CONTACT.practiceText)).toBeVisible();
   });
 
   test('crisis: page intro', async ({ page }) => {
@@ -91,4 +90,19 @@ test('the editor at /admin is noindex', () => {
     .filter(([, , value]) => value.includes('noindex'))
     .map(([, path]) => path);
   expect(noindex).toEqual(expect.arrayContaining(['/admin', '/admin/*']));
+});
+
+// A link the editor saved empty means "no link", so it can't break the
+// build; a link that is filled in is still checked.
+test('an optional link may be left empty but not broken', () => {
+  for (const empty of ['', '  ', null, undefined]) expect(optionalHref.parse(empty)).toBeUndefined();
+  expect(optionalHref.parse('/getting-started#faq')).toBe('/getting-started#faq');
+  expect(() => optionalHref.parse('getting-started')).toThrow();
+});
+
+// Tina saves a cleared optional field as "" or null: that means "not set"
+// (the page leaves it out), never a failed build.
+test('an optional text field may be cleared', () => {
+  for (const empty of ['', '  ', null, undefined]) expect(optionalText.parse(empty)).toBeUndefined();
+  expect(optionalText.parse('  Some text ')).toBe('Some text');
 });

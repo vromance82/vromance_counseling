@@ -13,7 +13,7 @@ const site = load(
     scheduleUrl: href,
     contactWidgetUrl: href,
     psychologyTodayUrl: href,
-    telehealth: text,
+    footerTagline: text,
     licenses: list(z.object({ state: text, license: text })),
     services: z.object({ heading: text, intro: text, items: bulletList() }),
   }),
@@ -29,6 +29,8 @@ export const SITE = {
   contactWidgetUrl: site.contactWidgetUrl,
   /** Her verified Psychology Today profile (from the brief's seal code) */
   psychologyTodayUrl: site.psychologyTodayUrl,
+  /** The line under the logo in the footer (#53) */
+  footerTagline: site.footerTagline,
 };
 
 export type NavLink = { label: string; href: string; children?: NavLink[] };
@@ -40,7 +42,7 @@ export type NavItem =
   | { label: string; panel: 'services' };
 
 export const AREAS_OF_SUPPORT = [
-  { slug: 'parental-childhood-wounds', title: 'Parental & Childhood Wounds' },
+  { slug: 'parental-caregiver-wounds', title: 'Parental & Caregiver Wounds' },
   { slug: 'self-worth-identity', title: 'Self-Worth & Identity' },
   { slug: 'relationships-boundaries', title: 'Relationships & Boundaries' },
   { slug: 'emotional-wellness-life-transitions', title: 'Emotional Wellness & Life Transitions' },
@@ -54,7 +56,7 @@ export const NAV: NavItem[] = [
     children: AREAS_OF_SUPPORT.map((a) => ({ label: a.title, href: `/areas-of-support/${a.slug}` })),
   },
   { label: 'Services', panel: 'services' },
-  { label: 'Getting Started / FAQ', href: '/getting-started' },
+  { label: 'Getting Started/FAQ’s', href: '/getting-started' },
   {
     label: 'Resources',
     children: [
@@ -67,14 +69,14 @@ export const NAV: NavItem[] = [
           { label: 'Delaware', href: '/resources/community#delaware' },
         ],
       },
-      { label: 'Trauma', href: '/resources/trauma' },
+      { label: 'What is Trauma?', href: '/resources/trauma' },
     ],
   },
   { label: 'Contact', href: '/contact' },
 ];
 
-// Practice details shown in the footer (#10).
-export const PRACTICE = { telehealth: site.telehealth, licenses: site.licenses };
+// The states she's licensed in, shown on Home (#10).
+export const PRACTICE = { licenses: site.licenses };
 
 // Credit in every client site's footer (studio rule).
 export const STUDIO_CREDIT = { label: 'Made by Doable', href: 'https://hidoable.com' } as const;
