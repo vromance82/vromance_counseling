@@ -123,6 +123,13 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     max-width: 100%;
   }
 
+  /* The site-wide title width allows up to the page width (100vw), which
+     with a visible scrollbar is wider than the container; capping the
+     title at the block keeps a wrapping title's edge on the text's. */
+  .area-text h1 {
+    max-width: 100%;
+  }
+
   .area-text header > :not(h1),
   .area-text > :not(header) {
     contain: inline-size;
