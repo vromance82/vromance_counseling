@@ -183,6 +183,17 @@ test.describe('final walkthrough (#60)', () => {
     }
   });
 
+  test('the "Let\u2019s Do This!" card is narrower, centered, with its heading centered', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const card = ready(page).locator('.ready');
+    const box = (await card.boundingBox())!;
+    const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(box.width).toBeLessThanOrEqual(832);
+    expect(Math.abs(box.x + box.width / 2 - pageWidth / 2)).toBeLessThanOrEqual(1);
+    await expect(card.locator('h2')).toHaveCSS('text-align', 'center');
+  });
+
   test.describe('the quote rolls', () => {
     const rolling = (page: Page) => page.locator('[data-rolling-quote]');
     const offset = (page: Page) =>

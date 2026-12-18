@@ -116,7 +116,7 @@ const practiceSchema = {
           alt={READY.photoAlt}
           formats={['avif', 'webp']}
           widths={[320, 480, 640, 960]}
-          sizes="22rem"
+          sizes="18rem"
           quality={70}
           class="ready__photo"
         />
@@ -289,16 +289,24 @@ const practiceSchema = {
     }
   }
 
-  /* Ready to begin? */
+  /* Ready to begin? Narrower than the page and centered, with the heading
+     and buttons centered in their column (#60). */
   .ready {
     display: grid;
+    justify-items: center;
     gap: var(--space-l);
     align-items: center;
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .ready__text {
+    text-align: center;
   }
 
   .ready :global(.ready__photo) {
     width: 100%;
-    max-width: 22rem;
+    max-width: 18rem;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -313,6 +321,7 @@ const practiceSchema = {
   .ready__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-s);
     padding-top: var(--space-2xs);
   }
@@ -330,8 +339,8 @@ const practiceSchema = {
   /* Side by side only once the text column has room (not on tablets). */
   @media (min-width: 60rem) {
     .ready {
-      grid-template-columns: minmax(14rem, 22rem) 1fr;
-      gap: var(--space-2xl);
+      grid-template-columns: minmax(14rem, 18rem) 1fr;
+      gap: var(--space-xl);
     }
   }
 </style>
