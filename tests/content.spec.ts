@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { bulletList, href, optionalHref, paragraphs, photo } from '../src/data/schema';
+import { bulletList, href, optionalHref, optionalText, paragraphs, photo } from '../src/data/schema';
 import { PRACTICE } from '../src/consts';
 import { HERO, READY } from '../src/data/home';
 import { ABOUT } from '../src/data/about';
@@ -98,4 +98,11 @@ test('an optional link may be left empty but not broken', () => {
   for (const empty of ['', '  ', null, undefined]) expect(optionalHref.parse(empty)).toBeUndefined();
   expect(optionalHref.parse('/getting-started#faq')).toBe('/getting-started#faq');
   expect(() => optionalHref.parse('getting-started')).toThrow();
+});
+
+// Tina saves a cleared optional field as "" or null: that means "not set"
+// (the page leaves it out), never a failed build.
+test('an optional text field may be cleared', () => {
+  for (const empty of ['', '  ', null, undefined]) expect(optionalText.parse(empty)).toBeUndefined();
+  expect(optionalText.parse('  Some text ')).toBe('Some text');
 });

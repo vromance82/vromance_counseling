@@ -7,7 +7,7 @@ import parental from '../../content/areas/parental-caregiver-wounds.json' with {
 import selfWorth from '../../content/areas/self-worth-identity.json' with { type: 'json' };
 import relationships from '../../content/areas/relationships-boundaries.json' with { type: 'json' };
 import wellness from '../../content/areas/emotional-wellness-life-transitions.json' with { type: 'json' };
-import { list, load, paragraphs, text, z } from './schema';
+import { list, load, optionalText, paragraphs, text, z } from './schema';
 
 export type AreaSlug = (typeof AREAS_OF_SUPPORT)[number]['slug'];
 export type AreaItem = { title: string; text: string };
@@ -25,7 +25,7 @@ export type AreaContent = {
   items: AreaItem[];
 };
 
-const optional = z.string().trim().optional();
+const optional = optionalText;
 
 const areaSchema = z
   .object({
@@ -70,7 +70,7 @@ export const AREAS = Object.fromEntries(
 const page = load(
   'pages/areas-of-support.json',
   // The box's text is optional: the client removed it (#51).
-  z.object({ heading: text, cta: z.object({ heading: text, text: z.string().trim().optional() }) }),
+  z.object({ heading: text, cta: z.object({ heading: text, text: optionalText }) }),
   shared,
 );
 

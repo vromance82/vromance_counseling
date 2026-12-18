@@ -2,7 +2,7 @@
 // TinaCMS). The client's words from the brief. Waiting on the client
 // (#24): the insurance list and the fee wording.
 import data from '../../content/pages/getting-started.json' with { type: 'json' };
-import { bulletList, list, load, text, z } from './schema';
+import { bulletList, list, load, optionalText, text, z } from './schema';
 
 /** A paragraph, a titled list, or a quoted script */
 export type AnswerBlock = string | { label: string; items: string[] } | { quote: string };
@@ -20,7 +20,7 @@ const page = load(
   z.object({
     intro: z.object({ heading: text, lead: text }),
     // The text above the points is optional: the client's update has points only (#53).
-    therapy: z.object({ heading: text, text: z.string().trim().optional(), features: bulletList() }),
+    therapy: z.object({ heading: text, text: optionalText, features: bulletList() }),
     faqHeading: text,
     faqs: list(z.object({ question: text, answer: list(block) })),
   }),

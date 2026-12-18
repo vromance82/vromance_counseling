@@ -19,14 +19,17 @@ export const href = z
 
 export const link = z.object({ label: text, href });
 
+/** Cleared editor fields are saved as "" or null: both mean "not set". */
+const blankToUndefined = (v: unknown) => (v == null || (typeof v === 'string' && v.trim() === '') ? undefined : v);
+
+/** Optional text. A cleared field means "not set", not an error. */
+export const optionalText = z.preprocess(blankToUndefined, z.string().trim().optional());
+
 /**
  * An optional link. The editor saves a cleared link field as an empty
  * string (or null), which means "no link", not a broken one.
  */
-export const optionalHref = z.preprocess(
-  (v) => (v == null || (typeof v === 'string' && v.trim() === '') ? undefined : v),
-  href.optional(),
-);
+export const optionalHref = z.preprocess(blankToUndefined, href.optional());
 
 /**
  * A list in the editor. It may be emptied (that's Vanessa's call, and the
