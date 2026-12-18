@@ -146,3 +146,28 @@ for (const [name, size] of [
     });
   });
 }
+
+// "Understanding the Wounds We Carry into Adulthood" is one line on desktop,
+// shrinking to fit when needed, and never cut off (#53).
+test('the intro heading is one line on desktop and fits the page', async ({ page }) => {
+  for (const width of [1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const h2 = page.locator('#intro-title');
+    const box = await h2.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return {
+        lines: Math.round(r.height / parseFloat(getComputedStyle(el).lineHeight)),
+        textLeft: range.getBoundingClientRect().left,
+        textRight: range.getBoundingClientRect().right,
+        page: document.documentElement.clientWidth,
+      };
+    });
+    expect(box.lines, `${width}px`).toBe(1);
+    expect(box.textLeft, `${width}px`).toBeGreaterThanOrEqual(0);
+    expect(box.textRight, `${width}px`).toBeLessThanOrEqual(box.page);
+  }
+});
