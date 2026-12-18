@@ -23,14 +23,11 @@ interface Props {
 
 const { title, subtitle } = Astro.props;
 
-// Phones get the lighter 720p files. AV1 WebM first; the codec string lets
-// browsers without AV1 skip it and use the H.264 MP4 instead.
+// One 720p file for every screen: the source clip is 720p. AV1 WebM first;
+// the codec string lets browsers without AV1 skip it and use the H.264 MP4
+// instead.
 const sources = {
-  small: '(max-width: 47.99rem)',
-  files: {
-    large: ['/video/hero-1080.webm', '/video/hero-1080.mp4'],
-    small: ['/video/hero-720.webm', '/video/hero-720.mp4'],
-  },
+  files: ['/video/hero.webm', '/video/hero.mp4'],
   types: ['video/webm; codecs="av01.0.08M.08"', 'video/mp4'],
 };
 ---
@@ -41,7 +38,7 @@ const sources = {
       src={poster}
       alt=""
       formats={['avif', 'webp']}
-      widths={[640, 960, 1280, 1920]}
+      widths={[640, 960, 1280]}
       sizes="100vw"
       quality={45}
       loading="eager"
@@ -102,10 +99,9 @@ const sources = {
 
     const start = () => {
       if (reducedMotion.matches || saveData) return;
-      const { small, files, types } = JSON.parse(video.dataset.sources!);
-      const urls: string[] = matchMedia(small).matches ? files.small : files.large;
+      const { files, types }: { files: string[]; types: string[] } = JSON.parse(video.dataset.sources!);
       video.replaceChildren(
-        ...urls.map((src, i) => Object.assign(document.createElement('source'), { src, type: types[i] })),
+        ...files.map((src, i) => Object.assign(document.createElement('source'), { src, type: types[i] })),
       );
       video.load();
       video.play().catch(() => {
