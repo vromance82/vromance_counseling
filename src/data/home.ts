@@ -4,7 +4,7 @@
 // brief, kept as written (her punctuation too: she reviews it in #24).
 import { AREAS_OF_SUPPORT, PRACTICE } from '../consts';
 import data from '../../content/pages/home.json' with { type: 'json' };
-import { bulletList, href, list, load, paragraphs, photo, text, z } from './schema';
+import { bulletList, list, load, optionalHref, paragraphs, photo, text, z } from './schema';
 
 const areaSlugs = AREAS_OF_SUPPORT.map((a) => a.slug) as [string, ...string[]];
 
@@ -18,7 +18,7 @@ const home = load(
       cards: list(z.object({ title: text, points: bulletList(), area: z.enum(areaSlugs) })),
     }),
     // Each point may link somewhere, e.g. "Insurance Accepted" to the FAQ (#53).
-    telehealth: z.object({ heading: text, points: list(z.object({ text, href: href.optional() })) }),
+    telehealth: z.object({ heading: text, points: list(z.object({ text, href: optionalHref })) }),
     quote: z.object({ text, author: text }),
     // The text under the title is optional: the client removed it (#51).
     ready: z.object({ heading: text, text: z.string().trim().optional(), photo, photoAlt: text }),

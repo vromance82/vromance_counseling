@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { bulletList, href, paragraphs, photo } from '../src/data/schema';
+import { bulletList, href, optionalHref, paragraphs, photo } from '../src/data/schema';
 import { PRACTICE } from '../src/consts';
 import { HERO, READY } from '../src/data/home';
 import { ABOUT } from '../src/data/about';
@@ -90,4 +90,12 @@ test('the editor at /admin is noindex', () => {
     .filter(([, , value]) => value.includes('noindex'))
     .map(([, path]) => path);
   expect(noindex).toEqual(expect.arrayContaining(['/admin', '/admin/*']));
+});
+
+// A link the editor saved empty means "no link", so it can't break the
+// build; a link that is filled in is still checked.
+test('an optional link may be left empty but not broken', () => {
+  for (const empty of ['', '  ', null, undefined]) expect(optionalHref.parse(empty)).toBeUndefined();
+  expect(optionalHref.parse('/getting-started#faq')).toBe('/getting-started#faq');
+  expect(() => optionalHref.parse('getting-started')).toThrow();
 });

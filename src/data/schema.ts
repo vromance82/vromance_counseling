@@ -20,6 +20,15 @@ export const href = z
 export const link = z.object({ label: text, href });
 
 /**
+ * An optional link. The editor saves a cleared link field as an empty
+ * string (or null), which means "no link", not a broken one.
+ */
+export const optionalHref = z.preprocess(
+  (v) => (v == null || (typeof v === 'string' && v.trim() === '') ? undefined : v),
+  href.optional(),
+);
+
+/**
  * A list in the editor. It may be emptied (that's Vanessa's call, and the
  * page just shows nothing there), so an empty or missing list never fails
  * the build. Items inside it are still checked.
