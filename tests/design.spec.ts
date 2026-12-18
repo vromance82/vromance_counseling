@@ -97,7 +97,7 @@ test.describe('components', () => {
 
   test('the style guide shows each spacing step at its real size', async ({ page }) => {
     await page.goto('/style-guide');
-    const rows = await page.locator('.space-scale__row').evaluateAll((els) =>
+    const rows = await page.locator('.space-scale:not(.space-scale--layout) .space-scale__row').evaluateAll((els) =>
       els.map((el) => [el.querySelector('code')!.textContent, el.querySelector<HTMLElement>('.space-scale__bar')!.offsetWidth]),
     );
     expect(rows).toEqual([
@@ -109,6 +109,24 @@ test.describe('components', () => {
       ['--space-l', 32],
       ['--space-xl', 48],
       ['--space-2xl', 80],
+      ['--space-3xl', 128],
+    ]);
+
+    // The fluid layout tokens are shown at their size for this window.
+    const layout = await page.locator('.space-scale--layout .space-scale__row').evaluateAll((els) =>
+      els.map((el) => {
+        const token = el.querySelector('code')!.textContent!;
+        const probe = document.createElement('div');
+        probe.style.width = `var(${token})`;
+        document.body.append(probe);
+        const expected = probe.offsetWidth;
+        probe.remove();
+        return [token, el.querySelector<HTMLElement>('.space-scale__bar')!.offsetWidth === expected && expected > 0];
+      }),
+    );
+    expect(layout).toEqual([
+      ['--section-space', true],
+      ['--gutter', true],
     ]);
   });
 

@@ -64,6 +64,13 @@ const spacing = [
   { token: '--space-l', px: 32, use: 'Before a sub-heading' },
   { token: '--space-xl', px: 48, use: 'Between major blocks' },
   { token: '--space-2xl', px: 80, use: 'Between desktop columns' },
+  { token: '--space-3xl', px: 128, use: 'Rare: extra room on wide screens' },
+];
+
+// Fluid layout tokens: they grow with the screen, from phone to desktop.
+const layoutSpacing = [
+  { token: '--section-space', range: '48–112px', use: 'Top and bottom padding of every section' },
+  { token: '--gutter', range: '16–40px', use: 'Left and right page margin' },
 ];
 ---
 
@@ -186,8 +193,8 @@ const spacing = [
     <div class="container stack">
       <h2 id="spacing">Spacing</h2>
       <p class="muted prose">
-        Every gap on the site comes from this scale, built on 8px steps. Space inside a group is always smaller than
-        the space around it. The full rules are in <code>docs/spacing-guide.md</code> in the site's code.
+        Gaps between and inside components come from this scale, built on 8px steps. Space inside a group is always
+        smaller than the space around it. The full rules are in <code>docs/spacing-guide.md</code> in the site's code.
       </p>
       <dl class="space-scale">
         {
@@ -195,6 +202,26 @@ const spacing = [
             <div class="space-scale__row">
               <dt>
                 <code>{s.token}</code> <span class="small muted">{s.px}px</span>
+              </dt>
+              <dd>
+                <span class="space-scale__bar" style={`width: var(${s.token})`} />
+                <span class="small muted">{s.use}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3>Layout</h3>
+      <p class="muted prose">
+        Section padding and page margins use two fluid tokens instead, which grow with the screen. The bars show
+        their size at the current window width.
+      </p>
+      <dl class="space-scale space-scale--layout">
+        {
+          layoutSpacing.map((s) => (
+            <div class="space-scale__row">
+              <dt>
+                <code>{s.token}</code> <span class="small muted">{s.range}</span>
               </dt>
               <dd>
                 <span class="space-scale__bar" style={`width: var(${s.token})`} />
@@ -337,7 +364,7 @@ const spacing = [
      the labels after them line up. */
   .space-scale dd {
     display: grid;
-    grid-template-columns: 5.5rem 1fr;
+    grid-template-columns: 8rem 1fr;
     align-items: center;
     gap: var(--space-s);
     margin: 0;
