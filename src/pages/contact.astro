@@ -48,7 +48,7 @@ import { CONTACT } from '../data/contact';
   <section class="section contact-emergency" aria-label="Emergencies">
     <div class="container">
       <aside class="notice prose center" aria-labelledby="emergency-title">
-        <p id="emergency-title" class="notice__title">This website and its contact form are not monitored for emergencies.</p>
+        <p id="emergency-title" class="notice__title">This website and its contact form are not monitored for emergencies</p>
         <p>
           If you are in immediate danger, call <a href="tel:911">911</a>. For mental health or suicide-related crisis
           support, call or text <a href="tel:988">988</a>. See <a href="/resources/crisis">Crisis Resources</a> for more
@@ -94,7 +94,10 @@ import { CONTACT } from '../data/contact';
   }
 
   /* Everything on Contact is centered (#51), so the notice is a full box */
+  /* A little wider than the reading column, so the bold warning reads as
+     one continuous line on tablets and desktops (#60). */
   .notice {
+    max-width: 46rem;
     padding: var(--space-m) var(--space-l);
     background: var(--color-surface);
     border: 2px solid var(--color-terracotta-strong);
@@ -104,6 +107,7 @@ import { CONTACT } from '../data/contact';
   .notice__title {
     margin-bottom: var(--space-2xs);
     font-weight: 700;
+    text-wrap: balance;
   }
 
   .notice > :last-child {

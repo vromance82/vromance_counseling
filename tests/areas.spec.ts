@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { AREAS_OF_SUPPORT, SITE } from '../src/consts';
 import { AREAS, AREAS_HEADING } from '../src/data/areas';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 const path = (slug: string) => `/areas-of-support/${slug}`;
 
@@ -109,7 +109,7 @@ for (const [name, size] of [
       await page.goto(path('self-worth-identity'));
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
-      await page.locator('.area-cta').scrollIntoViewIfNeeded();
+      await page.locator('.cta-card').scrollIntoViewIfNeeded();
       expect(await contrastFailures(page)).toEqual([]);
     });
   });
@@ -125,8 +125,10 @@ test('on desktop, the five cards sit three to a row', async ({ page }) => {
   expect(tops[3]).toBeGreaterThan(tops[0]);
 });
 
-// The text shares the title's left edge but keeps a readable line length
-// (at most 640px, about 70 characters), however wide the title is.
+// The text keeps a readable line length (at most 640px, about 70
+// characters), however wide the title is. On left-aligned pages it shares
+// the title's left edge; two pages center their intro instead (#60).
+const CENTERED = ['self-worth-identity', 'relationships-boundaries'];
 for (const width of [1280, 375]) {
   test(`at ${width}px the text starts under the title and stays a readable width`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -137,7 +139,9 @@ for (const width of [1280, 375]) {
         .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
       const [title, ...text] = boxes;
       for (const box of text) {
-        expect(Math.abs(box.left - title.left), area.slug).toBeLessThanOrEqual(1);
+        if (!CENTERED.includes(area.slug)) {
+          expect(Math.abs(box.left - title.left), area.slug).toBeLessThanOrEqual(1);
+        }
         expect(box.width, area.slug).toBeLessThanOrEqual(641);
       }
     }
@@ -167,4 +171,42 @@ test('section headings are one line on desktop', async ({ page }) => {
       expect(h.right, `${width}px: ${h.text}`).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test.describe('final walkthrough (#60)', () => {
+  test('Self-Worth & Identity and Relationships & Boundaries center their title and intro', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const area of AREAS_OF_SUPPORT) {
+      await page.goto(path(area.slug));
+      const centered = CENTERED.includes(area.slug);
+      const header = page.locator('.area-intro header');
+      await expect(header, area.slug).toHaveCSS('text-align', centered ? 'center' : 'start');
+      if (centered) {
+        const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+        for (const el of [header, page.locator('main h1')]) {
+          const box = (await el.boundingBox())!;
+          expect(Math.abs(box.x + box.width / 2 - pageWidth / 2), area.slug).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  test('the Parental & Caregiver Wounds quote is two centered lines on desktop', async ({ page }) => {
+    for (const width of [1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path('parental-caregiver-wounds'));
+      const quote = page.locator('.area-quote p');
+      expect(await lineCount(quote), `at ${width}px`).toBe(2);
+      await expect(quote).toHaveCSS('text-align', 'center');
+    }
+  });
+
+  test('the "Let\u2019s Do This!" card is centered', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(path('self-worth-identity'));
+    const box = (await page.locator('.cta-card').boundingBox())!;
+    const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(Math.abs(box.x + box.width / 2 - pageWidth / 2)).toBeLessThanOrEqual(1);
+    expect(box.width).toBeLessThanOrEqual(640);
+  });
 });

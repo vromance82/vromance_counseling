@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { PAGE_PATHS, SITE } from '../src/consts';
 import { INTRO, SIGNS, TELEHEALTH, QUOTE, READY } from '../src/data/home';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 // Never load the real SimplePractice form from tests.
 test.beforeEach(async ({ page }) => {
@@ -56,9 +56,9 @@ test.describe('sections', () => {
     await expect(main(page).locator('.telehealth__points li')).toHaveText(TELEHEALTH.points.map((p) => p.text));
   });
 
-  test('"Insurance Accepted" links to the questions on Getting Started', async ({ page }) => {
+  test('"Insurances Accepted" links to the questions on Getting Started (#60)', async ({ page }) => {
     await page.goto('/');
-    await expect(main(page).getByRole('link', { name: 'Insurance Accepted (see FAQ’s)' })).toHaveAttribute(
+    await expect(main(page).getByRole('link', { name: 'Insurances Accepted (see FAQ’s)' })).toHaveAttribute(
       'href',
       '/getting-started#faq',
     );
@@ -170,4 +170,72 @@ test('the intro heading is one line on desktop and fits the page', async ({ page
     expect(box.textLeft, `${width}px`).toBeGreaterThanOrEqual(0);
     expect(box.textRight, `${width}px`).toBeLessThanOrEqual(box.page);
   }
+});
+
+test.describe('final walkthrough (#60)', () => {
+  test('"New York & Delaware" stays on one line in the telehealth heading', async ({ page }) => {
+    for (const width of [320, 375, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      await expect(page.locator('#telehealth-title')).toContainText('New York & Delaware');
+      expect(await lineCount(page.locator('#telehealth-title .nowrap')), `at ${width}px`).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test.describe('the quote rolls', () => {
+    const rolling = (page: Page) => page.locator('[data-rolling-quote]');
+    const offset = (page: Page) =>
+      rolling(page)
+        .locator('.rolling-quote__track')
+        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+    test('from left to right while it is on screen', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+      const before = await offset(page);
+      await page.waitForTimeout(600);
+      expect(await offset(page)).toBeGreaterThan(before);
+    });
+
+    test('stops when it scrolls off screen', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(rolling(page)).not.toHaveClass(/is-running/);
+    });
+
+    test('the pause button stops and restarts it', async ({ page }) => {
+      await page.goto('/');
+      await rolling(page).scrollIntoViewIfNeeded();
+      const pause = page.getByRole('button', { name: 'Pause the moving quote' });
+      await pause.click();
+      await expect(rolling(page)).not.toHaveClass(/is-running/);
+      const play = page.getByRole('button', { name: 'Play the moving quote' });
+      await expect(play).toHaveAttribute('aria-pressed', 'true');
+      await play.click();
+      await expect(rolling(page)).toHaveClass(/is-running/);
+    });
+
+    test('screen readers get the quote once, as plain text', async ({ page }) => {
+      await page.goto('/');
+      await expect(rolling(page).locator('.rolling-quote__window')).toHaveAttribute('aria-hidden', 'true');
+      await expect(rolling(page).locator('blockquote')).toHaveCount(1);
+    });
+
+    test('with reduced motion, the quote stays still', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await expect(rolling(page).locator('.rolling-quote__window')).toBeHidden();
+      await expect(rolling(page).locator('blockquote')).toBeVisible();
+      await expect(page.getByRole('button', { name: /moving quote/ })).toBeHidden();
+    });
+
+    test('only the Home quote rolls', async ({ page }) => {
+      await page.goto('/areas-of-support/parental-caregiver-wounds');
+      await expect(page.locator('[data-rolling-quote]')).toHaveCount(0);
+    });
+  });
 });

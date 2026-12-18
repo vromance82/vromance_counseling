@@ -28,7 +28,7 @@ import { ABOUT } from '../data/about';
         fetchpriority="high"
         class="about-hero__photo"
       />
-      <div>
+      <div class="about-hero__text">
         <h1>{ABOUT.heading}</h1>
         {ABOUT.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
       </div>
@@ -69,12 +69,12 @@ import { ABOUT } from '../data/about';
 
   <section class="section about-cta-section" aria-labelledby="ready-title">
     <div class="container">
-      <div class="panel--sage about-cta">
+      <div class="panel--sage cta-card">
         <div>
           <h2 id="ready-title">{ABOUT.cta.heading}</h2>
           {ABOUT.cta.text && <p class="lead">{ABOUT.cta.text}</p>}
         </div>
-        <div class="about-cta__actions">
+        <div class="cta-card__actions">
           <Button variant="light" href={SITE.scheduleUrl}>Schedule an Appointment</Button>
           <Button
             variant="secondary"
@@ -116,13 +116,21 @@ import { ABOUT } from '../data/about';
   }
 
   /* The title shares the row with the photo, so it stays inside its column
-     instead of taking the global one-line title width; the column below is
-     sized so it fits on one line from 1280px (#51). No `main` in this
+     instead of taking the global one-line title width. On desktop it stays on
+     one line (#51, #60): the font shrinks just enough to fit the column
+     ("The Heart Behind the Work" is about 10.3 times as wide as its font
+     size in the script; 10.6 leaves a little room). No `main` in this
      selector: <main> comes from Base.astro, outside this page's scope. */
   @media (min-width: 64rem) {
+    .about-hero__text {
+      container-type: inline-size;
+    }
+
     .about-hero h1 {
       width: auto;
       max-width: 100%;
+      white-space: nowrap;
+      font-size: min(var(--step-5), 100cqi / 10.6);
     }
   }
 
@@ -221,47 +229,5 @@ import { ABOUT } from '../data/about';
   /* Closing block */
   .about-cta-section {
     padding-top: 0;
-  }
-
-  .about-cta {
-    display: grid;
-    gap: var(--space-l);
-    align-items: center;
-  }
-
-  .about-cta h2 {
-    margin-bottom: var(--space-s);
-  }
-
-  .about-cta .lead {
-    max-width: 38rem;
-    margin-bottom: 0;
-  }
-
-  .about-cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-  }
-
-  .about-cta :global(.button--on-sage) {
-    border-color: var(--color-cream);
-    color: var(--color-cream);
-  }
-
-  .about-cta :global(.button--on-sage:hover) {
-    background: var(--color-cream);
-    color: var(--color-brown);
-  }
-
-  @media (min-width: 60rem) {
-    .about-cta {
-      grid-template-columns: 1fr auto;
-      gap: var(--space-2xl);
-    }
-
-    .about-cta__actions {
-      flex-direction: column;
-    }
   }
 </style>

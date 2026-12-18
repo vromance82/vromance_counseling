@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { LEGAL_LINKS, NAV_LINKS, PAGE_PATHS, SITE, STUDIO_CREDIT } from '../src/consts';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 const footer = (page: Page) => page.locator('footer.site-footer');
 const credit = (page: Page) => footer(page).getByRole('link', { name: STUDIO_CREDIT.label });
@@ -140,3 +140,22 @@ for (const [name, size] of [
     });
   });
 }
+
+test.describe('final walkthrough (#60)', () => {
+  test('the logo is in scale with the rest of the footer', async ({ page }) => {
+    await page.goto('/');
+    const box = (await footer(page).locator('.site-footer__logo img').boundingBox())!;
+    expect(box.height).toBe(64);
+  });
+
+  test('the practice name fits on one line', async ({ page }) => {
+    for (const width of [375, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const name = footer(page).locator('.site-footer__practice');
+      expect(await lineCount(name), `at ${width}px`).toBe(1);
+      const fits = await name.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth + 1);
+      expect(fits, `at ${width}px`).toBe(true);
+    }
+  });
+});

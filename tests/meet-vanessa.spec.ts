@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SITE } from '../src/consts';
 import { ABOUT } from '../src/data/about';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 const PATH = '/meet-vanessa';
 
@@ -47,7 +47,7 @@ test('the headshot loads straight away as AVIF or WebP, sized for the screen', a
 
 test('ends with Schedule and Send a Message', async ({ page }) => {
   await page.goto(PATH);
-  const cta = page.locator('.about-cta');
+  const cta = page.locator('.cta-card');
   await expect(cta.getByRole('link', { name: 'Schedule an Appointment' })).toHaveAttribute('href', SITE.scheduleUrl);
   await expect(cta.getByRole('link', { name: 'Send a Message' })).toHaveAttribute('data-booking-open');
 });
@@ -87,4 +87,25 @@ test('the title stays inside its column on a small desktop', async ({ page }) =>
     column: h1.parentElement!.getBoundingClientRect().right,
   }));
   expect(title).toBeLessThanOrEqual(column + 0.5);
+});
+
+test.describe('final walkthrough (#60)', () => {
+  test('"The Heart Behind the Work" is one line on desktop', async ({ page }) => {
+    for (const width of [1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(PATH);
+      expect(await lineCount(page.locator('main h1')), `at ${width}px`).toBe(1);
+    }
+  });
+
+  test('the "Let\u2019s Do This!" card is centered and no wider than it needs to be', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(PATH);
+    const card = page.locator('.cta-card');
+    const box = (await card.boundingBox())!;
+    const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(Math.abs(box.x + box.width / 2 - pageWidth / 2)).toBeLessThanOrEqual(1);
+    expect(box.width).toBeLessThanOrEqual(640);
+    await expect(card.locator('h2')).toHaveCSS('text-align', 'center');
+  });
 });

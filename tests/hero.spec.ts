@@ -22,8 +22,9 @@ test.describe('content', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your Story. Your Voice. Your Becoming.');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(hero(page)).toContainText(
-      'Honoring what shaped you, healing what hurt you, and reclaiming who you are.',
+    // No full stop at the end of the subtitle (#60)
+    await expect(hero(page).locator('.hero__subtitle')).toHaveText(
+      'Honoring what shaped you, healing what hurt you, and reclaiming who you are',
     );
     const button = hero(page).getByRole('link', { name: 'Schedule an Appointment' });
     await expect(button).toHaveAttribute('href', SITE.scheduleUrl);

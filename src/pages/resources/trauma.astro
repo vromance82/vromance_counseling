@@ -50,7 +50,14 @@ import { TRAUMA } from '../../data/trauma';
       }
     </article>
     {/* Set apart: centered on the page, larger (#53) */}
-    <p class="container closing-line">{TRAUMA.closingLine}</p>
+    <p class="container closing-line">
+      {
+        /* "life that feels" never breaks across lines (#60) */
+        TRAUMA.closingLine
+          .split(/(life that feels)/)
+          .map((part) => (part === 'life that feels' ? <span class="nowrap">{part}</span> : part))
+      }
+    </p>
   </div>
 
   <WaveDivider from="var(--color-surface)" to="var(--bg)" flip />
@@ -168,15 +175,21 @@ import { TRAUMA } from '../../data/trauma';
     font-weight: 600;
   }
 
+  /* Two lines on desktop (#60): a step smaller and a little wider than
+     before, balanced so the lines are even. */
   .closing-line {
-    max-width: 46rem;
+    max-width: 56rem;
     margin: var(--space-2xl) auto 0;
     font-family: var(--font-heading);
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     text-align: center;
     font-style: italic;
     line-height: 1.35;
     text-wrap: balance;
+  }
+
+  .closing-line .nowrap {
+    white-space: nowrap;
   }
 
   /* Resources and CTA. Resources line up with the article above. */

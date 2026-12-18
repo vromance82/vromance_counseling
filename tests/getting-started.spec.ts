@@ -114,3 +114,10 @@ test('the fee answer gives the price, session length and payment options', async
     'My fee is $175 for a 50-60 minute session. I accept major debit/credit cards, Health Savings Accounts, and Flexible Spending Accounts (if applicable).',
   );
 });
+
+test('the "needs and stressors" line has no trailing ellipsis (#60)', async ({ page }) => {
+  await page.goto(PATH);
+  const line = page.getByText(/needs and stressors are/);
+  await expect(line).toBeVisible();
+  await expect(line).not.toContainText('…');
+});

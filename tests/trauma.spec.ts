@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SITE } from '../src/consts';
 import { TRAUMA } from '../src/data/trauma';
-import { contrastFailures } from './helpers';
+import { contrastFailures, lineCount } from './helpers';
 
 const PATH = '/resources/trauma';
 
@@ -124,4 +124,14 @@ test.describe('layout on desktop', () => {
 test('the intro no longer has the "Understanding these patterns" paragraph', async ({ page }) => {
   await page.goto(PATH);
   await expect(page.locator('#main')).not.toContainText('Understanding these patterns is not about blaming yourself');
+});
+
+test('the closing line is two lines, with "life that feels" kept together (#60)', async ({ page }) => {
+  for (const width of [768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PATH);
+    expect(await lineCount(page.locator('.closing-line')), `at ${width}px`).toBe(2);
+    expect(await lineCount(page.locator('.closing-line .nowrap'))).toBe(1);
+    await expect(page.locator('.closing-line .nowrap')).toHaveText('life that feels');
+  }
 });

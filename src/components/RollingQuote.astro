@@ -1,0 +1,221 @@
+---
+// The Home page quote, rolling slowly from left to right in a loop (#60).
+// Only the Home quote moves; quotes on other pages stay still.
+//
+// The quote is always in the page as a normal figure, so screen readers
+// and visitors without JavaScript get it as plain text. Once the script
+// runs, a moving copy (hidden from screen readers) takes its place on
+// screen. The copy only moves while it's on screen and the tab is visible,
+// it has a pause button (WCAG 2.2.2), and visitors who ask for reduced
+// motion keep the still quote.
+interface Props {
+  text: string;
+  author: string;
+}
+
+const { text, author } = Astro.props;
+---
+
+<div class="rolling-quote" data-rolling-quote>
+  <figure class="container prose center quote-block rolling-quote__static">
+    <blockquote class="quote">
+      <p>“{text}”</p>
+    </blockquote>
+    <figcaption>{author}</figcaption>
+  </figure>
+
+  <div class="rolling-quote__window" aria-hidden="true" hidden>
+    <div class="rolling-quote__track">
+      {
+        /* Two copies, so the loop joins up without a gap */
+        [0, 1].map(() => (
+          <p class="rolling-quote__item quote">
+            “{text}” <span class="rolling-quote__author">— {author}</span>
+          </p>
+        ))
+      }
+    </div>
+  </div>
+
+  <button type="button" class="rolling-quote__pause" aria-pressed="false" hidden data-rolling-quote-pause>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+      <path class="icon-play" d="M8 5.5v13l11-6.5z"></path>
+    </svg>
+    <span class="visually-hidden">Pause the moving quote</span>
+  </button>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-rolling-quote]');
+  const moving = root?.querySelector<HTMLElement>('.rolling-quote__window');
+  const pause = root?.querySelector<HTMLButtonElement>('[data-rolling-quote-pause]');
+
+  if (root && moving && pause) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const label = pause.querySelector('.visually-hidden')!;
+    let onScreen = false;
+    let pausedByVisitor = false;
+
+    // Moves only while on screen, the tab is visible and nobody paused it.
+    const update = () => {
+      const running = onScreen && !document.hidden && !pausedByVisitor;
+      root.classList.toggle('is-running', running);
+    };
+
+    const start = () => {
+      moving.hidden = false;
+      pause.hidden = false;
+      root.classList.add('is-rolling');
+      update();
+    };
+
+    const stop = () => {
+      root.classList.remove('is-rolling', 'is-running');
+      moving.hidden = true;
+      pause.hidden = true;
+    };
+
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    }).observe(root);
+
+    document.addEventListener('visibilitychange', update);
+
+    pause.addEventListener('click', () => {
+      pausedByVisitor = !pausedByVisitor;
+      pause.setAttribute('aria-pressed', String(pausedByVisitor));
+      label.textContent = pausedByVisitor ? 'Play the moving quote' : 'Pause the moving quote';
+      update();
+    });
+
+    // Someone switching reduced motion on mid-visit gets the still quote.
+    reducedMotion.addEventListener('change', (event) => (event.matches ? stop() : start()));
+
+    if (!reducedMotion.matches) start();
+  }
+</script>
+
+<style>
+  .rolling-quote {
+    position: relative;
+    display: grid;
+  }
+
+  .quote-block {
+    margin-block: 0;
+  }
+
+  .quote-block blockquote {
+    margin: 0 0 var(--space-s);
+  }
+
+  .quote-block blockquote p {
+    margin: 0;
+  }
+
+  .quote-block figcaption {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+  }
+
+  .quote-block figcaption::before {
+    content: '— ';
+  }
+
+  /* While the copy rolls, the still quote stays in the page for screen
+     readers only. */
+  .rolling-quote.is-rolling .rolling-quote__static {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The moving line fades in and out at the edges of the page */
+  .rolling-quote__window {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .rolling-quote__track {
+    display: flex;
+    width: max-content;
+    animation: rolling-quote 45s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .rolling-quote.is-running .rolling-quote__track {
+    animation-play-state: running;
+  }
+
+  .rolling-quote__item {
+    flex: none;
+    margin: 0;
+    padding-inline-end: var(--space-3xl);
+    white-space: nowrap;
+  }
+
+  .rolling-quote__author {
+    margin-inline-start: var(--space-s);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sage-strong);
+    vertical-align: middle;
+  }
+
+  /* Left to right: the track starts one copy to the left and slides right
+     by exactly one copy, then starts again, so the loop is seamless. */
+  @keyframes rolling-quote {
+    from {
+      transform: translateX(-50%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  /* Below the moving line, at the right, so it never covers the words */
+  .rolling-quote__pause {
+    justify-self: end;
+    margin: var(--space-s) var(--gutter) 0 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .rolling-quote__pause[hidden] {
+    display: none;
+  }
+
+  .rolling-quote__pause:hover {
+    border-color: var(--text);
+  }
+
+  .rolling-quote__pause[aria-pressed='false'] .icon-play,
+  .rolling-quote__pause[aria-pressed='true'] .icon-pause {
+    display: none;
+  }
+
+  .rolling-quote__pause path {
+    fill: currentColor;
+  }
+</style>
