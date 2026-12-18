@@ -34,6 +34,7 @@ This is a firm studio decision for every client site.
 - **A content field lives in three places:** the JSON file in `content/`, its form in `tina/config.ts`, and its schema in `src/data/` (or `src/consts.ts` for site settings). Change all three together, and keep the form's required fields and limits in step with the schema, so the editor never accepts a save the build then rejects.
 - **What stays in code on purpose:** the menu and page addresses, layout and colours, the crisis strip and emergency notices, and the "Made by Doable" credit. Don't move these into the CMS.
 - **Editing guide for the client:** [docs/editing-guide.md](docs/editing-guide.md). Update it when the forms change.
+- **Spacing guide:** [docs/spacing-guide.md](docs/spacing-guide.md). Follow it for every layout change; update it if the spacing tokens change.
 - **Editor seats:** the client plus exactly one studio owner (TinaCloud's free plan). Don't invite anyone else. If the client wants more seats, the client pays for the upgrade.
 
 ## Branching
