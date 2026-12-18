@@ -198,6 +198,18 @@ test.describe('final walkthrough (#60)', () => {
       const quote = page.locator('.area-quote p');
       expect(await lineCount(quote), `at ${width}px`).toBe(2);
       await expect(quote).toHaveCSS('text-align', 'center');
+      // Balanced: the two lines are about the same length
+      const widths = await quote.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = new Map<number, number>();
+        for (const r of range.getClientRects()) {
+          const top = Math.round(r.top / 10);
+          lines.set(top, (lines.get(top) ?? 0) + r.width);
+        }
+        return [...lines.values()];
+      });
+      expect(Math.min(...widths) / Math.max(...widths), `at ${width}px`).toBeGreaterThan(0.8);
     }
   });
 

@@ -160,17 +160,18 @@ const centered = ['self-worth-identity', 'relationships-boundaries'].includes(ar
   }
 
   /* Smaller than other quotes and spread across the page, so it reads in
-     two lines on desktop (#60). Balanced, so the lines are even. */
+     two lines on desktop (#60). Balanced (below), so the lines are even. */
   .area-quote {
     max-width: var(--width-content);
     margin: var(--space-xl) auto 0;
     font-size: var(--step-2);
     text-align: center;
-    text-wrap: balance;
   }
 
+  /* On the paragraph itself: the global p rule would otherwise override it */
   .area-quote p {
     margin: 0;
+    text-wrap: balance;
   }
 
   /* Five cards: three then two on wide screens, two columns on tablets,
