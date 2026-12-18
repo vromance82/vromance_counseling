@@ -13,9 +13,12 @@ one.
 ## The three principles
 
 1. **Use the scale, never a raw value.** Every margin, padding and gap
-   is a `--space-*` token (or `--section-space` / `--gutter`). A fixed
-   set of steps is what makes a page look ordered, even when nobody can
-   say why.
+   is a `--space-*` token (or `--section-space` / `--gutter`). The only
+   other values are the component defaults listed under
+   [Allowed exceptions](#allowed-exceptions), such as the fluid padding
+   of `.card` and `.panel--sage`: reuse those classes rather than
+   writing new values. A fixed set of steps is what makes a page look
+   ordered, even when nobody can say why.
 2. **Closer means related (law of proximity).** Space inside a group is
    always smaller than the space around it. A heading sits closer to
    the text it introduces than to the text above it; a caption is
@@ -90,8 +93,10 @@ Based on 8px (0.5rem), with 4px half-steps for small parts. 1rem = 16px.
   (already handled by `.card > :last-child`).
 - **Between cards: `--space-m`** on phones and desktops alike. Cards
   in a grid use `gap`, never margins, so rows and columns match.
-- **Rule of thumb:** the gap between cards is never smaller than the
-  padding inside them; otherwise the cards look like one block.
+- **Rule of thumb:** keep the gap between cards close to the padding
+  inside them. Much smaller and the cards read as one block. Our
+  defaults (24px gap, 20 → 32px padding) are within that range; don't
+  shrink the gap below `--space-m`.
 - **Equal heights in a row:** let the grid stretch them; don't set
   heights by hand.
 
@@ -131,9 +136,15 @@ Based on 8px (0.5rem), with 4px half-steps for small parts. 1rem = 16px.
   reader raises line height to 1.5, paragraph spacing to 2× the font
   size, letter spacing to 0.12em and word spacing to 0.16em. So never
   give text boxes a fixed height, and never clip overflowing text.
-- **WCAG 2.5.8 (Target Size, AA):** targets at least 24×24px, or 24px
-  apart. See the 44px goal above.
-- **Zoom to 200%** without anything overlapping or scrolling sideways.
+- **WCAG 2.5.8 (Target Size, AA):** targets at least 24×24px. A
+  smaller target passes only if a 24px-diameter circle centred on it
+  doesn't touch another target or another target's circle (or one of
+  the criterion's other exceptions applies, such as a link inside a
+  sentence). "24px apart" is not the test. See the 44px goal above.
+- **WCAG 1.4.4 (Resize Text, AA):** at 200% zoom nothing is cut off or
+  overlapping.
+- **WCAG 1.4.10 (Reflow, AA):** at 400% zoom (the same as a 320px-wide
+  window) the page reads in one column with no sideways scrolling.
 
 ## Allowed exceptions
 
@@ -144,6 +155,9 @@ them into new work:
   so they scale with their text.
 - `padding-left: 1.2em` on lists, which lines the bullet up with the
   text.
+- Fluid `clamp()` padding on `.card` (20 → 32px) and `.panel--sage`
+  (24 → 56px). These are the defaults for those components; use the
+  classes, don't copy the values.
 - `margin: -1px` on the wave dividers, to close a hairline gap.
 - `scroll-padding-top` on `html`, which matches the sticky header's
   height.
@@ -158,4 +172,4 @@ them into new work:
 - [ ] Cards sit in a grid with `gap: var(--space-m)`.
 - [ ] Captions are `--space-2xs` from their images.
 - [ ] Checked at 375px, 768px, 1024px and 1440px wide, and at 200%
-      zoom.
+      and 400% zoom.
