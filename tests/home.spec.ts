@@ -256,6 +256,33 @@ test.describe('final walkthrough (#60)', () => {
       }
     });
 
+    test('the window is always covered where the loop restarts, even with a short quote', async ({ page }) => {
+      for (const width of [1280, 3840]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        for (const short of [false, true]) {
+          const gaps = await rolling(page).evaluate((el, short) => {
+            if (short) {
+              for (const item of el.querySelectorAll('.rolling-quote__item')) item.textContent = '“Short.”';
+            }
+            const win = el.querySelector('.rolling-quote__window')!.getBoundingClientRect();
+            const track = el.querySelector<HTMLElement>('.rolling-quote__track')!;
+            const [first, second] = el.querySelectorAll('.rolling-quote__item');
+            track.style.animation = 'none';
+            // The two ends of the loop: the start (shifted left by one copy)
+            // and the end (back at 0), which look the same when it restarts.
+            return ['translateX(-50%)', 'translateX(0)'].map((transform) => {
+              track.style.transform = transform;
+              const covering = transform === 'translateX(0)' ? first : second;
+              const box = covering.getBoundingClientRect();
+              return Math.max(0, box.left - win.left) + Math.max(0, win.right - box.right);
+            });
+          }, short);
+          expect(gaps, `at ${width}px${short ? ', short quote' : ''}`).toEqual([0, 0]);
+        }
+      }
+    });
+
     test('only the Home quote rolls', async ({ page }) => {
       await page.goto('/areas-of-support/parental-caregiver-wounds');
       await expect(page.locator('[data-rolling-quote]')).toHaveCount(0);
