@@ -20,16 +20,18 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
 
 <Base title={area.title} description={content.description}>
   <section class="section area-intro">
-    {/* Left-aligned with the cards below; the text keeps a readable width */}
+    {/* Left-aligned with the cards below. The text runs as wide as the
+        title, so its right edge lines up with the title's (#53). */}
     <div class="container">
-      <header class="prose">
+      <div class="area-text">
+      <header>
         <h1>{content.heading ?? area.title}</h1>
         {content.intro.map((text, i) => <p class:list={{ lead: i === 0 }}>{text}</p>)}
       </header>
 
       {
         content.sections.map((section) => (
-          <section class="prose area-section">
+          <section class="area-section">
             <h2 class="heading-serif">{section.heading}</h2>
             {section.paragraphs.map((text) => <p>{text}</p>)}
             {section.items.length > 0 && (
@@ -52,6 +54,7 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
           </blockquote>
         )
       }
+      </div>
     </div>
   </section>
 
@@ -111,6 +114,18 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
 
   .area-intro h1 {
     margin-bottom: var(--space-m);
+  }
+
+  /* As wide as the title and no wider: everything but the title is left
+     out of the width calculation (contain: inline-size), then fills it. */
+  .area-text {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .area-text header > :not(h1),
+  .area-text > :not(header) {
+    contain: inline-size;
   }
 
   .area-intro header > :last-child {

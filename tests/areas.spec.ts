@@ -124,3 +124,19 @@ test('on desktop, the five cards sit three to a row', async ({ page }) => {
   expect(new Set(tops.slice(0, 3)).size).toBe(1);
   expect(tops[3]).toBeGreaterThan(tops[0]);
 });
+
+// The text runs as wide as the title, so their right edges line up (#53).
+for (const width of [1280, 375]) {
+  test(`at ${width}px the text's right edge lines up with the title's`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const area of AREAS_OF_SUPPORT) {
+      await page.goto(path(area.slug));
+      const right = async (sel: string) =>
+        page.locator(sel).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().right)));
+      const [title] = await right('main h1');
+      for (const edge of await right('.area-intro header p, .area-section')) {
+        expect(Math.abs(edge - title), area.slug).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
