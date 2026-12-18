@@ -126,6 +126,17 @@ const others = AREAS_OF_SUPPORT.filter((a) => a.slug !== area.slug);
     font-size: var(--step-2);
   }
 
+  /* On desktop a section heading stays on one line (client request, #53):
+     like the page titles, it may run wider than the text column under it,
+     but never wider than the page; a heading too long even for that still
+     wraps. */
+  @media (min-width: 64rem) {
+    .area-section h2 {
+      width: max-content;
+      max-width: min(var(--width-content), 100vw - 2 * var(--gutter));
+    }
+  }
+
   .area-section > :last-child {
     margin-bottom: 0;
   }

@@ -143,3 +143,28 @@ for (const width of [1280, 375]) {
     }
   });
 }
+
+// Section headings stay on one line on desktop, even when wider than the
+// text column (#53), and never run off the page.
+test('section headings are one line on desktop', async ({ page }) => {
+  for (const width of [1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path('parental-caregiver-wounds'));
+    await page.evaluate(() => document.fonts.ready);
+    const headings = await page.locator('.area-section h2').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: el.textContent,
+          lines: Math.round(r.height / parseFloat(getComputedStyle(el).lineHeight)),
+          right: r.right,
+        };
+      }),
+    );
+    expect(headings.map((h) => h.text)).toContain('How These Wounds Can Show Up in Adulthood');
+    for (const h of headings) {
+      expect(h.lines, `${width}px: ${h.text}`).toBe(1);
+      expect(h.right, `${width}px: ${h.text}`).toBeLessThanOrEqual(width);
+    }
+  }
+});
