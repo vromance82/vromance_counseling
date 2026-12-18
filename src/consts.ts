@@ -107,5 +107,13 @@ export const PAGE_PATHS: string[] = [
   ...new Set([...NAV_LINKS, ...LEGAL_LINKS].map((l) => l.href.split('#')[0])),
 ];
 
+/**
+ * Short joining words that stay lowercase in titles, unless they come
+ * first. Vanessa wants every label and title in title case (#53), e.g.
+ * "Understanding the Wounds We Carry into Adulthood". Shown on the style
+ * guide and checked by tests/site.spec.ts.
+ */
+export const TITLE_CASE_MINOR_WORDS = ['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'is', 'of', 'on', 'or', 'the', 'to', 'with'];
+
 // Services dropdown content (#6). Copy from the client's brief.
 export const SERVICES = site.services;

@@ -1,9 +1,10 @@
 ---
 // Living style guide for the design system (#4). Not linked from the menu
-// and kept out of search results; it's for us and the client to review.
+// and kept out of search results; it's for reviewing the design.
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import WaveDivider from '../components/WaveDivider.astro';
+import { TITLE_CASE_MINOR_WORDS } from '../consts';
 
 const palette = [
   { name: 'Cream', token: '--color-cream', hex: '#F2EEEB', use: 'Page background' },
@@ -21,25 +22,66 @@ const accessible = [
   { name: 'Surface', token: '--color-surface', hex: '#FAF8F6', use: 'Cards and alternate sections' },
 ];
 
+// Each row is drawn in the font and size the site really uses for it
+// (see the h1–h4 rules in global.css).
+const script = 'var(--font-script)';
+const serif = 'var(--font-heading)';
+const body = 'var(--font-body)';
 const scale = [
-  { step: '--step-5', label: 'Display', sample: 'Your story. Your voice.' },
-  { step: '--step-4', label: 'Heading 1', sample: 'The Heart Behind the Work' },
-  { step: '--step-3', label: 'Heading 2', sample: 'You might find yourself here if…' },
-  { step: '--step-2', label: 'Heading 3', sample: 'Parental & Caregiver Wounds' },
-  { step: '--step-1', label: 'Heading 4 / lead', sample: 'Healing the relationships that shaped you' },
-  { step: '--step-0', label: 'Body', sample: 'I provide a space to explore these experiences and begin creating a different relationship with yourself.' },
-  { step: '--step--1', label: 'Small', sample: 'This website is not monitored for emergencies.' },
+  { label: 'Page title (h1)', font: script, size: 'var(--step-5)', code: '--step-5', sample: 'Getting Started' },
+  {
+    label: 'Major heading (h2)',
+    font: script,
+    size: 'calc(var(--step-3) * 1.3)',
+    code: '--step-3 × 1.3',
+    sample: 'Understanding the Wounds We Carry into Adulthood',
+  },
+  {
+    label: 'Long heading (h2.heading-serif): legal text, Areas sections',
+    font: serif,
+    size: 'var(--step-2)',
+    code: '--step-2',
+    sample: 'How These Wounds Can Show Up in Adulthood',
+  },
+  { label: 'Heading 3', font: serif, size: 'var(--step-2)', code: '--step-2', sample: 'Parental & Caregiver Wounds' },
+  { label: 'Heading 4 / lead', font: serif, size: 'var(--step-1)', code: '--step-1', sample: 'Healing the Relationships That Shaped You' },
+  {
+    label: 'Body',
+    font: body,
+    size: 'var(--step-0)',
+    code: '--step-0',
+    sample: 'I provide a space to explore these experiences and begin creating a different relationship with yourself.',
+  },
+  { label: 'Small', font: body, size: 'var(--step--1)', code: '--step--1', sample: 'This website is not monitored for emergencies.' },
+];
+
+const spacing = [
+  { token: '--space-3xs', px: 4, use: 'Icon to label' },
+  { token: '--space-2xs', px: 8, use: 'Image to caption, list items' },
+  { token: '--space-xs', px: 12, use: 'Eyebrow to heading' },
+  { token: '--space-s', px: 16, use: 'Paragraphs, heading to its text' },
+  { token: '--space-m', px: 24, use: 'Between cards and blocks' },
+  { token: '--space-l', px: 32, use: 'Before a sub-heading' },
+  { token: '--space-xl', px: 48, use: 'Between major blocks' },
+  { token: '--space-2xl', px: 80, use: 'Between desktop columns' },
+  { token: '--space-3xl', px: 128, use: 'Rare: extra room on wide screens' },
+];
+
+// Fluid layout tokens: they grow with the screen, from phone to desktop.
+const layoutSpacing = [
+  { token: '--section-space', range: '48–112px', use: 'Top and bottom padding of every section' },
+  { token: '--gutter', range: '16–40px', use: 'Left and right page margin' },
 ];
 ---
 
-<Base title="Style guide" noindex>
+<Base title="Style Guide" noindex>
   <section class="section">
     <div class="container">
       <span class="eyebrow">Design system</span>
-      <h1>Style guide</h1>
+      <h1>Style Guide</h1>
       <p class="lead prose">
-        Colors, type and components for the Vanessa Romance Counseling site. Light theme only. Every text color
-        here passes WCAG AA.
+        Colors, type, spacing, components and writing conventions for this website. Light theme only. Every text
+        color here passes WCAG AA.
       </p>
     </div>
   </section>
@@ -47,7 +89,7 @@ const scale = [
   <section class="section section--surface" aria-labelledby="palette">
     <div class="container stack">
       <h2 id="palette">Palette</h2>
-      <p class="muted">The client's five colors, exactly as sampled from her palette.</p>
+      <p class="muted">The five brand colors.</p>
       <ul class="swatches">
         {
           palette.map((c) => (
@@ -60,7 +102,7 @@ const scale = [
           ))
         }
       </ul>
-      <h3>Accessible shades</h3>
+      <h3>Accessible Shades</h3>
       <p class="muted">
         Terracotta and sage are too light for small white text, so buttons, links and text panels use these slightly
         deeper shades.
@@ -85,19 +127,18 @@ const scale = [
   <section class="section" aria-labelledby="type">
     <div class="container stack">
       <h2 id="type">Typography</h2>
-      <p class="muted">Headings: Playfair Display. Body: Inter. Both self-hosted, and sizes scale with the screen.</p>
+      <p class="muted">
+        Page titles and major headings: Great Vibes, the script. Long headings and smaller headings: Playfair
+        Display. Body text: Inter. All three are self-hosted, and sizes scale with the screen.
+      </p>
       <dl class="type-scale">
         {
           scale.map((s) => (
             <div class="type-scale__row">
               <dt class="small muted">
-                {s.label} <code>{s.step}</code>
+                {s.label} <code>{s.code}</code>
               </dt>
-              <dd
-                style={`font-size: var(${s.step}); font-family: ${s.step === '--step-0' || s.step === '--step--1' ? 'var(--font-body)' : 'var(--font-heading)'}`}
-              >
-                {s.sample}
-              </dd>
+              <dd style={`font-size: ${s.size}; font-family: ${s.font}`}>{s.sample}</dd>
             </div>
           ))
         }
@@ -118,16 +159,94 @@ const scale = [
 
   <WaveDivider from="var(--color-cream)" to="var(--color-surface)" variant="layered" />
 
+  <section class="section section--surface" aria-labelledby="conventions">
+    <div class="container stack">
+      <h2 id="conventions">Writing and Layout</h2>
+      <p class="muted">Follow these on every page.</p>
+      <ul class="rules prose">
+        <li>
+          <strong>Title case for every title, heading, menu label and button.</strong> Capitalize each word, except
+          these short joining words when they aren't first: {TITLE_CASE_MINOR_WORDS.join(', ')}. For example:
+          “Getting Started”, “Crisis Resources”, “Text 988”, “Understanding the Wounds We Carry into Adulthood”.
+          Questions in the FAQs are sentences, so they stay in sentence case.
+        </li>
+        <li>
+          <strong>Page titles and major headings use the script.</strong> Long headings, in legal text and the
+          Areas of Support sections, use Playfair Display instead (<code>heading-serif</code>), because a long line
+          of script is hard to read.
+        </li>
+        <li>
+          <strong>Key titles stay on one line on desktop</strong>, such as the Home intro heading. Their font shrinks just enough
+          to fit, rather than wrapping. On phones they wrap normally.
+        </li>
+        <li>
+          <strong>Body text keeps a comfortable reading width</strong> (about 640px, 45–75 characters a line) and
+          is left-aligned, even when the title above it is wider. Only short lines are centered.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <WaveDivider from="var(--color-surface)" to="var(--color-cream)" flip />
+
+  <section class="section" aria-labelledby="spacing">
+    <div class="container stack">
+      <h2 id="spacing">Spacing</h2>
+      <p class="muted prose">
+        Gaps between and inside components come from this scale, built on 8px steps with 4px half-steps for small
+        parts. Space inside a group is always smaller than the space around it. The full rules are in <code>docs/spacing-guide.md</code> in the site's code.
+      </p>
+      <dl class="space-scale">
+        {
+          spacing.map((s) => (
+            <div class="space-scale__row">
+              <dt>
+                <code>{s.token}</code> <span class="small muted">{s.px}px</span>
+              </dt>
+              <dd>
+                <span class="space-scale__bar" style={`width: var(${s.token})`} />
+                <span class="small muted">{s.use}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3>Layout</h3>
+      <p class="muted prose">
+        Section padding and page margins use two fluid tokens instead, which grow with the screen. The bars show
+        their size at the current window width.
+      </p>
+      <dl class="space-scale space-scale--layout">
+        {
+          layoutSpacing.map((s) => (
+            <div class="space-scale__row">
+              <dt>
+                <code>{s.token}</code> <span class="small muted">{s.range}</span>
+              </dt>
+              <dd>
+                <span class="space-scale__bar" style={`width: var(${s.token})`} />
+                <span class="small muted">{s.use}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+
+  <WaveDivider from="var(--color-cream)" to="var(--color-surface)" variant="layered" />
+
   <section class="section section--surface" aria-labelledby="buttons">
     <div class="container stack">
       <h2 id="buttons">Buttons</h2>
       <div class="row">
         <Button href="#buttons">Schedule an Appointment</Button>
-        <Button href="#buttons" variant="secondary">Getting started</Button>
+        <Button href="#buttons" variant="secondary">Getting Started</Button>
       </div>
       <div class="panel--sage stack">
         <span class="eyebrow">On a sage panel</span>
-        <h3>Ready to begin?</h3>
+        <h3>Ready to Begin?</h3>
         <p>Start with a gentle first conversation and see if this support feels right for you.</p>
         <div class="row">
           <Button href="#buttons" variant="light">Schedule an Appointment</Button>
@@ -141,7 +260,7 @@ const scale = [
 
   <section class="section" aria-labelledby="cards">
     <div class="container stack">
-      <h2 id="cards">Cards and images</h2>
+      <h2 id="cards">Cards and Images</h2>
       <ul class="cards">
         <li class="card">
           <h3>You Struggle with Your Sense of Self…</h3>
@@ -172,7 +291,7 @@ const scale = [
   <WaveDivider from="var(--color-cream)" to="var(--color-sage-strong)" variant="layered" />
   <section class="section section--sage center" aria-labelledby="sage-section">
     <div class="container prose stack">
-      <h2 id="sage-section">A full-width sage section</h2>
+      <h2 id="sage-section">A Full-Width Sage Section</h2>
       <p>Waves can lead into any color. Text on sage switches to cream automatically.</p>
       <div class="card" style="text-align: left">
         <span class="eyebrow">A card on sage</span>
@@ -220,6 +339,49 @@ const scale = [
   .type-scale dd {
     margin: 0;
     line-height: 1.2;
+  }
+
+  .rules {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .space-scale {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  .space-scale__row {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  /* The bars sit in a fixed column (wide enough for the largest step), so
+     the labels after them line up. */
+  .space-scale dd {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .space-scale__bar {
+    flex: none;
+    height: 1rem;
+    background: var(--color-terracotta);
+    border-radius: 2px;
+  }
+
+  @media (max-width: 30rem) {
+    .space-scale__row {
+      grid-template-columns: 1fr;
+      gap: var(--space-3xs);
+    }
   }
 
   .row {
