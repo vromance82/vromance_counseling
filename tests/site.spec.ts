@@ -249,9 +249,10 @@ for (const path of pages) {
   });
 }
 
-test('Meet Vanessa keeps its "Fun Fact" card heading', async ({ page }) => {
+// The card heading is "Fun Facts": it holds two (#53).
+test('Meet Vanessa keeps its "Fun Facts" card heading', async ({ page }) => {
   await page.goto('/meet-vanessa');
-  await expect(page.getByRole('heading', { level: 2, name: 'Fun Fact' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Fun Facts', exact: true })).toBeVisible();
 });
 
 // Vanessa wants every label and title in title case, e.g. "Getting
