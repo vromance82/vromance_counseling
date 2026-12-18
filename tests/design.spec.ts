@@ -79,7 +79,7 @@ test.describe('components', () => {
       .locator('.type-scale dd')
       .evaluateAll((els) => els.map((el) => [el.textContent!.trim(), getComputedStyle(el).fontFamily]));
     const font = (text: string) => fonts.find(([t]) => t === text)?.[1];
-    expect(font('Meet Vanessa')).toMatch(/^"?Great Vibes/);
+    expect(font('Getting Started')).toMatch(/^"?Great Vibes/);
     expect(font('Understanding the Wounds We Carry into Adulthood')).toMatch(/^"?Great Vibes/);
     expect(font('How These Wounds Can Show Up in Adulthood')).toMatch(/^"?Playfair Display Variable/);
     // Drawn at the size the Areas, privacy and trauma pages really use.

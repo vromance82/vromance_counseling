@@ -1,6 +1,6 @@
 ---
 // Living style guide for the design system (#4). Not linked from the menu
-// and kept out of search results; it's for us and the client to review.
+// and kept out of search results; it's for reviewing the design.
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import WaveDivider from '../components/WaveDivider.astro';
@@ -28,7 +28,7 @@ const script = 'var(--font-script)';
 const serif = 'var(--font-heading)';
 const body = 'var(--font-body)';
 const scale = [
-  { label: 'Page title (h1)', font: script, size: 'var(--step-5)', code: '--step-5', sample: 'Meet Vanessa' },
+  { label: 'Page title (h1)', font: script, size: 'var(--step-5)', code: '--step-5', sample: 'Getting Started' },
   {
     label: 'Major heading (h2)',
     font: script,
@@ -73,8 +73,8 @@ const spacing = [
       <span class="eyebrow">Design system</span>
       <h1>Style Guide</h1>
       <p class="lead prose">
-        Colors, type, spacing and components for the Vanessa Romance Counseling site, and the writing and layout
-        conventions Vanessa has asked for. Light theme only. Every text color here passes WCAG AA.
+        Colors, type, spacing, components and writing conventions for this website. Light theme only. Every text
+        color here passes WCAG AA.
       </p>
     </div>
   </section>
@@ -82,7 +82,7 @@ const spacing = [
   <section class="section section--surface" aria-labelledby="palette">
     <div class="container stack">
       <h2 id="palette">Palette</h2>
-      <p class="muted">The client's five colors, exactly as sampled from her palette.</p>
+      <p class="muted">The five brand colors.</p>
       <ul class="swatches">
         {
           palette.map((c) => (
@@ -155,7 +155,7 @@ const spacing = [
   <section class="section section--surface" aria-labelledby="conventions">
     <div class="container stack">
       <h2 id="conventions">Writing and Layout</h2>
-      <p class="muted">Conventions Vanessa has asked for. Follow them on every page.</p>
+      <p class="muted">Follow these on every page.</p>
       <ul class="rules prose">
         <li>
           <strong>Title case for every title, heading, menu label and button.</strong> Capitalize each word, except
@@ -169,7 +169,7 @@ const spacing = [
           of script is hard to read.
         </li>
         <li>
-          <strong>Titles she marks as one line stay on one line on desktop.</strong> Their font shrinks just enough
+          <strong>Key titles stay on one line on desktop</strong>, such as the Home intro heading. Their font shrinks just enough
           to fit, rather than wrapping. On phones they wrap normally.
         </li>
         <li>
