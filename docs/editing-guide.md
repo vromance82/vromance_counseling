@@ -56,10 +56,13 @@ photos automatically, so you don't need to resize them first.
 
 ## Things to know
 
-- **Group your edits.** Each save publishes your site once, and your hosting
-  plan includes about **20 publishes a month**. Make several changes, then
-  save. If the monthly allowance runs out, the site stays online but new
-  changes wait until the next month.
+- **Group your edits.** Each save publishes your site once and uses some of
+  your monthly Netlify credits. The Free plan covers at most about
+  **20 publishes a month**, and the Personal plan about **65**. Visits to
+  your site use credits too. Make several changes, then save.
+- **Don't let the credits run out.** If they do, Netlify **pauses your whole
+  site** and visitors can't open it until you have credits again. You can
+  check what's left in your Netlify account.
 - **If a change doesn't appear** after a few minutes, nothing is broken: your
   site keeps showing the last version that worked. Contact Doable and we'll
   look at it.
